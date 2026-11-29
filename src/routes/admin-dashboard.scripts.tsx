@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { FileText, Info, Loader2, Play, Square, TerminalSquare } from "lucide-react";
+import { CalendarClock, FileText, Info, Loader2, Play, RefreshCw, Square, TerminalSquare } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -53,6 +53,7 @@ const SCRIPTS_KEY = ["admin", "scripts"] as const;
 function ScriptsAdminPage() {
   useBreadcrumbs([{ label: "Scripts" }]);
   const [logRun, setLogRun] = useState<{ script: AdminScript; runId: string } | null>(null);
+  const [cronLogScript, setCronLogScript] = useState<AdminScript | null>(null);
 
   const scriptsQuery = useQuery({
     queryKey: SCRIPTS_KEY,
@@ -98,6 +99,7 @@ function ScriptsAdminPage() {
                     key={s.key}
                     script={s}
                     onShowLog={(runId) => setLogRun({ script: s, runId })}
+                    onShowCronLog={() => setCronLogScript(s)}
                   />
                 ))}
             </div>
@@ -111,6 +113,7 @@ function ScriptsAdminPage() {
         onRunChange={(runId) => logRun && setLogRun({ ...logRun, runId })}
         onClose={() => setLogRun(null)}
       />
+      <CronLogDialog script={cronLogScript} onClose={() => setCronLogScript(null)} />
     </TooltipProvider>
   );
 }
@@ -231,9 +234,11 @@ function OptionField({
 function ScriptCard({
   script,
   onShowLog,
+  onShowCronLog,
 }: {
   script: AdminScript;
   onShowLog: (runId: string) => void;
+  onShowCronLog: () => void;
 }) {
   const qc = useQueryClient();
   const [values, setValues] = useState<ScriptFormValues>({});
@@ -324,6 +329,11 @@ function ScriptCard({
         {script.lastRun && (
           <Button variant="outline" onClick={() => onShowLog(script.lastRun!._id)}>
             <FileText className="size-4" /> {running ? "Live log" : "View log"}
+          </Button>
+        )}
+        {script.hasCronLog && (
+          <Button variant="outline" onClick={onShowCronLog}>
+            <CalendarClock className="size-4" /> View Job Run log
           </Button>
         )}
         {missingFiles && !running && (
@@ -458,6 +468,71 @@ function RunLogDialog({
             </div>
           </div>
         )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** The server's daily cron job for a script: the end of its log file. */
+function CronLogDialog({ script, onClose }: { script: AdminScript | null; onClose: () => void }) {
+  const logRef = useRef<HTMLPreElement>(null);
+  const logQuery = useQuery({
+    queryKey: ["admin", "scripts", script?.key, "cron-log"],
+    queryFn: () => scriptService.getCronLog(script!.key),
+    enabled: !!script,
+    refetchOnWindowFocus: false,
+  });
+  const data = logQuery.data;
+
+  // Newest output is at the end: start there.
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [data?.log]);
+
+  return (
+    <Dialog open={!!script} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{script?.name ?? "Script"} — scheduled job log</DialogTitle>
+          <DialogDescription asChild>
+            <div className="flex flex-wrap items-center gap-2">
+              <span>Output of the server's daily automatic run, newest at the bottom.</span>
+              {data?.updatedAt && (
+                <span>
+                  Last written {formatRunTime(data.updatedAt)} ({timeAgo(data.updatedAt)})
+                </span>
+              )}
+            </div>
+          </DialogDescription>
+        </DialogHeader>
+
+        {logQuery.isLoading ? (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> Loading log…
+          </div>
+        ) : logQuery.isError ? (
+          <p className="text-sm text-destructive">{apiError(logQuery.error, "Couldn't load the job log")}</p>
+        ) : (
+          <pre
+            ref={logRef}
+            className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted p-3 font-mono text-xs text-foreground"
+          >
+            {data?.truncated && "… (earlier output trimmed)\n"}
+            {data?.log || (data?.exists ? "The log is empty." : "No scheduled runs logged yet.")}
+          </pre>
+        )}
+
+        <div className="flex justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => logQuery.refetch()}
+            disabled={logQuery.isFetching}
+          >
+            <RefreshCw className={`size-4 ${logQuery.isFetching ? "animate-spin" : ""}`} /> Refresh
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

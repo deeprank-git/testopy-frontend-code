@@ -1,5 +1,5 @@
 import axiosClient from "@/api/axiosClient";
-import type { AdminScript, ScriptRun } from "@/lib/scripts";
+import type { AdminScript, CronLog, ScriptRun } from "@/lib/scripts";
 
 /** Every script with its last run (without the log). */
 export async function getScripts() {
@@ -35,4 +35,10 @@ export async function runScript(key: string, options: Record<string, unknown>, f
 export async function stopScriptRun(id: string) {
   const res = await axiosClient.post(`/admin/scripts/runs/${id}/stop`);
   return res.data;
+}
+
+/** The end of the script's daily cron-job log on the server. */
+export async function getCronLog(key: string) {
+  const res = await axiosClient.get(`/admin/scripts/${key}/cron-log`);
+  return res.data.data as CronLog;
 }

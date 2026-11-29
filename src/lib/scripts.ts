@@ -37,7 +37,18 @@ export type AdminScript = {
   group: string;
   description: string;
   options: ScriptOption[];
+  /** The server runs this script as a daily cron job whose log can be viewed. */
+  hasCronLog?: boolean;
   lastRun: ScriptRun | null;
+};
+
+/** GET /admin/scripts/:key/cron-log — the end of the cron job's log file. */
+export type CronLog = {
+  exists: boolean;
+  log: string;
+  truncated: boolean;
+  updatedAt: string | null;
+  size: number;
 };
 
 /** Form values: booleans, number/date as typed strings ("" = not set). */
