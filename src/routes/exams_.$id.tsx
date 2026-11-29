@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   LayoutGrid, ClipboardList, FileText,
   ExternalLink, Globe, Download, ArrowLeft,
-  Landmark, User, BookOpen, Clock,
+  Landmark, Clock,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,8 +21,16 @@ import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { formatImportantDate, IMPORTANT_DATE_TINTS, ImportantDateIcon } from "@/lib/important-dates";
+import {
+  formatImportantDateEntry,
+  IMPORTANT_DATE_TINTS,
+  ImportantDateIcon,
+  type ImportantDates,
+} from "@/lib/important-dates";
 import { isPublishedVisible } from "@/lib/publish";
+import { examPageLinks } from "@/lib/exam-links";
+import type { ExamDetails } from "@/lib/exam-details";
+import { ExamDetailSections } from "@/components/site/ExamDetailSections";
 
 type SeriesApiData = {
   name: string;
@@ -31,7 +39,8 @@ type SeriesApiData = {
   officialWebsite?: string;
   applyLink?: string;
   notificationPdf?: string;
-  importantDates?: Record<string, { from: string; to: string }>;
+  importantDates?: ImportantDates;
+  examDetails?: ExamDetails;
   isPublished?: boolean;
   isActive?: boolean;
   category?: { _id?: string } | string;
@@ -55,43 +64,20 @@ export const Route = createFileRoute("/exams_/$id")({
 // this series, split by Test.paperType ("mock" vs "previous_year") — same
 // convention as the logged-in equivalent page at dashboard.test-series.$id.tsx.
 // Header links, Quick Links and Important Dates come from the real TestSeries
-// doc. Eligibility / Exam Pattern / Syllabus have no backing API yet and stay static.
+// doc, and so do Eligibility / Exam Pattern / Syllabus (examDetails, written by admins).
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutGrid },
   { id: "mocks", label: "Mock Test", icon: ClipboardList },
   { id: "pyp", label: "Previous Year Question Paper", icon: FileText },
 ] as const;
 
-const EXAM_DETAIL_SECTIONS = [
-  {
-    id: "eligibility",
-    title: "Eligibility",
-    description: "Nationality, Age Limit, Qualification, Age Relaxation and other eligibility criteria.",
-    icon: User,
-    tint: "bg-blue-50 text-blue-600",
-  },
-  {
-    id: "pattern",
-    title: "Exam Pattern",
-    description: "Subjects, Number of Questions, Marks, Duration, Negative Marking and other details.",
-    icon: ClipboardList,
-    tint: "bg-emerald-50 text-emerald-600",
-  },
-  {
-    id: "syllabus",
-    title: "Syllabus",
-    description: "Subject-wise detailed syllabus and topics to be covered in the exam.",
-    icon: BookOpen,
-    tint: "bg-violet-50 text-violet-600",
-  },
-];
 
 // hrefs for officialWebsite/applyLink/notificationPdf are filled in at render
 // time from the fetched series doc.
 const QUICK_LINKS_CONFIG = [
   { label: "Official Website", icon: Globe, key: "officialWebsite" as const },
   { label: "Apply Online", icon: ExternalLink, key: "applyLink" as const },
-  { label: "Download Syllabus", icon: Download, key: "notificationPdf" as const },
+  { label: "Notification PDF", icon: Download, key: "notificationPdf" as const },
 ];
 
 function TestSeriesDetailPage() {
@@ -135,19 +121,19 @@ function TestSeriesDetailPage() {
   const displayName = series?.name ?? name ?? "Test Series";
   const rawImage = series?.image ?? image;
   const logoUrl = rawImage ? mediaService.resolveMediaUrl(rawImage) : undefined;
-  const displayDescription = series?.description ?? description;
+  const displayDescription = (series?.description ?? description ?? "").trim();
   const notificationPdfUrl = series?.notificationPdf
     ? mediaService.resolveMediaUrl(series.notificationPdf)
     : undefined;
-  const importantDates = Object.entries(series?.importantDates ?? {}).map(([label, v], i) => {
-    let date = "—";
-    if (v?.from) {
-      date = v.to && v.to !== v.from
-        ? `${formatImportantDate(v.from)} - ${formatImportantDate(v.to)}`
-        : formatImportantDate(v.from);
-    }
-    return { label, date, tint: IMPORTANT_DATE_TINTS[i % IMPORTANT_DATE_TINTS.length] };
-  });
+  // Only links the exam actually has — buttons for missing ones are hidden.
+  const links = examPageLinks(series, notificationPdfUrl);
+  const quickLinks = QUICK_LINKS_CONFIG.filter(({ key }) => links[key]);
+  // Exact dates, free text ("December 2026", "TBA"), or both — see lib/important-dates.ts.
+  const importantDates = Object.entries(series?.importantDates ?? {}).map(([label, v], i) => ({
+    label,
+    date: formatImportantDateEntry(v),
+    tint: IMPORTANT_DATE_TINTS[i % IMPORTANT_DATE_TINTS.length],
+  }));
 
   // Checked from client-side auth state first — if logged out, this never
   // calls any protected endpoint (no GET /api/tests/:id, no
@@ -241,30 +227,30 @@ function TestSeriesDetailPage() {
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-xl md:text-2xl font-display font-extrabold">{displayName}</h1>
-                      <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-transparent">
-                        Graduate Level
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground mt-1.5">
-                      {displayDescription ??
-                        "Staff Selection Commission Combined Graduate Level Examination is conducted to recruit candidates for various Group B and Group C posts."}
-                    </p>
+                    <h1 className="text-xl md:text-2xl font-display font-extrabold">{displayName}</h1>
+                    {displayDescription && (
+                      <p className="text-sm text-muted-foreground mt-1.5">{displayDescription}</p>
+                    )}
                   </div>
                 </div>
-                <div className="flex sm:flex-col gap-2 shrink-0 w-full sm:w-auto">
-                  <Button className="flex-1 sm:flex-none" asChild>
-                    <a href={series?.applyLink ?? "#"} target="_blank" rel="noopener noreferrer">
-                      Apply Online <ExternalLink className="h-4 w-4 ml-1.5" />
-                    </a>
-                  </Button>
-                  <Button variant="outline" className="flex-1 sm:flex-none" asChild>
-                    <a href={notificationPdfUrl ?? "#"} target="_blank" rel="noopener noreferrer">
-                      <Download className="h-4 w-4 mr-1.5" /> Download Notification
-                    </a>
-                  </Button>
-                </div>
+                {(links.applyLink || links.notificationPdf) && (
+                  <div className="flex sm:flex-col gap-2 shrink-0 w-full sm:w-auto">
+                    {links.applyLink && (
+                      <Button className="flex-1 sm:flex-none" asChild>
+                        <a href={links.applyLink} target="_blank" rel="noopener noreferrer">
+                          Apply Online <ExternalLink className="h-4 w-4 ml-1.5" />
+                        </a>
+                      </Button>
+                    )}
+                    {links.notificationPdf && (
+                      <Button variant="outline" className="flex-1 sm:flex-none" asChild>
+                        <a href={links.notificationPdf} target="_blank" rel="noopener noreferrer">
+                          <Download className="h-4 w-4 mr-1.5" /> Download Notification
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
             </Card>
 
@@ -284,7 +270,7 @@ function TestSeriesDetailPage() {
                           <ImportantDateIcon className="h-5 w-5" />
                         </div>
                         <div className="text-xs font-semibold mt-2.5 truncate" title={d.label}>{d.label}</div>
-                        <div className="text-[11px] text-muted-foreground mt-0.5">{d.date}</div>
+                        <div className="text-[11px] text-muted-foreground mt-0.5 wrap-break-word">{d.date}</div>
                       </div>
                     ))}
                   </div>
@@ -301,34 +287,21 @@ function TestSeriesDetailPage() {
                       Get complete information about eligibility, exam pattern and syllabus.
                     </p>
                   </div>
-                  {/* Same dummy info sheet for every exam until real per-series documents exist */}
-                  <Button size="lg" className="h-auto py-2.5 px-5" asChild>
-                    <a href={notificationPdfUrl ?? "#"} target="_blank" rel="noopener noreferrer">
-                      <Download className="h-5 w-5 mr-2 shrink-0" />
-                      <span className="text-left leading-tight">
-                        <span className="block text-sm font-semibold">Download All Details</span>
-                        <span className="block text-[11px] font-normal opacity-90">PDF (Complete Guide)</span>
-                      </span>
-                    </a>
-                  </Button>
+                  {/* The exam's notification PDF, when one has been uploaded */}
+                  {links.notificationPdf && (
+                    <Button size="lg" className="h-auto py-2.5 px-5" asChild>
+                      <a href={links.notificationPdf} target="_blank" rel="noopener noreferrer">
+                        <Download className="h-5 w-5 mr-2 shrink-0" />
+                        <span className="text-left leading-tight">
+                          <span className="block text-sm font-semibold">Download All Details</span>
+                          <span className="block text-[11px] font-normal opacity-90">PDF (Complete Guide)</span>
+                        </span>
+                      </a>
+                    </Button>
+                  )}
                 </div>
 
-                <div className="space-y-3">
-                  {EXAM_DETAIL_SECTIONS.map((s) => (
-                    <button
-                      key={s.id}
-                      className="w-full flex items-center gap-4 rounded-xl border border-border p-4 text-left hover:border-primary/40 hover:shadow-sm transition"
-                    >
-                      <span className={cn("h-12 w-12 rounded-xl grid place-items-center shrink-0", s.tint)}>
-                        <s.icon className="h-5 w-5" />
-                      </span>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-display font-bold text-base">{s.title}</div>
-                        <div className="text-sm text-muted-foreground mt-0.5">{s.description}</div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                <ExamDetailSections details={series?.examDetails} />
               </Card>
             )}
 
@@ -433,16 +406,17 @@ function TestSeriesDetailPage() {
           <aside className="space-y-4">
             <Card className="p-4">
               <h3 className="font-display font-bold text-sm mb-3">Quick Links</h3>
+              {quickLinks.length === 0 && (
+                <p className="text-sm text-muted-foreground px-2 py-1">No links added for this exam yet.</p>
+              )}
               <ul className="space-y-1">
-                {QUICK_LINKS_CONFIG.map(({ label, icon: Icon, key }) => {
-                  const href = key === "notificationPdf"
-                    ? (notificationPdfUrl ?? "#")
-                    : (series?.[key] ?? "#");
+                {quickLinks.map(({ label, icon: Icon, key }) => {
+                  const href = links[key];
                   return (
                     <li key={label}>
                       <a
                         href={href}
-                        target={href !== "#" ? "_blank" : undefined}
+                        target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-between rounded-md px-2 py-2 text-sm hover:bg-muted transition-colors"
                       >

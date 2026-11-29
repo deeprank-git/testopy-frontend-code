@@ -12,7 +12,22 @@ import { FieldError, FieldGroup, FormDrawer } from "@/components/admin/FormDrawe
 import { ImageField } from "@/components/admin/ImageField";
 import { apiError } from "@/lib/admin/ui-helpers";
 import * as testSeriesService from "@/services/testSeriesService";
-import type { ImportantDates } from "@/services/testSeriesService";
+import {
+  type DateRow,
+  emptyDateRow,
+  fromDateRows,
+  IMPORTANT_DATE_TEXT_MAX,
+  toDateRows,
+  validateDateRows,
+} from "@/lib/important-dates";
+import {
+  EXAM_DETAIL_KEYS,
+  EXAM_DETAIL_MAX,
+  EXAM_DETAIL_META,
+  toExamDetailsForm,
+  type ExamDetailKey,
+  type ExamDetails,
+} from "@/lib/exam-details";
 
 export type Series = {
   _id: string;
@@ -28,12 +43,11 @@ export type Series = {
   applyLink?: string;
   notificationPdf?: string;
   importantDates?: Record<string, unknown>;
+  examDetails?: ExamDetails;
   isPublished?: boolean;
   isActive?: boolean;
   totalTests?: number;
 };
-
-type DateRow = { label: string; from: string; to: string };
 
 type FormState = {
   name: string;
@@ -46,10 +60,8 @@ type FormState = {
   officialWebsite: string;
   applyLink: string;
   dates: DateRow[];
+  examDetails: Record<ExamDetailKey, string>;
 };
-
-const isRange = (v: unknown): v is { from: string; to: string } =>
-  !!v && typeof v === "object" && "from" in v && "to" in v;
 
 function toForm(s?: Series): FormState {
   return {
@@ -62,24 +74,10 @@ function toForm(s?: Series): FormState {
     negativeMarksPerQuestion: s?.negativeMarksPerQuestion ?? 0,
     officialWebsite: s?.officialWebsite ?? "",
     applyLink: s?.applyLink ?? "",
-    // Legacy free-text values (not {from,to}) are dropped; the backend rejects them anyway.
-    dates: Object.entries(s?.importantDates ?? {})
-      .filter(([, v]) => isRange(v))
-      .map(([label, v]) => ({ label, ...(v as { from: string; to: string }) })),
+    // Every entry is kept (dates, text, or both) so saving never drops any.
+    dates: toDateRows(s?.importantDates),
+    examDetails: toExamDetailsForm(s?.examDetails),
   };
-}
-
-function validateDates(rows: DateRow[]): string | null {
-  const seen = new Set<string>();
-  for (const [i, r] of rows.entries()) {
-    if (!r.label.trim()) return `Date ${i + 1}: label is required`;
-    if (!r.from || !r.to)
-      return `"${r.label}": pick both dates (use the same day twice for one day)`;
-    if (r.from > r.to) return `"${r.label}": start date is after end date`;
-    if (seen.has(r.label.trim())) return `"${r.label}" is listed twice`;
-    seen.add(r.label.trim());
-  }
-  return null;
 }
 
 export function SeriesDrawer({
@@ -120,9 +118,11 @@ export function SeriesDrawer({
 
   const save = useMutation({
     mutationFn: () => {
-      const importantDates: ImportantDates = Object.fromEntries(
-        form.dates.map((d) => [d.label.trim(), { from: d.from, to: d.to }]),
-      );
+      const importantDates = fromDateRows(form.dates);
+      // Sent only when edited, so saving other fields can never wipe the
+      // sections (e.g. if the record this drawer opened from lacked them).
+      const examDetailsChanged =
+        JSON.stringify(form.examDetails) !== JSON.stringify(initial.examDetails);
       const input = {
         name: form.name.trim(),
         description: form.description.trim(),
@@ -137,6 +137,7 @@ export function SeriesDrawer({
         officialWebsite: form.officialWebsite.trim(),
         applyLink: form.applyLink.trim(),
         importantDates,
+        ...(examDetailsChanged && { examDetails: form.examDetails }),
         imageFile,
         notificationPdfFile: pdfFile,
       };
@@ -156,7 +157,7 @@ export function SeriesDrawer({
 
   const submit = () => {
     if (!form.name.trim()) return;
-    const err = validateDates(form.dates);
+    const err = validateDateRows(form.dates);
     setDateError(err);
     if (!err) save.mutate();
   };
@@ -333,7 +334,8 @@ export function SeriesDrawer({
           <Label>Important dates</Label>
           {form.dates.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              e.g. Application window, Admit card, Exam date.
+              e.g. Application window, Admit card, Exam date. Pick dates, add text (&quot;December
+              2026&quot;, &quot;TBA&quot;), or both.
             </p>
           )}
           {form.dates.map((d, i) => (
@@ -362,6 +364,15 @@ export function SeriesDrawer({
                     onChange={(e) => updateDate(i, { to: e.target.value })}
                   />
                 </div>
+                <Input
+                  aria-label="Date text"
+                  value={d.text}
+                  maxLength={IMPORTANT_DATE_TEXT_MAX}
+                  onChange={(e) => updateDate(i, { text: e.target.value })}
+                  placeholder={
+                    d.from ? "Note (optional), e.g. Extended" : "Or text, e.g. December 2026 / TBA"
+                  }
+                />
               </div>
               <Button
                 type="button"
@@ -384,11 +395,33 @@ export function SeriesDrawer({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => set("dates", [...form.dates, { label: "", from: "", to: "" }])}
+            onClick={() => set("dates", [...form.dates, emptyDateRow()])}
           >
             <Plus className="size-4" /> Add date
           </Button>
         </div>
+      </FieldGroup>
+
+      <Separator />
+
+      <FieldGroup title="Exam details">
+        <p className="text-sm text-muted-foreground">
+          Shown on the exam page. Leave a section empty to hide it. Plain text: a blank line starts
+          a new paragraph, and a line starting with &quot;- &quot; becomes a bullet.
+        </p>
+        {EXAM_DETAIL_KEYS.map((key) => (
+          <div key={key} className="space-y-2">
+            <Label htmlFor={`series-detail-${key}`}>{EXAM_DETAIL_META[key].title}</Label>
+            <Textarea
+              id={`series-detail-${key}`}
+              value={form.examDetails[key]}
+              maxLength={EXAM_DETAIL_MAX}
+              rows={5}
+              placeholder={EXAM_DETAIL_META[key].hint}
+              onChange={(e) => set("examDetails", { ...form.examDetails, [key]: e.target.value })}
+            />
+          </div>
+        ))}
       </FieldGroup>
     </FormDrawer>
   );
