@@ -13,6 +13,7 @@ import {
   Shield,
   BarChart3,
   ClipboardCheck,
+  Keyboard,
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,6 +37,7 @@ const ITEMS = [
   { to: "/dashboard/overview" as const, label: "Exams Overview", icon: Gauge },
   { to: "/dashboard/mock-tests" as const, label: "Mock Tests", icon: ClipboardList },
   { to: "/dashboard/attempted-tests" as const, label: "Attempted Tests", icon: History },
+  { to: "/dashboard/typing" as const, label: "Typing Tests", icon: Keyboard },
   { to: "/dashboard/previous-year-papers" as const, label: "Previous Year Papers", icon: FileText },
   { to: "/dashboard/current-affairs" as const, label: "Current Affairs", icon: Newspaper },
   { to: "/dashboard/rank" as const, label: "All India Rank", icon: Trophy },
