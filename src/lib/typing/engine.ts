@@ -218,44 +218,42 @@ const graphemeSegmenter =
     ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
     : null;
 
-/** Code-unit offsets where each letter cluster (grapheme) of `s` ends. */
-function graphemeEnds(s: string): number[] {
-  if (graphemeSegmenter) {
-    return Array.from(graphemeSegmenter.segment(s), (g) => g.index + g.segment.length);
-  }
-  const ends: number[] = [];
-  let i = 0;
-  for (const ch of s) ends.push((i += ch.length));
-  return ends;
-}
+const graphemes = (s: string): string[] =>
+  graphemeSegmenter ? Array.from(graphemeSegmenter.segment(s), (g) => g.segment) : Array.from(s);
 
-export type WordParts = { done: string; error: string; rest: string; extra: string };
+/** normalizeText without collapsing/trimming spaces: every typed space counts. */
+const normalizeTyped = (text: string) =>
+  String(text ?? "")
+    .normalize("NFC")
+    .replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966))
+    .replace(/[\u09E6-\u09EF]/g, (d) => String(d.charCodeAt(0) - 0x09e6))
+    .replace(/\u09A4\u09CD\u200D/g, "\u09CE")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/\s/g, " ");
+
+export type CharState = "correct" | "wrong" | "pending";
 
 /**
- * How to colour the word being typed: `done` (matches so far), `error` (from
- * the first mistake up to the caret), `rest` (not reached), `extra` (typed
- * past the end). Cuts only at letter-cluster boundaries, so a half-typed
- * Hindi/Bengali syllable stays whole and isn't flagged.
+ * Character-by-character view of the passage, like the exam screen: typed
+ * letter n is compared with passage letter n, and Space is just a character
+ * (no jumping between words). "Letter" = a whole cluster (grapheme), so a
+ * Hindi/Bengali syllable still being typed (भ on the way to भा) isn't marked
+ * wrong. Scoring stays word-based on the server.
  */
-export function currentWordParts(expected: string, partial: string): WordParts {
-  let k = 0;
-  while (k < expected.length && k < partial.length && expected[k] === partial[k]) k++;
-  const ends = [0, ...graphemeEnds(expected)];
-  const snapDown = (n: number) => ends.filter((e) => e <= n).pop() ?? 0;
-  const snapUp = (n: number) => ends.find((e) => e >= n) ?? expected.length;
-
-  const extra = partial.length > expected.length && k === expected.length ? partial.slice(k) : "";
-  if (k === partial.length || extra) {
-    const cut = snapUp(k);
-    return { done: expected.slice(0, cut), error: "", rest: expected.slice(cut), extra };
-  }
-  const good = snapDown(k);
-  const caret = Math.max(snapUp(Math.min(partial.length, expected.length)), good);
-  const errorEnd = caret === good ? snapUp(good + 1) : caret;
+export function charStates(passage: string, typed: string) {
+  const chars = graphemes(normalizeText(passage));
+  const got = graphemes(normalizeTyped(typed));
+  const states: CharState[] = chars.map((c, i) => {
+    if (i >= got.length) return "pending";
+    if (got[i] === c) return "correct";
+    // The last typed cluster may be unfinished.
+    if (i === got.length - 1 && c.startsWith(got[i])) return "correct";
+    return "wrong";
+  });
   return {
-    done: expected.slice(0, good),
-    error: expected.slice(good, errorEnd),
-    rest: expected.slice(errorEnd),
-    extra: "",
+    chars,
+    states,
+    caret: Math.min(got.length, chars.length),
+    extra: got.slice(chars.length).join(""),
   };
 }

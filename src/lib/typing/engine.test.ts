@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_STATE,
   applyKey,
-  currentWordParts,
+  charStates,
   liveStats,
   normalizeText,
   type EngineState,
@@ -157,42 +157,40 @@ describe("liveStats alignment (matches the server)", () => {
   });
 });
 
-describe("currentWordParts", () => {
-  it("splits a correct prefix from the rest", () => {
-    expect(currentWordParts("education", "edu")).toEqual({
-      done: "edu",
-      error: "",
-      rest: "cation",
+describe("charStates (character by character, like the exam screen)", () => {
+  const C = "correct",
+    W = "wrong",
+    P = "pending";
+  it("moves one character per key", () => {
+    expect(charStates("ab cd", "ab")).toMatchObject({
+      states: [C, C, P, P, P],
+      caret: 2,
       extra: "",
     });
   });
-  it("marks from the first mistake up to the caret as an error", () => {
-    expect(currentWordParts("important", "importnt")).toEqual({
-      done: "import",
-      error: "an",
-      rest: "t",
-      extra: "",
-    });
+  it("Space in the middle of a word is a wrong character, not a jump to the next word", () => {
+    expect(charStates("ab cd", "a ")).toMatchObject({ states: [C, W, P, P, P], caret: 2 });
   });
-  it("shows extra typed letters after the word", () => {
-    expect(currentWordParts("role", "roles")).toEqual({
-      done: "role",
-      error: "",
-      rest: "",
-      extra: "s",
-    });
+  it("a letter where the space should be is wrong, and the caret moves on into the next word", () => {
+    expect(charStates("ab cd", "abc")).toMatchObject({ states: [C, C, W, P, P], caret: 3 });
+    expect(charStates("ab cd", "abcc")).toMatchObject({ states: [C, C, W, C, P], caret: 4 });
   });
-  it("never splits a Hindi letter cluster", () => {
-    // typed भ of भा: the whole cluster counts as in progress, not an error
-    expect(currentWordParts("भारत", "भ")).toEqual({ done: "भा", error: "", rest: "रत", extra: "" });
-    expect(currentWordParts("संविधान", "सं")).toEqual({
-      done: "सं",
-      error: "",
-      rest: "विधान",
-      extra: "",
-    });
+  it("keeps typing past the end as extra", () => {
+    expect(charStates("ab", "abxy")).toMatchObject({ states: [C, C], caret: 2, extra: "xy" });
   });
-  it("handles an empty partial", () => {
-    expect(currentWordParts("ভারত", "")).toEqual({ done: "", error: "", rest: "ভারত", extra: "" });
+  it("Backspace just shortens the text", () => {
+    expect(charStates("ab cd", "ab c")).toMatchObject({ states: [C, C, C, C, P], caret: 4 });
+  });
+  it("treats a newline (Enter) as a space but doesn't collapse double spaces", () => {
+    expect(charStates("ab cd", "ab\nc")).toMatchObject({ states: [C, C, C, C, P] });
+    expect(charStates("ab cd", "ab  ")).toMatchObject({ states: [C, C, C, W, P], caret: 4 });
+  });
+  it("works on whole letter clusters in Hindi, without flagging a half-typed one", () => {
+    const r = charStates("भारत का", "भ");
+    expect(r.chars.slice(0, 3)).toEqual(["भा", "र", "त"]);
+    expect(r.states.slice(0, 2)).toEqual([C, P]);
+    expect(r.caret).toBe(1);
+    expect(charStates("भारत का", "भी").states[0]).toBe(W);
+    expect(charStates("भारत का", "भारत क").states).toEqual([C, C, C, C, C]);
   });
 });

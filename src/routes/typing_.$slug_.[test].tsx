@@ -34,7 +34,7 @@ import { ResultView } from "@/components/site/typing/ResultView";
 import { useTypingEngine } from "@/hooks/use-typing-engine";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/use-auth";
-import { isConvertedLayout, liveStats, splitWords } from "@/lib/typing/engine";
+import { charStates, isConvertedLayout, liveStats, splitWords } from "@/lib/typing/engine";
 import { typingRules } from "@/lib/typing/rules";
 import {
   LANGUAGE_TAGS,
@@ -205,8 +205,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
     () => liveStats(passage, engine.text, secondBucket),
     [passage, engine.text, secondBucket],
   );
-  const typedWords = useMemo(() => splitWords(engine.text), [engine.text]);
-  const partial = /\s$/.test(engine.text) ? "" : (typedWords[typedWords.length - 1] ?? "");
+  const chars = useMemo(() => charStates(passage, engine.text), [passage, engine.text]);
 
   if (phase === "done" && result) {
     return (
@@ -339,10 +338,10 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
             {...engine.inputProps}
           />
           <PassageView
-            words={words}
-            wordStates={stats.wordStates}
-            currentIndex={stats.currentIndex}
-            partial={partial}
+            chars={chars.chars}
+            states={chars.states}
+            caret={chars.caret}
+            extra={chars.extra}
             focused={focused}
             lang={lang}
             mono={test.language === "en"}
