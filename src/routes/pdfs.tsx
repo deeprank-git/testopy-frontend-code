@@ -1,0 +1,244 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { FileText, Search, SlidersHorizontal } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { SiteShell } from "@/components/site/SiteShell";
+import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { PdfCard } from "@/components/site/pdfs/PdfCard";
+import { PdfFilters } from "@/components/site/pdfs/PdfFilters";
+import { AdminPager } from "@/components/admin/AdminPager";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import {
+  PDF_PAGE_SIZE,
+  PDF_SORTS,
+  parsePdfSearch,
+  withPdfFilter,
+  type PdfFilterKey,
+  type PdfSearch,
+  type PdfSort,
+} from "@/lib/pdfs";
+import * as pdfService from "@/services/pdfService";
+
+export const Route = createFileRoute("/pdfs")({
+  validateSearch: (search: Record<string, unknown>): PdfSearch => parsePdfSearch(search),
+  head: () => ({
+    meta: [
+      { title: "Free Study Material PDFs — Previous Papers, Mock Tests & Notes | Testopy" },
+      {
+        name: "description",
+        content:
+          "Download free PDFs for SSC, Banking, Railway, WBPSC, Police and other government exams: previous year papers, mock tests, GK and current affairs in English, Hindi and Bengali.",
+      },
+      { property: "og:title", content: "Study Materials (PDFs) — Testopy" },
+      { property: "og:description", content: "Free PDF study materials for competitive exams." },
+    ],
+  }),
+  component: PdfsPage,
+});
+
+function PdfsPage() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const setSearch = (next: PdfSearch) => navigate({ search: next, replace: true });
+
+  // Search box: local state for instant typing, pushed to the URL once debounced.
+  const [qInput, setQInput] = useState(search.q ?? "");
+  const debouncedQ = useDebouncedValue(qInput, 350);
+  useEffect(() => {
+    const q = debouncedQ.trim() || undefined;
+    if (q !== search.q) setSearch({ ...search, q, page: undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQ]);
+  // Keep the box in sync when the URL changes from elsewhere (back button, Clear).
+  useEffect(() => {
+    if ((search.q ?? "") !== debouncedQ.trim()) setQInput(search.q ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.q]);
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["public-pdfs", search],
+    queryFn: () => pdfService.listPdfs(search),
+    placeholderData: keepPreviousData,
+  });
+
+  const items = data?.data ?? [];
+  const total = data?.total ?? 0;
+  const page = data?.page ?? 1;
+  const pages = data?.pages ?? 1;
+  const from = total === 0 ? 0 : (page - 1) * PDF_PAGE_SIZE + 1;
+  const to = Math.min(page * PDF_PAGE_SIZE, total);
+
+  const onSelect = (key: PdfFilterKey, value: string) =>
+    setSearch(withPdfFilter(search, key, value));
+  const onClear = () => setSearch(search.q ? { q: search.q } : {});
+
+  const filters = (
+    <PdfFilters
+      facets={data?.facets}
+      search={search}
+      total={total}
+      onSelect={onSelect}
+      onClear={onClear}
+    />
+  );
+
+  return (
+    <SiteShell>
+      <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
+        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "PDFs" }]} />
+
+        <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="font-display text-2xl font-extrabold md:text-3xl">Study Materials</h1>
+              <FileText className="h-5 w-5 text-primary" />
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Free PDF study materials for competitive exams
+            </p>
+          </div>
+
+          <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={qInput}
+                onChange={(e) => setQInput(e.target.value)}
+                placeholder="Search by title, subject, exam…"
+                className="pl-9"
+                aria-label="Search PDFs"
+              />
+            </div>
+            <Select
+              value={search.sort ?? "latest"}
+              onValueChange={(v) =>
+                setSearch({
+                  ...search,
+                  sort: v === "latest" ? undefined : (v as PdfSort),
+                  page: undefined,
+                })
+              }
+            >
+              <SelectTrigger className="w-44 flex-1 sm:flex-none" aria-label="Sort PDFs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PDF_SORTS.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>
+                    {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" className="lg:hidden">
+                  <SlidersHorizontal className="mr-1.5 h-4 w-4" /> Filters
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-80 overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle className="sr-only">Filters</SheetTitle>
+                </SheetHeader>
+                <div className="px-4 pb-6">{filters}</div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
+          <aside className="hidden lg:block">
+            <Card className="sticky top-24 p-4">{filters}</Card>
+          </aside>
+
+          <main className="min-w-0">
+            {!isLoading && !isError && total > 0 && (
+              <div className="mb-3 flex items-center justify-between text-sm text-muted-foreground">
+                <span>
+                  Showing {from}–{to} of {total} PDFs
+                </span>
+                <span>
+                  Page {page} of {pages}
+                </span>
+              </div>
+            )}
+
+            {isLoading ? (
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <Card key={i} className="overflow-hidden p-0">
+                    <Skeleton className="aspect-[16/10] w-full rounded-none" />
+                    <div className="space-y-3 p-4">
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-2/3" />
+                      <Skeleton className="h-8 w-full" />
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            ) : isError ? (
+              <Card className="p-10 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Couldn't load PDFs. Please try again.
+                </p>
+                <Button variant="outline" className="mt-4" onClick={() => refetch()}>
+                  Retry
+                </Button>
+              </Card>
+            ) : items.length === 0 ? (
+              <Card className="flex flex-col items-center p-12 text-center">
+                <div className="grid h-12 w-12 place-items-center rounded-xl bg-muted">
+                  <FileText className="h-6 w-6 text-muted-foreground" />
+                </div>
+                <p className="mt-4 font-semibold">No PDFs match your filters</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try a different search or clear the filters.
+                </p>
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => {
+                    setQInput("");
+                    setSearch({});
+                  }}
+                >
+                  Clear filters
+                </Button>
+              </Card>
+            ) : (
+              <>
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {items.map((pdf) => (
+                    <PdfCard key={pdf._id} pdf={pdf} />
+                  ))}
+                </div>
+                <div className="mt-6">
+                  <AdminPager
+                    page={page}
+                    totalPages={pages}
+                    onPageChange={(p) => {
+                      setSearch({ ...search, page: p > 1 ? p : undefined });
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                  />
+                </div>
+              </>
+            )}
+          </main>
+        </div>
+      </div>
+    </SiteShell>
+  );
+}
