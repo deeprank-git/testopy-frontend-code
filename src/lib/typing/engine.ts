@@ -156,6 +156,66 @@ function align(exp: string[], typ: string[]): { ops: Op[]; end: number } {
   return { ops: ops.reverse(), end };
 }
 
+type Item = {
+  e: number[];
+  t: number[];
+  status: "correct" | "minor" | "major" | "missing" | "extra";
+};
+
+/**
+ * Alignment ops → judged items, folding SSC-style half mistakes (spacing
+ * errors, two swapped words, a word typed twice) into one minor item. Same
+ * code as the server's classifyOps (utils/typingScore.js).
+ */
+function classifyOps(ops: Op[], exp: string[], typ: string[]): Item[] {
+  const items: Item[] = [];
+  const L = (w: string | undefined) => loose(w ?? "");
+  const same = (x: string, y: string) => x !== "" && x === y;
+  for (let k = 0; k < ops.length; k++) {
+    const a = ops[k];
+    const b = ops[k + 1];
+    if (b) {
+      const es = [a.e, b.e].filter((x): x is number => x !== null);
+      const ts = [a.t, b.t].filter((x): x is number => x !== null);
+      const joined =
+        es.length === 2 && ts.length === 1 && same(L(typ[ts[0]]), L(exp[es[0]]) + L(exp[es[1]]));
+      const split =
+        es.length === 1 && ts.length === 2 && same(L(typ[ts[0]]) + L(typ[ts[1]]), L(exp[es[0]]));
+      const swapped =
+        a.e !== null &&
+        a.t !== null &&
+        b.e !== null &&
+        b.t !== null &&
+        L(exp[a.e]) !== L(exp[b.e]) &&
+        same(L(typ[a.t]), L(exp[b.e])) &&
+        same(L(typ[b.t]), L(exp[a.e]));
+      if (joined || split || swapped) {
+        items.push({ e: es, t: ts, status: "minor" });
+        k++;
+        continue;
+      }
+    }
+    if (
+      a.e === null &&
+      a.t !== null &&
+      (same(L(typ[a.t]), L(typ[a.t - 1])) || same(L(typ[a.t]), L(typ[a.t + 1])))
+    ) {
+      items.push({ e: [], t: [a.t], status: "minor" });
+      continue;
+    }
+    const es = a.e === null ? [] : [a.e];
+    const ts = a.t === null ? [] : [a.t];
+    let status: Item["status"];
+    if (a.e !== null && a.t !== null) {
+      const ew = exp[a.e];
+      const tw = typ[a.t];
+      status = ew === tw ? "correct" : loose(ew) === loose(tw) ? "minor" : "major";
+    } else status = a.t === null ? "missing" : "extra";
+    items.push({ e: es, t: ts, status });
+  }
+  return items;
+}
+
 // Skipping more than this many words at once is treated as typing on, which
 // keeps the per-keystroke alignment small.
 const LOOKAHEAD_WORDS = 40;
@@ -174,24 +234,13 @@ export function liveStats(passage: string, typed: string, elapsedSeconds: number
   let correct = 0;
   let minor = 0;
   let major = 0;
-  for (const { e, t } of ops) {
-    if (e !== null && t !== null) {
-      const exp = expected[e];
-      const got = doneWords[t];
-      if (exp === got) {
-        correct++;
-        wordStates[e] = "correct";
-      } else if (loose(exp) === loose(got)) {
-        minor++;
-        wordStates[e] = "minor";
-      } else {
-        major++;
-        wordStates[e] = "wrong";
-      }
-    } else {
-      major++; // missing or extra word
-      if (e !== null) wordStates[e] = "wrong";
-    }
+  for (const item of classifyOps(ops, reach, doneWords)) {
+    const state: WordState =
+      item.status === "correct" ? "correct" : item.status === "minor" ? "minor" : "wrong";
+    if (state === "correct") correct++;
+    else if (state === "minor") minor++;
+    else major++;
+    for (const e of item.e) wordStates[e] = state;
   }
   const currentIndex = Math.min(end, expected.length);
   if (currentIndex < expected.length) {

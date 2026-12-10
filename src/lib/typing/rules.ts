@@ -24,6 +24,6 @@ export function typingRules(test: RuleInput): string[] {
     "Copy and paste are disabled.",
     `To pass: at least ${test.targetWpm} net words per minute with ${test.passAccuracy}% accuracy.`,
     `Type for at least ${test.durationSeconds < 60 ? formatDuration(test.durationSeconds) : "1 minute"} for your result to count.`,
-    "Wrong, skipped or extra words are full mistakes; case or punctuation slips count as half.",
+    "Wrong, skipped or extra words are full mistakes. Half mistakes: case or punctuation slips, spacing errors (two words joined or one word split), two words swapped, a word typed twice.",
   ];
 }

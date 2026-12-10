@@ -58,7 +58,13 @@ export type TypingTest = {
 };
 
 export type ReviewStatus = "correct" | "minor" | "major" | "missing" | "extra";
-export type ReviewWord = { expected: string; typed: string; status: ReviewStatus };
+export type ReviewWord = {
+  expected: string;
+  typed: string;
+  status: ReviewStatus;
+  /** Why a half mistake: SSC-style spacing error, swapped or repeated word. */
+  note?: "spacing" | "transposed" | "repeated";
+};
 
 export type TypingResult = {
   typedWords: number;

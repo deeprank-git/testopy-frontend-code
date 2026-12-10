@@ -194,3 +194,19 @@ describe("charStates (character by character, like the exam screen)", () => {
     expect(charStates("भारत का", "भारत क").states).toEqual([C, C, C, C, C]);
   });
 });
+
+describe("liveStats half mistakes (same rules as the server)", () => {
+  const P = "The Constitution of India is the supreme law";
+  it("missing space = half", () => {
+    expect(liveStats(P, "The Constitution ofIndia is ", 60).accuracy).toBe(87.5);
+  });
+  it("extra space inside a word = half", () => {
+    expect(liveStats(P, "The Consti tution of ", 60).accuracy).toBe(83.3);
+  });
+  it("swapped words = half", () => {
+    expect(liveStats(P, "The Constitution India of is ", 60).accuracy).toBe(87.5);
+  });
+  it("repeated word = half", () => {
+    expect(liveStats(P, "The Constitution of of India ", 60).accuracy).toBe(90);
+  });
+});
