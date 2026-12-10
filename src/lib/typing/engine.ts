@@ -212,3 +212,50 @@ export function liveStats(passage: string, typed: string, elapsedSeconds: number
     accuracy: judged ? round1(((correct + minor / 2) / judged) * 100) : 100,
   };
 }
+
+const graphemeSegmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** Code-unit offsets where each letter cluster (grapheme) of `s` ends. */
+function graphemeEnds(s: string): number[] {
+  if (graphemeSegmenter) {
+    return Array.from(graphemeSegmenter.segment(s), (g) => g.index + g.segment.length);
+  }
+  const ends: number[] = [];
+  let i = 0;
+  for (const ch of s) ends.push((i += ch.length));
+  return ends;
+}
+
+export type WordParts = { done: string; error: string; rest: string; extra: string };
+
+/**
+ * How to colour the word being typed: `done` (matches so far), `error` (from
+ * the first mistake up to the caret), `rest` (not reached), `extra` (typed
+ * past the end). Cuts only at letter-cluster boundaries, so a half-typed
+ * Hindi/Bengali syllable stays whole and isn't flagged.
+ */
+export function currentWordParts(expected: string, partial: string): WordParts {
+  let k = 0;
+  while (k < expected.length && k < partial.length && expected[k] === partial[k]) k++;
+  const ends = [0, ...graphemeEnds(expected)];
+  const snapDown = (n: number) => ends.filter((e) => e <= n).pop() ?? 0;
+  const snapUp = (n: number) => ends.find((e) => e >= n) ?? expected.length;
+
+  const extra = partial.length > expected.length && k === expected.length ? partial.slice(k) : "";
+  if (k === partial.length || extra) {
+    const cut = snapUp(k);
+    return { done: expected.slice(0, cut), error: "", rest: expected.slice(cut), extra };
+  }
+  const good = snapDown(k);
+  const caret = Math.max(snapUp(Math.min(partial.length, expected.length)), good);
+  const errorEnd = caret === good ? snapUp(good + 1) : caret;
+  return {
+    done: expected.slice(0, good),
+    error: expected.slice(good, errorEnd),
+    rest: expected.slice(errorEnd),
+    extra: "",
+  };
+}

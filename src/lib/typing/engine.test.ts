@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_STATE,
   applyKey,
+  currentWordParts,
   liveStats,
   normalizeText,
   type EngineState,
@@ -153,5 +154,45 @@ describe("liveStats alignment (matches the server)", () => {
     const s = liveStats("India, is great.", "india is ", 60);
     expect(s.wordStates).toEqual(["minor", "correct", "current"]);
     expect(s.accuracy).toBe(75);
+  });
+});
+
+describe("currentWordParts", () => {
+  it("splits a correct prefix from the rest", () => {
+    expect(currentWordParts("education", "edu")).toEqual({
+      done: "edu",
+      error: "",
+      rest: "cation",
+      extra: "",
+    });
+  });
+  it("marks from the first mistake up to the caret as an error", () => {
+    expect(currentWordParts("important", "importnt")).toEqual({
+      done: "import",
+      error: "an",
+      rest: "t",
+      extra: "",
+    });
+  });
+  it("shows extra typed letters after the word", () => {
+    expect(currentWordParts("role", "roles")).toEqual({
+      done: "role",
+      error: "",
+      rest: "",
+      extra: "s",
+    });
+  });
+  it("never splits a Hindi letter cluster", () => {
+    // typed भ of भा: the whole cluster counts as in progress, not an error
+    expect(currentWordParts("भारत", "भ")).toEqual({ done: "भा", error: "", rest: "रत", extra: "" });
+    expect(currentWordParts("संविधान", "सं")).toEqual({
+      done: "सं",
+      error: "",
+      rest: "विधान",
+      extra: "",
+    });
+  });
+  it("handles an empty partial", () => {
+    expect(currentWordParts("ভারত", "")).toEqual({ done: "", error: "", rest: "ভারত", extra: "" });
   });
 });

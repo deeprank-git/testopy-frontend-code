@@ -2,11 +2,17 @@ import { createFileRoute, Link, useBlocker } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Keyboard, Loader2, MonitorSmartphone, Send } from "lucide-react";
+import {
+  ArrowLeft,
+  Keyboard,
+  Loader2,
+  MonitorSmartphone,
+  MousePointerClick,
+  Send,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -126,6 +132,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
   const [now, setNow] = useState(0);
   const [result, setResult] = useState<TypingAttempt | null>(null);
   const [showKeyboard, setShowKeyboard] = useState(false);
+  const [focused, setFocused] = useState(false);
   const startedAt = useRef(0);
   const attemptPromise = useRef<Promise<string> | null>(null);
   const textRef = useRef("");
@@ -198,6 +205,8 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
     () => liveStats(passage, engine.text, secondBucket),
     [passage, engine.text, secondBucket],
   );
+  const typedWords = useMemo(() => splitWords(engine.text), [engine.text]);
+  const partial = /\s$/.test(engine.text) ? "" : (typedWords[typedWords.length - 1] ?? "");
 
   if (phase === "done" && result) {
     return (
@@ -313,34 +322,57 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
 
       {showKeyboard && <KeyboardChart layout={test.keyboardLayout} language={test.language} />}
 
-      <PassageView
-        words={words}
-        wordStates={stats.wordStates}
-        currentIndex={stats.currentIndex}
-        lang={lang}
-      />
+      {/* Typing window: the passage itself is where you type (hidden input). */}
+      <div>
+        <Card
+          className="relative cursor-text rounded-2xl p-6 md:p-8"
+          onClick={() => inputRef.current?.focus()}
+        >
+          <textarea
+            ref={inputRef}
+            lang={lang}
+            autoFocus
+            aria-label="Typing input"
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            className="pointer-events-none absolute left-0 top-0 h-px w-px resize-none overflow-hidden text-base opacity-0"
+            {...engine.inputProps}
+          />
+          <PassageView
+            words={words}
+            wordStates={stats.wordStates}
+            currentIndex={stats.currentIndex}
+            partial={partial}
+            focused={focused}
+            lang={lang}
+            mono={test.language === "en"}
+          />
 
-      <div className="relative">
-        <Textarea
-          ref={inputRef}
-          lang={lang}
-          rows={6}
-          autoFocus
-          aria-label="Type the passage here"
-          placeholder={
-            converted
-              ? "Start typing — the timer starts with your first key. Keep your computer on English (US) input."
-              : "Start typing — the timer starts with your first key."
-          }
-          className="resize-none text-lg leading-relaxed md:text-xl"
-          {...engine.inputProps}
-        />
-        {busy && (
-          <div className="absolute inset-0 grid place-items-center rounded-md bg-background/70">
-            <span className="inline-flex items-center gap-2 text-sm font-medium">
-              <Loader2 className="h-4 w-4 animate-spin" /> Checking your typing…
+          {phase === "ready" && (
+            <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white shadow">
+              Start typing to begin
             </span>
-          </div>
+          )}
+          {!focused && phase === "running" && (
+            <div className="absolute inset-0 grid place-items-center rounded-2xl bg-background/60 backdrop-blur-[2px]">
+              <span className="inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow">
+                <MousePointerClick className="h-4 w-4 text-primary" /> Click here to keep typing
+              </span>
+            </div>
+          )}
+          {busy && (
+            <div className="absolute inset-0 grid place-items-center rounded-2xl bg-background/70">
+              <span className="inline-flex items-center gap-2 text-sm font-medium">
+                <Loader2 className="h-4 w-4 animate-spin" /> Checking your typing…
+              </span>
+            </div>
+          )}
+        </Card>
+        {phase === "ready" && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Click the passage and start typing — the timer starts with your first key.
+            {converted && " Keep your computer on English (US) input."}
+          </p>
         )}
       </div>
 
