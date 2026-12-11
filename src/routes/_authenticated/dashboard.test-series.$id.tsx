@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutGrid, ClipboardList, FileText,
@@ -11,7 +11,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExamIcon } from "@/components/site/ExamIcon";
-import { useSidebar } from "@/components/ui/sidebar";
 import * as categoryService from "@/services/categoryService";
 import * as mediaService from "@/services/mediaService";
 import * as testSeriesService from "@/services/testSeriesService";
@@ -84,17 +83,6 @@ function TestSeriesDetailPage() {
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const [isDescriptionLong, setIsDescriptionLong] = useState(false);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
-  const { setOpen } = useSidebar();
-
-  // Collapse the main dashboard sidebar to icon-only while this page is
-  // open — it has its own scoped nav (Overview / Mock Test / PYQ) — and
-  // restore it when the user navigates away.
-  useEffect(() => {
-    setOpen(false);
-    return () => setOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const { data: seriesRes, isLoading: seriesLoading } = useQuery({
     queryKey: ["series-detail", id],
     queryFn: () => testSeriesService.getTestSeriesById(id),
