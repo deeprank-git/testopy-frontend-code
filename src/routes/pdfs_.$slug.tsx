@@ -85,7 +85,11 @@ function PdfDetailPage() {
 
         {notFound ? (
           <div className="mt-8">
-            <NotFoundState what="Study material" backHref="/pdfs" backLabel="Back to Study Material" />
+            <NotFoundState
+              what="Study material"
+              backHref="/pdfs"
+              backLabel="Back to Study Material"
+            />
           </div>
         ) : isError ? (
           <Card className="mt-8 p-10 text-center">
