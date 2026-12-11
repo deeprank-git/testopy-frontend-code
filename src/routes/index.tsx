@@ -10,15 +10,14 @@ import { unwrapList } from "@/lib/api-unwrap";
 import { isPublishedVisible } from "@/lib/publish";
 import { useAuth } from "@/hooks/use-auth";
 import { getToken, getUser } from "@/lib/auth-store";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import {
-  ArrowRight,
-  ClipboardList,
-  FileText,
-  ChevronRight,
-  Keyboard,
-  Newspaper,
-  BookOpen,
-} from "lucide-react";
+  PiExamDuotone,
+  PiKeyboardDuotone,
+  PiNewspaperClippingDuotone,
+  PiFilePdfDuotone,
+  PiBooksDuotone,
+} from "react-icons/pi";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -64,40 +63,40 @@ const QUICK_LINKS = [
     to: "/dashboard/mock-tests" as const,
     title: "Mock Tests",
     subtitle: "Test Yourself",
-    icon: ClipboardList,
-    iconClass: "from-violet-500 to-purple-600",
+    icon: PiExamDuotone,
+    iconClass: "from-violet-500 to-fuchsia-500 shadow-violet-500/30",
     pillClass: "bg-violet-50 text-violet-700",
   },
   {
     to: "/typing" as const,
     title: "Typing Test",
     subtitle: "Speed Practice",
-    icon: Keyboard,
-    iconClass: "from-indigo-500 to-blue-600",
+    icon: PiKeyboardDuotone,
+    iconClass: "from-indigo-500 to-blue-500 shadow-indigo-500/30",
     pillClass: "bg-indigo-50 text-indigo-700",
   },
   {
     to: "/current-affairs" as const,
     title: "Current Affairs",
     subtitle: "Daily Updates",
-    icon: Newspaper,
-    iconClass: "from-emerald-500 to-teal-600",
+    icon: PiNewspaperClippingDuotone,
+    iconClass: "from-emerald-500 to-teal-500 shadow-emerald-500/30",
     pillClass: "bg-emerald-50 text-emerald-700",
   },
   {
     to: "/pdfs" as const,
     title: "PDFs",
     subtitle: "Study Materials",
-    icon: FileText,
-    iconClass: "from-sky-500 to-blue-600",
+    icon: PiFilePdfDuotone,
+    iconClass: "from-sky-500 to-cyan-500 shadow-sky-500/30",
     pillClass: "bg-sky-50 text-sky-700",
   },
   {
     to: "/dashboard/previous-year-papers" as const,
     title: "Previous Papers",
     subtitle: "PYQ Practice",
-    icon: BookOpen,
-    iconClass: "from-rose-500 to-pink-600",
+    icon: PiBooksDuotone,
+    iconClass: "from-rose-500 to-orange-400 shadow-rose-500/30",
     pillClass: "bg-rose-50 text-rose-700",
   },
 ];
@@ -230,14 +229,17 @@ function HomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {QUICK_LINKS.map(({ to, title, subtitle, icon: Icon, iconClass, pillClass }) => (
               <Link key={title} to={to} className="group">
-                <Card className="h-full p-5 flex flex-col items-center text-center gap-3 hover:-translate-y-0.5 hover:shadow-elevate hover:border-primary/40 transition">
-                  <span className="p-1 rounded-2xl bg-muted/60">
-                    <span className={`h-12 w-12 grid place-items-center rounded-xl text-white shadow-sm bg-linear-to-br ${iconClass}`}>
-                      <Icon className="h-5 w-5" />
-                    </span>
+                <Card className="h-full p-5 flex flex-col items-center text-center gap-3 hover:-translate-y-1 hover:shadow-elevate hover:border-primary/40 transition duration-300">
+                  <span
+                    className={`relative h-14 w-14 grid place-items-center rounded-2xl text-white bg-linear-to-br shadow-lg ring-4 ring-white/60 transition duration-300 group-hover:scale-110 group-hover:-rotate-6 ${iconClass}`}
+                  >
+                    <span className="absolute inset-0 rounded-2xl bg-linear-to-b from-white/25 to-transparent" />
+                    <Icon className="relative h-7 w-7" />
                   </span>
                   <div className="font-display font-semibold text-sm sm:text-base">{title}</div>
-                  <span className={`text-xs px-2.5 py-0.5 rounded-full ${pillClass}`}>{subtitle}</span>
+                  <span className={`text-xs px-2.5 py-0.5 rounded-full ${pillClass}`}>
+                    {subtitle}
+                  </span>
                 </Card>
               </Link>
             ))}
