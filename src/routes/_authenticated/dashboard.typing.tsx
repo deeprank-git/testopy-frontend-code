@@ -17,8 +17,15 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LANGUAGE_LABELS, LAYOUT_LABELS, testOf } from "@/lib/typing/types";
-import { myTypingAttempts } from "@/services/typingService";
+import {
+  LANGUAGE_LABELS,
+  LAYOUT_LABELS,
+  formatDuration,
+  testOf,
+  type PersonalBest,
+} from "@/lib/typing/types";
+import { listTypingTests, myTypingAttempts } from "@/services/typingService";
+import { TypingThumb } from "@/components/site/typing/TypingTestCard";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard/typing")({
@@ -310,10 +317,11 @@ function DashboardTyping() {
           </div>
         </>
       )}
+
+      <AllTypingTests bests={bests} />
     </div>
   );
 }
-
 // Gold / silver / bronze for the top three personal bests.
 const RANK_STYLES = [
   "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
@@ -380,4 +388,81 @@ function useMaxHeightForRows(rows: number, itemCount: number) {
     return () => observer.disconnect();
   }, [rows, itemCount]);
   return [ref, maxHeight] as const;
+}
+
+// Same tile style as the dashboard home's preview sections.
+const TILE_CLASS =
+  "group flex flex-col gap-2 rounded-lg border border-transparent p-1.5 transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5 hover:shadow-elevate";
+
+/** Every published typing test, each marked with the student's best on it. */
+function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["dashboard-all-typing-tests"],
+    queryFn: () => listTypingTests({ limit: 100 }),
+  });
+  const tests = data?.data ?? [];
+  const total = data?.total ?? tests.length;
+  const bestByTest = new Map(bests.map((b) => [b.test._id, b]));
+
+  return (
+    <Card className="p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="flex items-center gap-2 font-display font-bold">
+          <Keyboard className="h-4 w-4 text-primary" />
+          All Typing Tests
+          <Badge variant="secondary" className="rounded-full">
+            {total}
+          </Badge>
+        </h3>
+        <Link to="/typing" className="text-xs text-primary hover:underline">
+          View All
+        </Link>
+      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-52 rounded-lg" />
+          ))}
+        </div>
+      ) : tests.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No typing tests yet.</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {tests.map((t) => {
+            const best = bestByTest.get(t._id);
+            return (
+              <Link key={t._id} to="/typing/$slug" params={{ slug: t.slug }} className={TILE_CLASS}>
+                <TypingThumb test={t} className="h-32 w-full rounded-md" />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="outline" className="text-[10px]">
+                      {LANGUAGE_LABELS[t.language] ?? t.language}
+                    </Badge>
+                    {best ? (
+                      <Badge className="border-0 bg-primary/10 text-[10px] text-primary hover:bg-primary/10">
+                        Your best: {best.netWpm} WPM
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-[10px] font-normal">
+                        Not attempted
+                      </Badge>
+                    )}
+                  </div>
+                  <div
+                    className="mt-0.5 line-clamp-2 text-sm font-medium leading-snug transition-colors group-hover:text-primary"
+                    lang={t.language}
+                  >
+                    {t.title}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                    {formatDuration(t.durationSeconds)} · {t.targetWpm} WPM target
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </Card>
+  );
 }
