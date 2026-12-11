@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PdfsRouteImport } from './routes/pdfs'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as ExamInfoRouteImport } from './routes/exam-info'
 import { Route as CurrentAffairsRouteImport } from './routes/current-affairs'
@@ -19,6 +20,7 @@ import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminDashboardIndexRouteImport } from './routes/admin-dashboard.index'
+import { Route as PdfsSlugRouteImport } from './routes/pdfs_.$slug'
 import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as ExamsIdRouteImport } from './routes/exams_.$id'
 import { Route as CurrentAffairsIdRouteImport } from './routes/current-affairs_.$id'
@@ -30,6 +32,7 @@ import { Route as AdminDashboardScriptsRouteImport } from './routes/admin-dashbo
 import { Route as AdminDashboardReportsRouteImport } from './routes/admin-dashboard.reports'
 import { Route as AdminDashboardQuestionsRouteImport } from './routes/admin-dashboard.questions'
 import { Route as AdminDashboardProfileRouteImport } from './routes/admin-dashboard.profile'
+import { Route as AdminDashboardPdfsRouteImport } from './routes/admin-dashboard.pdfs'
 import { Route as AdminDashboardNotificationsRouteImport } from './routes/admin-dashboard.notifications'
 import { Route as AdminDashboardExamAlertsRouteImport } from './routes/admin-dashboard.exam-alerts'
 import { Route as AdminDashboardCurrentAffairsRouteImport } from './routes/admin-dashboard.current-affairs'
@@ -58,6 +61,11 @@ import { Route as AuthenticatedDashboardCurrentAffairsIdRouteImport } from './ro
 import { Route as AdminDashboardExamsCategoryIdSeriesIdIndexRouteImport } from './routes/admin-dashboard.exams.$categoryId.$seriesId.index'
 import { Route as AdminDashboardExamsCategoryIdSeriesIdTestIdRouteImport } from './routes/admin-dashboard.exams.$categoryId.$seriesId.$testId'
 
+const PdfsRoute = PdfsRouteImport.update({
+  id: '/pdfs',
+  path: '/pdfs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExamsRoute = ExamsRouteImport.update({
   id: '/exams',
   path: '/exams',
@@ -106,6 +114,11 @@ const AdminDashboardIndexRoute = AdminDashboardIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminDashboardRoute,
+} as any)
+const PdfsSlugRoute = PdfsSlugRouteImport.update({
+  id: '/pdfs_/$slug',
+  path: '/pdfs/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PagesSlugRoute = PagesSlugRouteImport.update({
   id: '/pages/$slug',
@@ -161,6 +174,11 @@ const AdminDashboardQuestionsRoute = AdminDashboardQuestionsRouteImport.update({
 const AdminDashboardProfileRoute = AdminDashboardProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
+const AdminDashboardPdfsRoute = AdminDashboardPdfsRouteImport.update({
+  id: '/pdfs',
+  path: '/pdfs',
   getParentRoute: () => AdminDashboardRoute,
 } as any)
 const AdminDashboardNotificationsRoute =
@@ -332,12 +350,14 @@ export interface FileRoutesByFullPath {
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
+  '/pdfs': typeof PdfsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/admin-dashboard/categories': typeof AdminDashboardCategoriesRoute
   '/admin-dashboard/current-affairs': typeof AdminDashboardCurrentAffairsRoute
   '/admin-dashboard/exam-alerts': typeof AdminDashboardExamAlertsRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
@@ -349,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/current-affairs/$id': typeof CurrentAffairsIdRoute
   '/exams/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
+  '/pdfs/$slug': typeof PdfsSlugRoute
   '/admin-dashboard/': typeof AdminDashboardIndexRoute
   '/dashboard/answer-key': typeof AuthenticatedDashboardAnswerKeyRoute
   '/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
@@ -380,11 +401,13 @@ export interface FileRoutesByTo {
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
+  '/pdfs': typeof PdfsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-dashboard/categories': typeof AdminDashboardCategoriesRoute
   '/admin-dashboard/current-affairs': typeof AdminDashboardCurrentAffairsRoute
   '/admin-dashboard/exam-alerts': typeof AdminDashboardExamAlertsRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
@@ -396,6 +419,7 @@ export interface FileRoutesByTo {
   '/current-affairs/$id': typeof CurrentAffairsIdRoute
   '/exams/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
+  '/pdfs/$slug': typeof PdfsSlugRoute
   '/admin-dashboard': typeof AdminDashboardIndexRoute
   '/dashboard/answer-key': typeof AuthenticatedDashboardAnswerKeyRoute
   '/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
@@ -430,12 +454,14 @@ export interface FileRoutesById {
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
+  '/pdfs': typeof PdfsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/admin-dashboard/categories': typeof AdminDashboardCategoriesRoute
   '/admin-dashboard/current-affairs': typeof AdminDashboardCurrentAffairsRoute
   '/admin-dashboard/exam-alerts': typeof AdminDashboardExamAlertsRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
@@ -447,6 +473,7 @@ export interface FileRoutesById {
   '/current-affairs_/$id': typeof CurrentAffairsIdRoute
   '/exams_/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
+  '/pdfs_/$slug': typeof PdfsSlugRoute
   '/admin-dashboard/': typeof AdminDashboardIndexRoute
   '/_authenticated/dashboard/answer-key': typeof AuthenticatedDashboardAnswerKeyRoute
   '/_authenticated/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
@@ -481,12 +508,14 @@ export interface FileRouteTypes {
     | '/current-affairs'
     | '/exam-info'
     | '/exams'
+    | '/pdfs'
     | '/admin'
     | '/dashboard'
     | '/admin-dashboard/categories'
     | '/admin-dashboard/current-affairs'
     | '/admin-dashboard/exam-alerts'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
     | '/admin-dashboard/reports'
@@ -498,6 +527,7 @@ export interface FileRouteTypes {
     | '/current-affairs/$id'
     | '/exams/$id'
     | '/pages/$slug'
+    | '/pdfs/$slug'
     | '/admin-dashboard/'
     | '/dashboard/answer-key'
     | '/dashboard/attempted-tests'
@@ -529,11 +559,13 @@ export interface FileRouteTypes {
     | '/current-affairs'
     | '/exam-info'
     | '/exams'
+    | '/pdfs'
     | '/admin'
     | '/admin-dashboard/categories'
     | '/admin-dashboard/current-affairs'
     | '/admin-dashboard/exam-alerts'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
     | '/admin-dashboard/reports'
@@ -545,6 +577,7 @@ export interface FileRouteTypes {
     | '/current-affairs/$id'
     | '/exams/$id'
     | '/pages/$slug'
+    | '/pdfs/$slug'
     | '/admin-dashboard'
     | '/dashboard/answer-key'
     | '/dashboard/attempted-tests'
@@ -578,12 +611,14 @@ export interface FileRouteTypes {
     | '/current-affairs'
     | '/exam-info'
     | '/exams'
+    | '/pdfs'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/admin-dashboard/categories'
     | '/admin-dashboard/current-affairs'
     | '/admin-dashboard/exam-alerts'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
     | '/admin-dashboard/reports'
@@ -595,6 +630,7 @@ export interface FileRouteTypes {
     | '/current-affairs_/$id'
     | '/exams_/$id'
     | '/pages/$slug'
+    | '/pdfs_/$slug'
     | '/admin-dashboard/'
     | '/_authenticated/dashboard/answer-key'
     | '/_authenticated/dashboard/attempted-tests'
@@ -629,13 +665,22 @@ export interface RootRouteChildren {
   CurrentAffairsRoute: typeof CurrentAffairsRoute
   ExamInfoRoute: typeof ExamInfoRoute
   ExamsRoute: typeof ExamsRoute
+  PdfsRoute: typeof PdfsRoute
   CurrentAffairsIdRoute: typeof CurrentAffairsIdRoute
   ExamsIdRoute: typeof ExamsIdRoute
   PagesSlugRoute: typeof PagesSlugRoute
+  PdfsSlugRoute: typeof PdfsSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/pdfs': {
+      id: '/pdfs'
+      path: '/pdfs'
+      fullPath: '/pdfs'
+      preLoaderRoute: typeof PdfsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/exams': {
       id: '/exams'
       path: '/exams'
@@ -705,6 +750,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin-dashboard/'
       preLoaderRoute: typeof AdminDashboardIndexRouteImport
       parentRoute: typeof AdminDashboardRoute
+    }
+    '/pdfs_/$slug': {
+      id: '/pdfs_/$slug'
+      path: '/pdfs/$slug'
+      fullPath: '/pdfs/$slug'
+      preLoaderRoute: typeof PdfsSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/pages/$slug': {
       id: '/pages/$slug'
@@ -781,6 +833,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/admin-dashboard/profile'
       preLoaderRoute: typeof AdminDashboardProfileRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/pdfs': {
+      id: '/admin-dashboard/pdfs'
+      path: '/pdfs'
+      fullPath: '/admin-dashboard/pdfs'
+      preLoaderRoute: typeof AdminDashboardPdfsRouteImport
       parentRoute: typeof AdminDashboardRoute
     }
     '/admin-dashboard/notifications': {
@@ -1048,6 +1107,7 @@ interface AdminDashboardRouteChildren {
   AdminDashboardCurrentAffairsRoute: typeof AdminDashboardCurrentAffairsRoute
   AdminDashboardExamAlertsRoute: typeof AdminDashboardExamAlertsRoute
   AdminDashboardNotificationsRoute: typeof AdminDashboardNotificationsRoute
+  AdminDashboardPdfsRoute: typeof AdminDashboardPdfsRoute
   AdminDashboardProfileRoute: typeof AdminDashboardProfileRoute
   AdminDashboardQuestionsRoute: typeof AdminDashboardQuestionsRoute
   AdminDashboardReportsRoute: typeof AdminDashboardReportsRoute
@@ -1068,6 +1128,7 @@ const AdminDashboardRouteChildren: AdminDashboardRouteChildren = {
   AdminDashboardCurrentAffairsRoute: AdminDashboardCurrentAffairsRoute,
   AdminDashboardExamAlertsRoute: AdminDashboardExamAlertsRoute,
   AdminDashboardNotificationsRoute: AdminDashboardNotificationsRoute,
+  AdminDashboardPdfsRoute: AdminDashboardPdfsRoute,
   AdminDashboardProfileRoute: AdminDashboardProfileRoute,
   AdminDashboardQuestionsRoute: AdminDashboardQuestionsRoute,
   AdminDashboardReportsRoute: AdminDashboardReportsRoute,
@@ -1100,9 +1161,11 @@ const rootRouteChildren: RootRouteChildren = {
   CurrentAffairsRoute: CurrentAffairsRoute,
   ExamInfoRoute: ExamInfoRoute,
   ExamsRoute: ExamsRoute,
+  PdfsRoute: PdfsRoute,
   CurrentAffairsIdRoute: CurrentAffairsIdRoute,
   ExamsIdRoute: ExamsIdRoute,
   PagesSlugRoute: PagesSlugRoute,
+  PdfsSlugRoute: PdfsSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
