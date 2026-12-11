@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
@@ -19,9 +19,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   LANGUAGE_LABELS,
+  LANGUAGES,
   LAYOUT_LABELS,
   formatDuration,
   testOf,
+  type Language,
   type PersonalBest,
 } from "@/lib/typing/types";
 import { listTypingTests, myTypingAttempts } from "@/services/typingService";
@@ -396,9 +398,13 @@ const TILE_CLASS =
 
 /** Every published typing test, each marked with the student's best on it. */
 function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
+  const [language, setLanguage] = useState<Language | "all">("all");
+  // Filtered by the API, so the count stays right past the first 100 tests.
   const { data, isLoading } = useQuery({
-    queryKey: ["dashboard-all-typing-tests"],
-    queryFn: () => listTypingTests({ limit: 100 }),
+    queryKey: ["dashboard-all-typing-tests", language],
+    queryFn: () =>
+      listTypingTests({ limit: 100, language: language === "all" ? undefined : language }),
+    placeholderData: keepPreviousData,
   });
   const tests = data?.data ?? [];
   const total = data?.total ?? tests.length;
@@ -418,6 +424,25 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
           View All
         </Link>
       </div>
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by language">
+        {(["all", ...LANGUAGES] as const).map((lang) => (
+          <button
+            key={lang}
+            type="button"
+            onClick={() => setLanguage(lang)}
+            aria-pressed={language === lang}
+            lang={lang === "all" ? undefined : lang}
+            className={cn(
+              "rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
+              language === lang
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+            )}
+          >
+            {lang === "all" ? "All languages" : LANGUAGE_LABELS[lang]}
+          </button>
+        ))}
+      </div>
       {isLoading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -425,7 +450,11 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
           ))}
         </div>
       ) : tests.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No typing tests yet.</p>
+        <p className="text-sm text-muted-foreground">
+          {language === "all"
+            ? "No typing tests yet."
+            : `No ${LANGUAGE_LABELS[language]} typing tests yet.`}
+        </p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {tests.map((t) => {
