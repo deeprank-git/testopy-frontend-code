@@ -12,6 +12,8 @@ import {
   KeyRound,
   Newspaper,
   ChevronRight,
+  Keyboard,
+  BookOpen,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +26,14 @@ import * as mediaService from "@/services/mediaService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { useAuth } from "@/hooks/use-auth";
 import { ArticleImage } from "@/components/site/ArticleImage";
+import { ExamIcon } from "@/components/site/ExamIcon";
+import { TypingThumb } from "@/components/site/typing/TypingTestCard";
+import * as typingService from "@/services/typingService";
+import { LANGUAGE_LABELS, formatDuration } from "@/lib/typing/types";
+import { isPublishedVisible } from "@/lib/publish";
+import { PdfThumbnail } from "@/components/site/pdfs/PdfThumbnail";
+import * as pdfService from "@/services/pdfService";
+import { contentTypeLabel } from "@/lib/pdfs";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Dashboard,
@@ -141,6 +151,32 @@ function Dashboard() {
     unwrapList<any>(seriesRes).forEach((s) => map.set(s._id, s));
     return map;
   }, [seriesRes]);
+
+  // Newest published mock tests.
+  const { data: mockRes } = useQuery({
+    queryKey: ["dashboard-home-mock"],
+    queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
+  });
+  const mockTests = unwrapList<any>(mockRes)
+    .filter(isPublishedVisible)
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .slice(0, 3);
+
+  // The API lists featured typing tests first; this row wants the newest.
+  const { data: typingRes } = useQuery({
+    queryKey: ["dashboard-home-typing"],
+    queryFn: () => typingService.listTypingTests({ limit: 20 }),
+  });
+  const typingTests = [...(typingRes?.data ?? [])]
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .slice(0, 3);
+
+  // Default sort is newest first.
+  const { data: pdfRes } = useQuery({
+    queryKey: ["dashboard-home-pdfs"],
+    queryFn: () => pdfService.listPdfs({}),
+  });
+  const studyMaterial = (pdfRes?.data ?? []).slice(0, 3);
 
   const startPyq = (testId: string) => navigate({ to: "/test/$testId/instructions", params: { testId } });
 
@@ -329,6 +365,134 @@ function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <Card className="p-5 lg:col-span-3">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-display font-bold flex items-center gap-2">
+              <ClipboardList className="h-4 w-4 text-primary" />
+              Mock Tests
+            </h3>
+            <Link to="/dashboard/mock-tests" className="text-xs text-primary hover:underline">
+              View All
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {mockTests.map((t) => {
+              const series = seriesById.get(t.testSeries?._id ?? t.testSeries);
+              const logoUrl = series?.image ? mediaService.resolveMediaUrl(series.image) : undefined;
+              return (
+                <Link
+                  key={t._id}
+                  to="/test/$testId/instructions"
+                  params={{ testId: t._id }}
+                  className="flex flex-col gap-2 hover:bg-muted/40 rounded-md p-1.5 transition"
+                >
+                  <div className="w-full h-32 rounded-md grid place-items-center overflow-hidden bg-linear-to-br from-primary/15 via-primary/5 to-muted">
+                    {logoUrl ? (
+                      <img src={logoUrl} alt="" loading="lazy" className="h-full w-full object-contain p-4" />
+                    ) : (
+                      <ExamIcon name={series?.name ?? t.title ?? "?"} className="h-14 w-14 text-xl" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    {series?.name && (
+                      <Badge variant="outline" className="text-[10px]">
+                        {series.name}
+                      </Badge>
+                    )}
+                    <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5">{t.title}</div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                      {t.totalQuestions ?? 0} Qs · {t.totalMarks ?? 0} Marks · {t.duration ?? 0} Min
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+            {mockTests.length === 0 && (
+              <p className="text-sm text-muted-foreground sm:col-span-3">No mock tests yet.</p>
+            )}
+          </div>
+        </Card>
+
+        <Card className="p-5 lg:col-span-3">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-display font-bold flex items-center gap-2">
+              <Keyboard className="h-4 w-4 text-primary" />
+              Typing Tests
+            </h3>
+            <Link to="/typing" className="text-xs text-primary hover:underline">
+              View All
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {typingTests.map((t) => (
+              <Link
+                key={t._id}
+                to="/typing/$slug"
+                params={{ slug: t.slug }}
+                className="flex flex-col gap-2 hover:bg-muted/40 rounded-md p-1.5 transition"
+              >
+                <TypingThumb test={t} className="w-full h-32 rounded-md" />
+                <div className="min-w-0">
+                  <Badge variant="outline" className="text-[10px]">
+                    {LANGUAGE_LABELS[t.language] ?? t.language}
+                  </Badge>
+                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5" lang={t.language}>
+                    {t.title}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    {formatDuration(t.durationSeconds)} · {t.targetWpm} WPM
+                  </div>
+                </div>
+              </Link>
+            ))}
+            {typingTests.length === 0 && (
+              <p className="text-sm text-muted-foreground sm:col-span-3">No typing tests yet.</p>
+            )}
+          </div>
+        </Card>
+
+        <Card className="p-5 lg:col-span-3">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-display font-bold flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-primary" />
+              Study Material
+            </h3>
+            <Link to="/pdfs" className="text-xs text-primary hover:underline">
+              View All
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {studyMaterial.map((p) => (
+              <Link
+                key={p._id}
+                to="/pdfs/$slug"
+                params={{ slug: p.slug }}
+                className="flex flex-col gap-2 hover:bg-muted/40 rounded-md p-1.5 transition"
+              >
+                <PdfThumbnail
+                  thumbnail={p.thumbnail}
+                  title={p.title}
+                  categoryName={p.category?.name}
+                  className="w-full h-32 rounded-md"
+                />
+                <div className="min-w-0">
+                  <Badge variant="outline" className="text-[10px]">
+                    {contentTypeLabel(p.contentType)}
+                  </Badge>
+                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5">{p.title}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    {p.category?.name ? `${p.category.name} · ` : ""}
+                    {new Date(p.createdAt).toLocaleDateString()}
+                  </div>
+                </div>
+              </Link>
+            ))}
+            {studyMaterial.length === 0 && (
+              <p className="text-sm text-muted-foreground sm:col-span-3">No study material yet.</p>
+            )}
+          </div>
+        </Card>
+
         <Card className="p-5 lg:col-span-3">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-display font-bold flex items-center gap-2">
