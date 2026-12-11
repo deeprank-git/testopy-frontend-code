@@ -404,9 +404,13 @@ Every question belongs to a **specific section** within its Test (`Test.sections
 **Success — 200** (note: plain `res.json`, still HTTP 200): `{ "success": true, "count": N, "data": [{ ...full question incl. correctAnswer/explanation/section... }] }`
 
 ### PATCH `/api/admin/questions/:id`
-Any subset of question fields, schema-validated. (`test`/`section` can technically be changed here too — the server does not re-validate that a new `section` still belongs to the (possibly also-changed) `test`, unlike on create, so double-check both together if you ever let an admin move a question between sections/tests.)
+Any subset of question fields, schema-validated. When an edit moves the question (changes `test` and/or `section`) or reactivates it (`isActive: true` on a deleted question), the server re-validates like on create: the `section` must belong to the (possibly changed) `test`, and the target section must have room under its `no_of_questions`. Moving a question between tests recalculates both tests' totals.
 **Success — 200**: `{ "success": true, "message": "Question updated", "data": { ...question... } }`
-**Errors**: 404 `{ "success": false, "message": "Question not found" }`
+**Errors**
+- 400 `{ "success": false, "message": "test not found" }`
+- 400 `{ "success": false, "message": "section does not belong to this test" }`
+- 400 `{ "success": false, "message": "Section \"<name>\" already has its <no_of_questions> questions" }`
+- 404 `{ "success": false, "message": "Question not found" }`
 
 ### DELETE `/api/admin/questions/:id` (soft delete: `isActive:false`)
 **Success — 200**: `{ "success": true, "message": "Question deleted" }`
