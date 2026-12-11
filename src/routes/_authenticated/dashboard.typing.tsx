@@ -205,11 +205,11 @@ function DashboardTyping() {
                         </span>
                       </div>
                     </div>
-                    <div className="w-16 shrink-0 rounded-lg bg-primary/5 px-2 py-1.5 text-center">
+                    <div className="w-20 shrink-0 rounded-lg bg-primary/5 px-2 py-2 text-center">
                       <div className="font-display text-xl font-extrabold leading-none text-primary">
                         {b.netWpm}
                       </div>
-                      <div className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <div className="mt-1 whitespace-nowrap text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
                         Best WPM
                       </div>
                     </div>
@@ -431,7 +431,7 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
 
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-b px-5 py-4 md:flex-row md:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-500/10 text-violet-600">
             <Keyboard className="h-4.5 w-4.5" />
@@ -448,12 +448,7 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
             </p>
           </div>
         </div>
-        <Link to="/typing" className="text-xs font-medium text-primary hover:underline">
-          View all →
-        </Link>
-      </div>
-      <div className="p-5">
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by language">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by language">
           {(["all", ...LANGUAGES] as const).map((lang) => (
             <button
               key={lang}
@@ -472,6 +467,14 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
             </button>
           ))}
         </div>
+        <Link
+          to="/typing"
+          className="shrink-0 text-xs font-medium text-primary hover:underline sm:ml-2"
+        >
+          View all →
+        </Link>
+      </div>
+      <div className="p-5">
         {isLoading ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
