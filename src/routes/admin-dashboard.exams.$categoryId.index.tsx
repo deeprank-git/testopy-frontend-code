@@ -105,6 +105,15 @@ function CategoryPage() {
     },
     onError: onError("Could not update series"),
   });
+  const togglePopular = useMutation({
+    mutationFn: (s: Series) =>
+      testSeriesService.updateTestSeries(s._id, { isPopular: !s.isPopular }),
+    onSuccess: (_d, s) => {
+      toast.success(s.isPopular ? "Removed from Popular Exams" : "Added to Popular Exams");
+      invalidate();
+    },
+    onError: onError("Could not update series"),
+  });
   const archive = useMutation({
     mutationFn: (id: string) => testSeriesService.deleteTestSeries(id),
     onSuccess: () => {
@@ -218,6 +227,11 @@ function CategoryPage() {
                     <StatusBadge tone={s.isPaid ? "info" : "neutral"} dot={false}>
                       {s.isPaid ? `₹${s.price ?? 0}` : "Free"}
                     </StatusBadge>
+                    {s.isPopular && (
+                      <StatusBadge tone="warning" dot={false}>
+                        Popular
+                      </StatusBadge>
+                    )}
                   </>
                 }
                 actions={
@@ -227,6 +241,10 @@ function CategoryPage() {
                         {
                           label: s.isPublished ? "Unpublish" : "Publish",
                           onSelect: () => togglePublish.mutate(s),
+                        },
+                        {
+                          label: s.isPopular ? "Remove from popular" : "Mark as popular",
+                          onSelect: () => togglePopular.mutate(s),
                         },
                         {
                           label: "Archive",

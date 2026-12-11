@@ -36,6 +36,7 @@ export type Series = {
   image?: string;
   isPaid?: boolean;
   price?: number;
+  isPopular?: boolean;
   marksPerQuestion?: number;
   negativeMarking?: boolean;
   negativeMarksPerQuestion?: number;
@@ -54,6 +55,7 @@ type FormState = {
   description: string;
   isPaid: boolean;
   price: number;
+  isPopular: boolean;
   marksPerQuestion: number;
   negativeMarking: boolean;
   negativeMarksPerQuestion: number;
@@ -69,6 +71,7 @@ function toForm(s?: Series): FormState {
     description: s?.description ?? "",
     isPaid: !!s?.isPaid,
     price: s?.price ?? 0,
+    isPopular: !!s?.isPopular,
     marksPerQuestion: s?.marksPerQuestion ?? 1,
     negativeMarking: !!s?.negativeMarking,
     negativeMarksPerQuestion: s?.negativeMarksPerQuestion ?? 0,
@@ -129,6 +132,7 @@ export function SeriesDrawer({
         category: categoryId,
         isPaid: form.isPaid,
         price: form.isPaid ? Number(form.price) || 0 : 0,
+        isPopular: form.isPopular,
         marksPerQuestion: Number(form.marksPerQuestion) || 1,
         negativeMarking: form.negativeMarking,
         negativeMarksPerQuestion: form.negativeMarking
@@ -240,6 +244,24 @@ export function SeriesDrawer({
             />
           </div>
         )}
+      </FieldGroup>
+
+      <Separator />
+
+      <FieldGroup title="Home page">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <Label htmlFor="series-popular">Popular exam</Label>
+            <p className="text-sm text-muted-foreground">
+              Show this exam in the home page&apos;s Popular Exams row.
+            </p>
+          </div>
+          <Switch
+            id="series-popular"
+            checked={form.isPopular}
+            onCheckedChange={(v) => set("isPopular", v)}
+          />
+        </div>
       </FieldGroup>
 
       <Separator />

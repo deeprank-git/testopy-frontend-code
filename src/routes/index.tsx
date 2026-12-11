@@ -264,23 +264,14 @@ function HomePage() {
     queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
   });
   const visibleSeriesIds = new Set(series.map((s) => s._id));
-  const mockTests = unwrapList<any>(freeTestsRes).filter(isPublishedVisible);
-  const freeTests = mockTests
+  const freeTests = unwrapList<any>(freeTestsRes)
     .filter((t) => isPublishedVisible(t) && !t.isPaid && visibleSeriesIds.has(typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries))
     .sort((a, b) => (b.attemptsCount ?? 0) - (a.attemptsCount ?? 0))
     .slice(0, 3);
 
-  // "Popular Exams": ranked by total attempts across each exam's mock tests
-  // (free and paid). Ties — including exams nobody has attempted yet — keep
-  // the admin order from `series`, since Array.prototype.sort is stable.
-  const attemptsBySeries = new Map<string, number>();
-  for (const t of mockTests) {
-    const id = typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries;
-    if (id) attemptsBySeries.set(id, (attemptsBySeries.get(id) ?? 0) + (t.attemptsCount ?? 0));
-  }
-  const popularExams = [...series]
-    .sort((a, b) => (attemptsBySeries.get(b._id) ?? 0) - (attemptsBySeries.get(a._id) ?? 0))
-    .slice(0, POPULAR_EXAM_CARDS);
+  // "Popular Exams": the exams admins marked popular (TestSeries.isPopular),
+  // in admin order. The section is hidden while none are marked.
+  const popularExams = series.filter((s) => s.isPopular).slice(0, POPULAR_EXAM_CARDS);
 
   // Checked from client-side auth state first — never calls
   // GET /api/tests/:id or POST /api/test-attempts/start before this.
