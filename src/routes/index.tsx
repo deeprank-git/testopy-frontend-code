@@ -123,10 +123,10 @@ function tabLabel(name: string) {
   return /exams?$/i.test(trimmed) ? trimmed : `${trimmed} Exams`;
 }
 
-// Total grid cells (3 cols x 4 rows). The last card-bearing slot is always
+// Total grid cells (3 cols x 2 rows). The last card-bearing slot is always
 // reserved for the "Explore all exams" cell, so at most MAX_POPULAR_SERIES - 1
 // test-series cards are shown before it.
-const MAX_POPULAR_SERIES = 12;
+const MAX_POPULAR_SERIES = 6;
 
 // Each home card row (Popular Exams, Latest Typing Tests, …) shows this many
 // cards, then an "Explore all" card.
