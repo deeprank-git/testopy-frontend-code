@@ -27,7 +27,6 @@ import { ExamIcon } from "@/components/site/ExamIcon";
 import { categoriesWithSeries } from "@/lib/categories";
 import { ArticleImage } from "@/components/site/ArticleImage";
 import { toast } from "sonner";
-import heroImg from "@/assets/hero-student.png";
 
 export const Route = createFileRoute("/")({
   // localStorage isn't available during SSR, so this check only runs
@@ -175,74 +174,71 @@ function HomePage() {
     <SiteShell>
       {/* HERO */}
       <section className="bg-hero-radial">
-        <div className="container mx-auto px-4 lg:px-6 pt-12 pb-20 grid lg:grid-cols-[1.05fr_1fr] gap-10 items-center">
-          <div>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.05] tracking-tight text-foreground">
-              Your Journey to a <br />
-              <span className="text-gradient-primary">Government Job</span> <br />
-              Starts Here
-            </h1>
-            <p className="mt-5 text-base md:text-lg text-muted-foreground max-w-xl">
-              Free mock tests, previous year papers, study material, current affairs and
-              everything you need to crack government exams with confidence.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button size="lg" asChild>
-                <Link to="/dashboard/mock-tests">
-                  Start Free Mock Test <ArrowRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link to="/exams">Explore Exams</Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className="relative">
-            <div className="absolute inset-x-6 top-8 bottom-8 rounded-4xl bg-primary/10 -z-10" />
-            <img
-              src={heroImg}
-              alt="Student preparing for government exams"
-              width={1024}
-              height={896}
-              className="relative w-full max-w-140 mx-auto"
-            />
-            <Card className="hidden md:flex absolute top-6 left-0 px-4 py-3 gap-3 items-center shadow-elevate">
-              <div className="h-12 w-12 rounded-full bg-primary/10 grid place-items-center text-primary font-display font-bold">
-                72%
-              </div>
-              <div className="text-xs leading-tight">
-                <div className="font-semibold">Your Performance</div>
-                <div className="text-muted-foreground">+6.2% this week</div>
-              </div>
-            </Card>
-            <Card className="hidden md:block absolute bottom-4 right-0 px-4 py-3 shadow-elevate">
-              <div className="text-xs text-muted-foreground">Recent Mock Test</div>
-              <div className="text-sm font-semibold">SSC CGL Mock Test #12</div>
-              <div className="text-xs text-muted-foreground mt-1">Score 146/200 · Rank 1256</div>
-            </Card>
+        <div className="container mx-auto px-4 lg:px-6 pt-16 md:pt-20 pb-12 flex flex-col items-center text-center">
+          <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+            Govt Exam Preparation
+          </p>
+          <h1 className="mt-5 font-display text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.05] tracking-tight text-foreground">
+            Your Journey to a <br />
+            <span className="text-gradient-primary">Government Job</span> Starts Here
+          </h1>
+          <p className="mt-6 font-display text-xl md:text-2xl font-bold">
+            Prepare. <span className="text-muted-foreground">Practice.</span>{" "}
+            <span className="text-primary">Succeed.</span>
+          </p>
+          <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl">
+            Free mock tests, previous year papers, study material, current affairs and everything
+            you need to crack government exams with confidence.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button size="lg" className="rounded-full px-7" asChild>
+              <Link to="/dashboard/mock-tests">
+                Start Free Mock Test <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="rounded-full px-7" asChild>
+              <Link to="/exams">
+                Explore Exams <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </div>
 
         {/* Quick links */}
-        <div className="container mx-auto px-4 lg:px-6 -mt-6 pb-10">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {QUICK_LINKS.map(({ to, title, subtitle, icon: Icon, iconClass, pillClass }) => (
-              <Link key={title} to={to} className="group">
-                <Card className="h-full p-5 flex flex-col items-center text-center gap-3 hover:-translate-y-1 hover:shadow-elevate hover:border-primary/40 transition duration-300">
-                  <span
-                    className={`relative h-14 w-14 grid place-items-center rounded-2xl text-white bg-linear-to-br shadow-lg ring-4 ring-white/60 transition duration-300 group-hover:scale-110 group-hover:-rotate-6 ${iconClass}`}
-                  >
-                    <span className="absolute inset-0 rounded-2xl bg-linear-to-b from-white/25 to-transparent" />
-                    <Icon className="relative h-7 w-7" />
-                  </span>
-                  <div className="font-display font-semibold text-sm sm:text-base">{title}</div>
-                  <span className={`text-xs px-2.5 py-0.5 rounded-full ${pillClass}`}>
-                    {subtitle}
-                  </span>
-                </Card>
-              </Link>
-            ))}
+        <div className="container mx-auto px-4 lg:px-6 pt-6 pb-14">
+          <div className="relative max-w-6xl mx-auto">
+            <Card className="hidden lg:flex absolute -top-10 -right-6 z-10 px-4 py-3 gap-3 items-center shadow-elevate">
+              <div className="h-12 w-12 rounded-full bg-primary/10 grid place-items-center text-primary font-display font-bold">
+                72%
+              </div>
+              <div className="text-xs leading-tight text-left">
+                <div className="font-semibold">Your Performance</div>
+                <div className="text-muted-foreground">+6.2% this week</div>
+              </div>
+            </Card>
+            <Card className="hidden lg:block absolute -bottom-10 -left-6 z-10 px-4 py-3 shadow-elevate text-left">
+              <div className="text-xs text-muted-foreground">Recent Mock Test</div>
+              <div className="text-sm font-semibold">SSC CGL Mock Test #12</div>
+              <div className="text-xs text-muted-foreground mt-1">Score 146/200 · Rank 1256</div>
+            </Card>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 rounded-3xl border border-border bg-card/60 backdrop-blur p-4 md:p-5 shadow-elevate">
+              {QUICK_LINKS.map(({ to, title, subtitle, icon: Icon, iconClass, pillClass }) => (
+                <Link key={title} to={to} className="group">
+                  <Card className="h-full p-5 flex flex-col items-center text-center gap-3 hover:-translate-y-1 hover:shadow-elevate hover:border-primary/40 transition duration-300">
+                    <span
+                      className={`relative h-14 w-14 grid place-items-center rounded-2xl text-white bg-linear-to-br shadow-lg ring-4 ring-white/60 transition duration-300 group-hover:scale-110 group-hover:-rotate-6 ${iconClass}`}
+                    >
+                      <span className="absolute inset-0 rounded-2xl bg-linear-to-b from-white/25 to-transparent" />
+                      <Icon className="relative h-7 w-7" />
+                    </span>
+                    <div className="font-display font-semibold text-sm sm:text-base">{title}</div>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full ${pillClass}`}>
+                      {subtitle}
+                    </span>
+                  </Card>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
