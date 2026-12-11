@@ -377,6 +377,23 @@ function HomePage() {
         </HomeCardRow>
       )}
 
+      {/* STUDY MATERIAL (PDFs) */}
+      {latestPdfs.length > 0 && (
+        <HomeCardRow
+          title="Study Material"
+          explore={{
+            to: "/pdfs",
+            title: "Explore all study material",
+            subtitle: "Question papers, notes and study material",
+            icon: FileText,
+          }}
+        >
+          {latestPdfs.map((pdf) => (
+            <PdfCard key={pdf._id} pdf={pdf} />
+          ))}
+        </HomeCardRow>
+      )}
+
       {/* CURRENT AFFAIRS */}
       {currentAffairs.length > 0 && (
         <HomeCardRow
@@ -390,23 +407,6 @@ function HomePage() {
         >
           {currentAffairs.map((a) => (
             <CurrentAffairsHomeCard key={a._id} article={a} />
-          ))}
-        </HomeCardRow>
-      )}
-
-      {/* LATEST PDFS */}
-      {latestPdfs.length > 0 && (
-        <HomeCardRow
-          title="Latest PDFs"
-          explore={{
-            to: "/pdfs",
-            title: "Explore all PDFs",
-            subtitle: "Question papers, notes and study material",
-            icon: FileText,
-          }}
-        >
-          {latestPdfs.map((pdf) => (
-            <PdfCard key={pdf._id} pdf={pdf} />
           ))}
         </HomeCardRow>
       )}
