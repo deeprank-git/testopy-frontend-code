@@ -31,6 +31,7 @@ import {
   CurrentAffairsHomeCard,
   HomeCardRow,
   MockTestHomeCard,
+  StudyMaterialSampleCard,
   TypingHomeCard,
 } from "@/components/site/home/HomeCards";
 import { toast } from "sonner";
@@ -377,22 +378,22 @@ function HomePage() {
         </HomeCardRow>
       )}
 
-      {/* STUDY MATERIAL (PDFs) */}
-      {latestPdfs.length > 0 && (
-        <HomeCardRow
-          title="Study Material"
-          explore={{
-            to: "/pdfs",
-            title: "Explore all study material",
-            subtitle: "Question papers, notes and study material",
-            icon: FileText,
-          }}
-        >
-          {latestPdfs.map((pdf) => (
-            <PdfCard key={pdf._id} pdf={pdf} />
-          ))}
-        </HomeCardRow>
-      )}
+      {/* STUDY MATERIAL (PDFs) — a sample card stands in until PDFs are uploaded */}
+      <HomeCardRow
+        title="Study Material"
+        explore={{
+          to: "/pdfs",
+          title: "Explore all study material",
+          subtitle: "Question papers, notes and study material",
+          icon: FileText,
+        }}
+      >
+        {latestPdfs.length > 0 ? (
+          latestPdfs.map((pdf) => <PdfCard key={pdf._id} pdf={pdf} />)
+        ) : (
+          <StudyMaterialSampleCard />
+        )}
+      </HomeCardRow>
 
       {/* CURRENT AFFAIRS */}
       {currentAffairs.length > 0 && (

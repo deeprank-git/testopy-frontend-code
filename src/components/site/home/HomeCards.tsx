@@ -341,6 +341,53 @@ export function MockTestHomeCard({
   );
 }
 
+// ─── Study material placeholder ─────────────────────────────────────────────
+
+/**
+ * Stand-in for the Study Material row while no PDFs are uploaded yet. It links
+ * to the PDFs page rather than a real PDF, so it can't 404 or fail a download.
+ */
+export function StudyMaterialSampleCard() {
+  return (
+    <Card className="group flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-elevate">
+      <Link to="/pdfs" className="block">
+        <div className="aspect-video w-full grid place-items-center bg-linear-to-br from-primary/15 via-primary/5 to-muted">
+          <span className="h-16 w-16 grid place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg transition duration-300 group-hover:scale-110">
+            <FileText className="h-8 w-8" />
+          </span>
+        </div>
+      </Link>
+
+      <div className="flex flex-1 flex-col gap-2.5 p-4">
+        <Link to="/pdfs" className="line-clamp-2 font-semibold leading-snug hover:text-primary">
+          Previous Year Papers &amp; Notes
+        </Link>
+
+        <div className="flex flex-wrap gap-1.5">
+          <Chip tone="blue">All Exams</Chip>
+          <Chip tone="emerald">Free</Chip>
+        </div>
+
+        <MetaRow
+          left={
+            <>
+              <CalendarDays className="h-3.5 w-3.5" /> Coming soon
+            </>
+          }
+        />
+
+        <div className="mt-auto pt-1">
+          <Button size="sm" asChild className={`w-full ${PRIMARY_BUTTON}`}>
+            <Link to="/pdfs">
+              <BookOpen className="mr-1 h-4 w-4" /> Browse study material
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 // ─── Current affairs ────────────────────────────────────────────────────────
 
 export type HomeArticle = {
