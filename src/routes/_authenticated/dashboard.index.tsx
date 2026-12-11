@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {
@@ -7,7 +7,6 @@ import {
   Trophy,
   Target,
   BarChart3,
-  FileText,
   Bell,
   KeyRound,
   Newspaper,
@@ -41,8 +40,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 
 // No backend endpoint exists yet for answer keys or exam alerts — these two
 // widgets stay on static placeholder content until those resources are added
-// to the API. Current Affairs and Previous Year Papers are wired to the real
-// backend below.
+// to the API. The other sections below are wired to the real backend.
 const ANSWER_KEYS = [
   { id: "k1", title: "SSC CGL Tier 1 2024 Answer Key", released_on: new Date().toISOString() },
 ];
@@ -124,7 +122,6 @@ function Stat({ icon: Icon, value, label, sub, tone = "primary" }: { icon: any; 
 
 function Dashboard() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const { data: attemptsRes } = useQuery({
     queryKey: ["my-attempts"],
@@ -137,15 +134,6 @@ function Dashboard() {
     queryFn: () => currentAffairsService.getCurrentAffairs({ limit: 3 }),
   });
   const currentAffairs = unwrapList<any>(caRes);
-
-  const { data: pyqRes } = useQuery({
-    queryKey: ["dashboard-home-pyq"],
-    queryFn: () => testService.getTests({ paperType: "previous_year" }),
-  });
-  const previousYearPapers = unwrapList<any>(pyqRes)
-    .slice()
-    .sort((a, b) => new Date(b.examDate ?? 0).getTime() - new Date(a.examDate ?? 0).getTime())
-    .slice(0, 3);
 
   const { data: seriesRes } = useQuery({
     queryKey: ["dashboard-home-series"],
@@ -182,8 +170,6 @@ function Dashboard() {
     queryFn: () => pdfService.listPdfs({}),
   });
   const studyMaterial = (pdfRes?.data ?? []).slice(0, 3);
-
-  const startPyq = (testId: string) => navigate({ to: "/test/$testId/instructions", params: { testId } });
 
   const completed = attempts.filter((a) => a.status === "completed" || a.status === "auto-submitted");
   const attempted = attempts.length;
@@ -256,117 +242,6 @@ function Dashboard() {
         <Stat icon={Trophy} value={`${avgScore}%`} label="Average Score" tone="warning" />
         <Stat icon={BarChart3} value={`${bestScore}%`} label="Best Score" tone="success" />
         <Stat icon={Target} value={`${accuracy}%`} label="Accuracy" tone="info" />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold">Recent Mock Tests</h3>
-            <Link to="/dashboard/attempted-tests" className="text-xs text-primary hover:underline">
-              View All
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {attempts.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No attempts yet. Take your first mock test!
-              </p>
-            )}
-            {attempts.slice(0, 4).map((a) => {
-              const score = Math.round(pct(a));
-              const seriesImage = a.test?.testSeries?.image;
-              const logoUrl = seriesImage ? mediaService.resolveMediaUrl(seriesImage) : undefined;
-              return (
-                <div key={a._id} className="flex items-start gap-3">
-                  {logoUrl ? (
-                    <img src={logoUrl} alt="" className="h-6 w-6 rounded object-cover mt-0.5 shrink-0" />
-                  ) : (
-                    <FileText className="h-4 w-4 text-primary mt-1 shrink-0" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">{a.test?.title ?? "Test"}</div>
-                    <div className="text-xs text-muted-foreground">Attempted on {new Date(a.startedAt).toLocaleDateString()}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-xs text-muted-foreground">Score</div>
-                    <div className="text-sm font-semibold">{score}%</div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold">All India Rank</h3>
-          </div>
-          <div className="text-center py-4">
-            <Trophy className="h-10 w-10 text-warning mx-auto opacity-50" />
-            <div className="text-sm font-medium mt-2">Coming Soon</div>
-            <div className="text-xs text-muted-foreground mt-1">Leaderboard is under construction. Check back soon!</div>
-          </div>
-        </Card>
-        {/*
-        ORIGINAL ALL INDIA RANK CARD — uncomment to restore
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold">All India Rank</h3>
-            <Link to="/dashboard/rank" className="text-xs text-primary hover:underline">
-              View Details
-            </Link>
-          </div>
-          <div className="text-center py-4">
-            <Trophy className="h-10 w-10 text-warning mx-auto" />
-            <div className="text-xs text-muted-foreground mt-2">Take a test to see your rank on the leaderboard</div>
-          </div>
-        </Card>
-        */}
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold flex items-center gap-2">
-              <FileText className="h-4 w-4 text-primary" />
-              Previous Year Papers
-            </h3>
-            <Link
-              to="/dashboard/previous-year-papers"
-              className="text-xs text-primary hover:underline"
-            >
-              View All
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {previousYearPapers.length === 0 && (
-              <p className="text-sm text-muted-foreground">No previous year papers yet.</p>
-            )}
-            {previousYearPapers.map((p) => {
-              const seriesId = p.testSeries?._id ?? p.testSeries;
-              const seriesImage = seriesById.get(seriesId)?.image;
-              const logoUrl = seriesImage ? mediaService.resolveMediaUrl(seriesImage) : undefined;
-              return (
-                <div key={p._id} className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {logoUrl ? (
-                      <img src={logoUrl} alt="" className="h-8 w-8 rounded-md object-cover shrink-0" />
-                    ) : (
-                      <FileText className="h-4 w-4 text-primary shrink-0" />
-                    )}
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium truncate">{p.title}</div>
-                      <div className="text-[11px] text-muted-foreground">
-                        {p.totalQuestions ?? 0} Qs · {p.totalMarks ?? 0} Marks · {p.duration ?? 0} Min
-                      </div>
-                    </div>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={() => startPyq(p._id)}>
-                    Start Test
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
