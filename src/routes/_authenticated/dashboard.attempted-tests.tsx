@@ -34,6 +34,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/attempted-tests"
 
 function AttemptedTests() {
   const [testSeries, setTestSeries] = useState("all");
+  const [testType, setTestType] = useState<"all" | "mock" | "previous_year">("all");
   const [range, setRange] = useState<DateRange | undefined>();
   const [page, setPage] = useState(1);
   const pageSize = 8;
@@ -59,9 +60,33 @@ function AttemptedTests() {
     unwrapList<any>(testsRes).forEach((t) => map.set(t._id, t.testSeries));
     return map;
   }, [testsRes]);
+  const paperTypeMap = useMemo(() => {
+    const map = new Map<string, string>();
+    unwrapList<any>(testsRes).forEach((t) => map.set(t._id, t.paperType));
+    return map;
+  }, [testsRes]);
+  // GET /test-attempts/me includes test.paperType; the lookup covers older
+  // API responses. Tests without a type are mocks (the backend default).
+  const paperTypeOf = (a: any): "mock" | "previous_year" =>
+    (a.test?.paperType ?? paperTypeMap.get(a.test?._id)) === "previous_year" ? "previous_year" : "mock";
 
-  const completed = attempts.filter((a) => a.status === "completed" || a.status === "auto-submitted");
-  const total = attempts.length;
+  const filtered = useMemo(() => {
+    return attempts.filter((a) => {
+      if (testSeries !== "all" && testSeriesMap.get(a.test?._id) !== testSeries) return false;
+      if (testType !== "all" && paperTypeOf(a) !== testType) return false;
+      if (range?.from) {
+        const d = new Date(a.startedAt);
+        if (d < range.from) return false;
+        if (range.to && d > range.to) return false;
+      }
+      return true;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- paperTypeOf only reads paperTypeMap
+  }, [attempts, testSeries, testType, range, testSeriesMap, paperTypeMap]);
+
+  // Stats follow the filters above.
+  const completed = filtered.filter((a) => a.status === "completed" || a.status === "auto-submitted");
+  const total = filtered.length;
   const accuracyOf = (a: any) => {
     const answered = (a.correctCount ?? 0) + (a.wrongCount ?? 0);
     return answered ? (a.correctCount / answered) * 100 : 0;
@@ -80,24 +105,14 @@ function AttemptedTests() {
   const prevAvg = previous.length ? previous.reduce((s, a) => s + accuracyOf(a), 0) / previous.length : recentAvg;
   const improvement = previous.length ? Math.round((recentAvg - prevAvg) * 10) / 10 : 0;
 
-  const filtered = useMemo(() => {
-    return attempts.filter((a) => {
-      if (testSeries !== "all" && testSeriesMap.get(a.test?._id) !== testSeries) return false;
-      if (range?.from) {
-        const d = new Date(a.startedAt);
-        if (d < range.from) return false;
-        if (range.to && d > range.to) return false;
-      }
-      return true;
-    });
-  }, [attempts, testSeries, range, testSeriesMap]);
-
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const pageItems = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   const reset = () => {
     setTestSeries("all");
+    setTestType("all");
     setRange(undefined);
+    setPage(1);
   };
 
   const stats = [
@@ -138,7 +153,26 @@ function AttemptedTests() {
       </div>
 
       <Card className="p-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div>
+            <label className="text-xs text-muted-foreground">Test Type</label>
+            <Select
+              value={testType}
+              onValueChange={(v) => {
+                setTestType(v as typeof testType);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="mt-1">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Tests</SelectItem>
+                <SelectItem value="mock">Mock Tests</SelectItem>
+                <SelectItem value="previous_year">Previous Year Papers</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           <div>
             <label className="text-xs text-muted-foreground">Select Test Series</label>
             <Select value={testSeries} onValueChange={(v) => { setTestSeries(v); setPage(1); }}>
@@ -194,6 +228,16 @@ function AttemptedTests() {
                 <FileText className="h-5 w-5" />
               </div>
             );
+            const typeTag =
+              paperTypeOf(a) === "previous_year" ? (
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-300 text-amber-700 bg-amber-50">
+                  PYQ
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-blue-300 text-blue-700 bg-blue-50">
+                  Mock
+                </Badge>
+              );
             const action = a.status !== "in-progress" ? (
               <Button size="sm" variant="outline" className="text-primary border-primary/30 hover:bg-primary/5 h-8 px-2 w-28 justify-center" asChild>
                 <Link to="/result/$attemptId" params={{ attemptId: a._id }}>View Analysis</Link>
@@ -214,7 +258,8 @@ function AttemptedTests() {
                   {logo}
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold truncate">{a.test?.title ?? "Test"}</div>
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1">
+                      {typeTag}
                       <span className="text-[11px] text-muted-foreground">{a.score}/{a.test?.totalMarks ?? 0} ({scorePct}%)</span>
                       <span className="text-[11px] text-muted-foreground">{accuracyOf(a).toFixed(1)}% acc</span>
                       <span className="text-[11px] text-muted-foreground">{format(new Date(a.submittedAt || a.startedAt), "dd MMM yyyy")}</span>
@@ -228,7 +273,10 @@ function AttemptedTests() {
                     {logo}
                     <div className="min-w-0">
                       <div className="font-semibold truncate">{a.test?.title ?? "Test"}</div>
-                      <div className="text-[11px] text-muted-foreground">{a.test?.totalMarks ?? 0} Marks</div>
+                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                        {typeTag}
+                        {a.test?.totalMarks ?? 0} Marks
+                      </div>
                     </div>
                   </div>
                   <div className="col-span-2">
