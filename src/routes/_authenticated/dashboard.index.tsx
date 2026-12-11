@@ -5,8 +5,8 @@ import {
   Flame,
   ClipboardList,
   Trophy,
+  Gauge,
   Target,
-  BarChart3,
   Bell,
   KeyRound,
   Newspaper,
@@ -182,17 +182,17 @@ function Dashboard() {
   const avgScore = completed.length
     ? Math.round((completed.reduce((s, a) => s + pct(a), 0) / completed.length) * 10) / 10
     : 0;
-  const bestScore = completed.length ? Math.round(Math.max(...completed.map(pct)) * 10) / 10 : 0;
-  const accuracy = completed.length
-    ? Math.round(
-        (completed.reduce((s, a) => {
-          const total = (a.correctCount ?? 0) + (a.wrongCount ?? 0);
-          return s + (total ? (a.correctCount / total) * 100 : 0);
-        }, 0) /
-          completed.length) *
-          10,
-      ) / 10
+
+  // Typing stats — same query (and cache) as the dashboard's Typing page.
+  const { data: typingAttemptsRes } = useQuery({
+    queryKey: ["my-typing-attempts"],
+    queryFn: typingService.myTypingAttempts,
+  });
+  const typingAttempts = typingAttemptsRes?.data ?? [];
+  const typingAccuracy = typingAttempts.length
+    ? Math.round((typingAttempts.reduce((s, a) => s + a.accuracy, 0) / typingAttempts.length) * 10) / 10
     : 0;
+  const typingBestWpm = (typingAttemptsRes?.bests ?? []).reduce((m, b) => Math.max(m, b.netWpm), 0);
 
   const name = user?.name?.split(" ")[0] ?? "Aspirant";
 
@@ -238,10 +238,10 @@ function Dashboard() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat icon={ClipboardList} value={String(attempted)} label="Tests Attempted" />
-        <Stat icon={Trophy} value={`${avgScore}%`} label="Average Score" tone="warning" />
-        <Stat icon={BarChart3} value={`${bestScore}%`} label="Best Score" tone="success" />
-        <Stat icon={Target} value={`${accuracy}%`} label="Accuracy" tone="info" />
+        <Stat icon={ClipboardList} value={String(attempted)} label="Mock Tests Attempted" />
+        <Stat icon={Trophy} value={`${avgScore}%`} label="Mock Test Avg Score" tone="warning" />
+        <Stat icon={Target} value={`${typingAccuracy}%`} label="Typing Tests Accuracy" tone="success" />
+        <Stat icon={Gauge} value={`${typingBestWpm} WPM`} label="Best Typing Speed" tone="info" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
