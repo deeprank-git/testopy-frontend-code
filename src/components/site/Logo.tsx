@@ -11,7 +11,7 @@ export function Logo({
   /** Extra classes for the bordered box (e.g. padding so a taller logo isn't cramped against the border). */
   boxClassName?: string;
   /** Where the logo links to. Public pages use "/"; in-app contexts (sidebar) should
-      link straight to "/dashboard" to skip the "/" -> "/dashboard/overview" redirect. */
+      link straight to "/dashboard" to skip the "/" -> "/dashboard" redirect. */
   to?: "/" | "/dashboard";
 }) {
   return (

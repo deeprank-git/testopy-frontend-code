@@ -44,7 +44,7 @@ export const Route = createFileRoute("/")({
     const token = getToken();
     const user = getUser();
     if (token && user) {
-      throw redirect({ to: "/dashboard/overview" });
+      throw redirect({ to: "/dashboard" });
     }
   },
   head: () => ({

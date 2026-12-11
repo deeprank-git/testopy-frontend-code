@@ -48,7 +48,7 @@ function AuthPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: (redirect as never) ?? "/dashboard/overview" });
+    if (!loading && user) navigate({ to: (redirect as never) ?? "/dashboard" });
   }, [user, loading, redirect, navigate]);
 
   const isLogin = mode === "login";
@@ -381,7 +381,7 @@ function SignupForm() {
       const res = await authService.register({ name: fullName, email, mobile: mobile || undefined, password });
       setAuth(res.token, res.user);
       toast.success("Account created");
-      navigate({ to: "/dashboard/overview" });
+      navigate({ to: "/dashboard" });
     } catch (err: any) {
       toast.error(err?.response?.data?.message ?? "Could not create account");
     } finally {
