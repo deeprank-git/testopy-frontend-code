@@ -35,14 +35,14 @@ export const Route = createFileRoute("/pdfs")({
   validateSearch: (search: Record<string, unknown>): PdfSearch => parsePdfSearch(search),
   head: () => ({
     meta: [
-      { title: "Free Study Material PDFs — Previous Papers, Mock Tests & Notes | Testopy" },
+      { title: "Free Study Material — Previous Papers, Mock Tests & Notes | Testopy" },
       {
         name: "description",
         content:
-          "Download free PDFs for SSC, Banking, Railway, WBPSC, Police and other government exams: previous year papers, mock tests, GK and current affairs in English, Hindi and Bengali.",
+          "Download free study material for SSC, Banking, Railway, WBPSC, Police and other government exams: previous year papers, mock tests, GK and current affairs in English, Hindi and Bengali.",
       },
-      { property: "og:title", content: "Study Materials (PDFs) — Testopy" },
-      { property: "og:description", content: "Free PDF study materials for competitive exams." },
+      { property: "og:title", content: "Study Material — Testopy" },
+      { property: "og:description", content: "Free study material for competitive exams." },
     ],
   }),
   component: PdfsPage,
@@ -97,16 +97,16 @@ function PdfsPage() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "PDFs" }]} />
+        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Study Material" }]} />
 
         <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-2xl font-extrabold md:text-3xl">Study Materials</h1>
+              <h1 className="font-display text-2xl font-extrabold md:text-3xl">Study Material</h1>
               <FileText className="h-5 w-5 text-primary" />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              Free PDF study materials for competitive exams
+              Free study material for competitive exams
             </p>
           </div>
 
@@ -118,7 +118,7 @@ function PdfsPage() {
                 onChange={(e) => setQInput(e.target.value)}
                 placeholder="Search by title, subject, exam…"
                 className="pl-9"
-                aria-label="Search PDFs"
+                aria-label="Search study material"
               />
             </div>
             <Select
@@ -131,7 +131,7 @@ function PdfsPage() {
                 })
               }
             >
-              <SelectTrigger className="w-44 flex-1 sm:flex-none" aria-label="Sort PDFs">
+              <SelectTrigger className="w-44 flex-1 sm:flex-none" aria-label="Sort study material">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -167,7 +167,7 @@ function PdfsPage() {
             {!isLoading && !isError && total > 0 && (
               <div className="mb-3 flex items-center justify-between text-sm text-muted-foreground">
                 <span>
-                  Showing {from}–{to} of {total} PDFs
+                  Showing {from}–{to} of {total} study materials
                 </span>
                 <span>
                   Page {page} of {pages}
@@ -191,7 +191,7 @@ function PdfsPage() {
             ) : isError ? (
               <Card className="p-10 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Couldn't load PDFs. Please try again.
+                  Couldn't load study material. Please try again.
                 </p>
                 <Button variant="outline" className="mt-4" onClick={() => refetch()}>
                   Retry
@@ -202,7 +202,7 @@ function PdfsPage() {
                 <div className="grid h-12 w-12 place-items-center rounded-xl bg-muted">
                   <FileText className="h-6 w-6 text-muted-foreground" />
                 </div>
-                <p className="mt-4 font-semibold">No PDFs match your filters</p>
+                <p className="mt-4 font-semibold">No study material matches your filters</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Try a different search or clear the filters.
                 </p>

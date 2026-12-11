@@ -27,10 +27,10 @@ import { resolveMediaUrl } from "@/services/mediaService";
 export const Route = createFileRoute("/pdfs_/$slug")({
   head: () => ({
     meta: [
-      { title: "Study Material PDF | Testopy" },
+      { title: "Study Material | Testopy" },
       {
         name: "description",
-        content: "Download free study material PDFs for government exams on Testopy.",
+        content: "Download free study material for government exams on Testopy.",
       },
     ],
   }),
@@ -77,19 +77,19 @@ function PdfDetailPage() {
         <Breadcrumbs
           items={[
             { label: "Home", to: "/" },
-            { label: "PDFs", to: "/pdfs" },
+            { label: "Study Material", to: "/pdfs" },
             ...(pdf?.category?.name ? [{ label: pdf.category.name }] : []),
-            { label: pdf?.title ?? "PDF" },
+            { label: pdf?.title ?? "Study Material" },
           ]}
         />
 
         {notFound ? (
           <div className="mt-8">
-            <NotFoundState what="PDF" backHref="/pdfs" backLabel="Back to PDFs" />
+            <NotFoundState what="Study material" backHref="/pdfs" backLabel="Back to Study Material" />
           </div>
         ) : isError ? (
           <Card className="mt-8 p-10 text-center">
-            <p className="text-sm text-muted-foreground">Couldn't load this PDF.</p>
+            <p className="text-sm text-muted-foreground">Couldn't load this study material.</p>
             <Button variant="outline" className="mt-4" onClick={() => refetch()}>
               Retry
             </Button>
@@ -114,7 +114,7 @@ function PdfDetailPage() {
             <Button variant="ghost" size="sm" asChild className="-ml-2 mt-3">
               <Link to="/pdfs">
                 <ArrowLeft className="mr-1 h-4 w-4" />
-                All PDFs
+                All Study Material
               </Link>
             </Button>
 
@@ -135,7 +135,7 @@ function PdfDetailPage() {
                     {contentTypeLabel(pdf.contentType)}
                   </span>
                   <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                    Free PDF
+                    Free
                   </span>
                 </div>
 
@@ -188,7 +188,7 @@ function PdfDetailPage() {
 
               <div className="space-y-4 lg:sticky lg:top-24">
                 <Card className="p-5">
-                  <h2 className="font-semibold">Get this PDF</h2>
+                  <h2 className="font-semibold">Get this study material</h2>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Free to download — no login needed.
                   </p>
@@ -213,7 +213,7 @@ function PdfDetailPage() {
                 </Card>
 
                 <Card className="p-5">
-                  <h2 className="mb-3 font-semibold">PDF details</h2>
+                  <h2 className="mb-3 font-semibold">Study material details</h2>
                   <dl className="space-y-2.5 text-sm">
                     {[
                       ["Language", languageLabel(pdf.language)],
@@ -240,7 +240,7 @@ function PdfDetailPage() {
               <section className="mt-10">
                 <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
                   <span className="h-4 w-1 rounded-full bg-primary" />
-                  More {pdf.category?.name ?? ""} PDFs
+                  More {pdf.category?.name ?? ""} Study Material
                 </h2>
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                   {related.map((r) => (

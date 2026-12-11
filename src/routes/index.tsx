@@ -92,8 +92,8 @@ const QUICK_LINKS = [
   },
   {
     to: "/pdfs" as const,
-    title: "PDFs",
-    subtitle: "Study Materials",
+    title: "Study Material",
+    subtitle: "Papers & Notes",
     icon: PiFilePdfDuotone,
     iconClass: "from-sky-500 to-cyan-500 shadow-sky-500/30",
     pillClass: "bg-sky-50 text-sky-700",

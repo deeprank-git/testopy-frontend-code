@@ -49,7 +49,7 @@ const NAV: NavItem[] = [
   { to: "/admin-dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin-dashboard/exams", label: "Exams", icon: BookOpen },
   { to: "/admin-dashboard/current-affairs", label: "Current Affairs", icon: Newspaper },
-  { to: "/admin-dashboard/pdfs", label: "PDFs", icon: FileText },
+  { to: "/admin-dashboard/pdfs", label: "Study Material", icon: FileText },
   { to: "/admin-dashboard/typing", label: "Typing Tests", icon: Keyboard },
   { to: "/admin-dashboard/exam-alerts", label: "Exam Alerts", icon: CalendarClock },
   { to: "/admin-dashboard/users", label: "Users", icon: Users },
