@@ -36,6 +36,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/use-auth";
 import { charStates, isConvertedLayout, liveStats, splitWords } from "@/lib/typing/engine";
 import { typingRules } from "@/lib/typing/rules";
+import { requireLogin } from "@/lib/require-login";
 import {
   LANGUAGE_TAGS,
   formatClock,
@@ -47,6 +48,9 @@ import { getTypingTest, startTypingAttempt, submitTypingAttempt } from "@/servic
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/typing_/$slug_/test")({
+  // Taking a typing test needs an account; guests log in and land back here.
+  ssr: false,
+  beforeLoad: ({ location }) => requireLogin(location.href),
   head: () => ({
     meta: [{ title: "Typing Test | Testopy" }, { name: "robots", content: "noindex" }],
   }),

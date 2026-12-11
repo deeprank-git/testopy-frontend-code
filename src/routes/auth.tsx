@@ -175,7 +175,11 @@ function LoginForm() {
       </form>
       <p className="text-sm text-center mt-5 text-muted-foreground">
         Don't have an account?{" "}
-        <Link to="/auth" search={{ mode: "signup" } as never} className="text-primary font-medium">
+        <Link
+          to="/auth"
+          search={((prev: Record<string, unknown>) => ({ ...prev, mode: "signup" })) as never}
+          className="text-primary font-medium"
+        >
           Sign Up
         </Link>
       </p>
@@ -371,6 +375,7 @@ function SignupForm() {
   const [accept, setAccept] = useState(true);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { redirect } = Route.useSearch();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -381,7 +386,7 @@ function SignupForm() {
       const res = await authService.register({ name: fullName, email, mobile: mobile || undefined, password });
       setAuth(res.token, res.user);
       toast.success("Account created");
-      navigate({ to: "/dashboard" });
+      navigate({ to: (redirect as never) ?? "/dashboard" });
     } catch (err: any) {
       toast.error(err?.response?.data?.message ?? "Could not create account");
     } finally {
@@ -465,7 +470,11 @@ function SignupForm() {
       </form>
       <p className="text-sm text-center mt-5 text-muted-foreground">
         Already have an account?{" "}
-        <Link to="/auth" search={{ mode: "login" } as never} className="text-primary font-medium">
+        <Link
+          to="/auth"
+          search={((prev: Record<string, unknown>) => ({ ...prev, mode: "login" })) as never}
+          className="text-primary font-medium"
+        >
           Login
         </Link>
       </p>
