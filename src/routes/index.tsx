@@ -10,7 +10,8 @@ import { unwrapList } from "@/lib/api-unwrap";
 import { isPublishedVisible } from "@/lib/publish";
 import { useAuth } from "@/hooks/use-auth";
 import { getToken, getUser } from "@/lib/auth-store";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { format } from "date-fns";
+import { ArrowRight, CalendarDays, ChevronRight, Eye, FileText, LayoutGrid, PlayCircle, Tag } from "lucide-react";
 import {
   PiExamDuotone,
   PiKeyboardDuotone,
@@ -112,6 +113,115 @@ function tabLabel(name: string) {
 // test-series cards are shown before it.
 const MAX_POPULAR_SERIES = 12;
 
+// "Popular Exams" row: this many exam cards, then the "Explore all exams" card.
+const POPULAR_EXAM_CARDS = 3;
+
+// Home-page exam card, styled after PdfCard: banner image, title, chips,
+// meta row and two actions. Exam images are mostly logos, so they're shown
+// whole (object-contain) on a soft gradient rather than cropped.
+type HomeExam = {
+  _id: string;
+  name?: string;
+  image?: string;
+  description?: string;
+  isPaid?: boolean;
+  totalTests?: number;
+  updatedAt?: string;
+  createdAt?: string;
+};
+
+function ExamCard({ series: s, categoryName }: { series: HomeExam; categoryName: string }) {
+  const [imgErrored, setImgErrored] = useState(false);
+  const logoUrl = s.image && !imgErrored ? mediaService.resolveMediaUrl(s.image) : undefined;
+  const linkProps = {
+    to: "/exams/$id" as const,
+    params: { id: s._id },
+    search: {
+      name: s.name,
+      category: categoryName,
+      image: s.image || undefined,
+      description: s.description || undefined,
+    },
+  };
+  const totalTests = Number(s.totalTests) || 0;
+  const updated = s.updatedAt ?? s.createdAt;
+
+  return (
+    <Card className="group flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-elevate">
+      <Link {...linkProps} className="block">
+        <div className="aspect-video w-full grid place-items-center bg-linear-to-br from-primary/15 via-primary/5 to-muted overflow-hidden">
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              alt={s.name}
+              loading="lazy"
+              onError={() => setImgErrored(true)}
+              className="h-full w-full object-contain p-6 transition-transform duration-300 group-hover:scale-[1.04]"
+            />
+          ) : (
+            <ExamIcon name={s.name ?? "?"} className="h-20 w-20 text-2xl" />
+          )}
+        </div>
+      </Link>
+
+      <div className="flex flex-1 flex-col gap-2.5 p-4">
+        <Link
+          {...linkProps}
+          className="line-clamp-2 font-semibold leading-snug hover:text-primary"
+          title={s.name}
+        >
+          {s.name}
+        </Link>
+
+        <div className="flex flex-wrap gap-1.5">
+          {categoryName && (
+            <span className="inline-flex max-w-44 items-center gap-1 truncate rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+              <Tag className="h-3 w-3 shrink-0" />
+              <span className="truncate">{categoryName}</span>
+            </span>
+          )}
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+              s.isPaid
+                ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+            }`}
+          >
+            <Tag className="h-3 w-3 shrink-0" />
+            {s.isPaid ? "Paid" : "Free"}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <FileText className="h-3.5 w-3.5" />
+            {totalTests > 0 ? `${totalTests} Tests` : "Mock tests & PYQs"}
+          </span>
+          {updated && (
+            <span className="inline-flex items-center gap-1">
+              <CalendarDays className="h-3.5 w-3.5" />
+              {format(new Date(updated), "MMM d, yyyy")}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
+          <Button variant="outline" size="sm" asChild>
+            <Link {...linkProps}>
+              <Eye className="mr-1 h-4 w-4" /> View
+            </Link>
+          </Button>
+          <Button size="sm" asChild className="bg-emerald-600 text-white hover:bg-emerald-700">
+            <Link {...linkProps}>
+              <PlayCircle className="mr-1 h-4 w-4" /> Practice
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function HomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -154,10 +264,23 @@ function HomePage() {
     queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
   });
   const visibleSeriesIds = new Set(series.map((s) => s._id));
-  const freeTests = unwrapList<any>(freeTestsRes)
+  const mockTests = unwrapList<any>(freeTestsRes).filter(isPublishedVisible);
+  const freeTests = mockTests
     .filter((t) => isPublishedVisible(t) && !t.isPaid && visibleSeriesIds.has(typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries))
     .sort((a, b) => (b.attemptsCount ?? 0) - (a.attemptsCount ?? 0))
     .slice(0, 3);
+
+  // "Popular Exams": ranked by total attempts across each exam's mock tests
+  // (free and paid). Ties — including exams nobody has attempted yet — keep
+  // the admin order from `series`, since Array.prototype.sort is stable.
+  const attemptsBySeries = new Map<string, number>();
+  for (const t of mockTests) {
+    const id = typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries;
+    if (id) attemptsBySeries.set(id, (attemptsBySeries.get(id) ?? 0) + (t.attemptsCount ?? 0));
+  }
+  const popularExams = [...series]
+    .sort((a, b) => (attemptsBySeries.get(b._id) ?? 0) - (attemptsBySeries.get(a._id) ?? 0))
+    .slice(0, POPULAR_EXAM_CARDS);
 
   // Checked from client-side auth state first — never calls
   // GET /api/tests/:id or POST /api/test-attempts/start before this.
@@ -229,7 +352,7 @@ function HomePage() {
         </div>
       </section>
 
-      {/* POPULAR EXAMS */}
+      {/* ALL EXAMS */}
       <section className="container mx-auto px-4 lg:px-6 py-14">
         <div className="flex items-end justify-between mb-6">
           <h2 className="text-2xl md:text-3xl font-display font-bold">All Exams</h2>
@@ -307,6 +430,36 @@ function HomePage() {
           </Tabs>
         )}
       </section>
+
+      {/* POPULAR EXAMS */}
+      {popularExams.length > 0 && (
+        <section className="container mx-auto px-4 lg:px-6 pb-14">
+          <div className="flex items-end justify-between mb-6">
+            <h2 className="text-2xl md:text-3xl font-display font-bold">Popular Exams</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {popularExams.map((s) => (
+              <ExamCard key={s._id} series={s} categoryName={s.category?.name ?? ""} />
+            ))}
+            <Link to="/exams" className="group">
+              <Card className="h-full min-h-64 p-6 flex flex-col items-center justify-center gap-4 text-center border-dashed border-primary/40 bg-linear-to-br from-primary/10 via-primary/5 to-transparent hover:border-primary hover:shadow-elevate transition">
+                <span className="h-14 w-14 grid place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg transition duration-300 group-hover:scale-110">
+                  <LayoutGrid className="h-7 w-7" />
+                </span>
+                <div>
+                  <div className="font-display font-semibold text-lg">Explore all exams</div>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    SSC, Banking, Railways, UPSC and more
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
+                  View all <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </span>
+              </Card>
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* FREE MOCK + CURRENT AFFAIRS */}
       <section className="container mx-auto px-4 lg:px-6 pb-16 grid lg:grid-cols-[2fr_1fr] gap-6">
