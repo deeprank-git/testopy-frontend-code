@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ClipboardList, Database, Search, ChevronRight, ArrowLeft, FileText, Clock } from "lucide-react";
+import { ClipboardList, Database, Search, ChevronRight, ArrowLeft, ArrowUpDown, FileText, Clock } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,11 +21,70 @@ export const Route = createFileRoute("/_authenticated/dashboard/mock-tests")({
   component: MockTests,
 });
 
+// "default" keeps the order the API returns (admin order).
+const TEST_SORTS = [
+  { value: "default", label: "Recommended" },
+  { value: "latest", label: "Latest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "popular", label: "Most attempted" },
+  { value: "shortest", label: "Shortest duration" },
+  { value: "longest", label: "Longest duration" },
+  { value: "name", label: "Name (A–Z)" },
+] as const;
+type TestSort = (typeof TEST_SORTS)[number]["value"];
+
+const time = (x: any) => new Date(x?.createdAt ?? 0).getTime();
+const byName = (a: any, b: any) =>
+  String(a?.name ?? a?.title ?? "").localeCompare(String(b?.name ?? b?.title ?? ""), undefined, {
+    numeric: true,
+  });
+
+
+function sortTests(list: any[], sort: TestSort) {
+  const out = [...list];
+  if (sort === "latest") out.sort((a, b) => time(b) - time(a));
+  else if (sort === "oldest") out.sort((a, b) => time(a) - time(b));
+  else if (sort === "popular") out.sort((a, b) => (b.attemptsCount ?? 0) - (a.attemptsCount ?? 0));
+  else if (sort === "shortest") out.sort((a, b) => (a.duration ?? 0) - (b.duration ?? 0));
+  else if (sort === "longest") out.sort((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
+  else if (sort === "name") out.sort(byName);
+  return out;
+}
+
+function SortSelect<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: readonly { value: T; label: string }[];
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <ArrowUpDown className="h-4 w-4 text-muted-foreground shrink-0" />
+      <Select value={value} onValueChange={(v) => onChange(v as T)}>
+        <SelectTrigger className="h-9 w-44" aria-label="Sort">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 function MockTests() {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [catSearch, setCatSearch] = useState("");
   const [activeSeriesId, setActiveSeriesId] = useState<string | null>(null);
+  const [testSort, setTestSort] = useState<TestSort>("default");
 
   const { data: categoriesRes, isLoading: loadingCats } = useQuery({
     queryKey: ["mt-categories"],
@@ -102,8 +162,8 @@ function MockTests() {
   // re-check here too in case activeSeriesId was set before this series lost
   // its published/active status (e.g. an admin unpublished it moments ago).
   const seriesTests = useMemo(
-    () => (activeSeries ? allSeriesTests.filter((t) => isPublishedVisible(t)) : []),
-    [allSeriesTests, activeSeries],
+    () => (activeSeries ? sortTests(allSeriesTests.filter((t) => isPublishedVisible(t)), testSort) : []),
+    [allSeriesTests, activeSeries, testSort],
   );
 
   const goToInstructions = (testId: string) => navigate({ to: "/test/$testId/instructions", params: { testId } });
@@ -220,9 +280,12 @@ function MockTests() {
             <Button variant="ghost" size="sm" className="-ml-2 mb-3" onClick={() => setActiveSeriesId(null)}>
               <ArrowLeft className="h-4 w-4 mr-1.5" /> Back to Test Series
             </Button>
-            <h2 className="font-display font-bold text-lg mb-4">
-              {activeSeries?.name ?? "Test Series"} — Mock Tests
-            </h2>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+              <h2 className="font-display font-bold text-lg">
+                {activeSeries?.name ?? "Test Series"} — Mock Tests
+              </h2>
+              <SortSelect value={testSort} onChange={setTestSort} options={TEST_SORTS} />
+            </div>
 
             {loadingSeriesTests || loadingTests ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
