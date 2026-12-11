@@ -300,7 +300,7 @@ function HomePage() {
               const list = realList.slice(0, MAX_POPULAR_SERIES - 1);
               return (
                 <TabsContent key={c._id} value={c._id} className="m-0">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-4 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {list.length === 0 && (
                       <Card className="p-6 col-span-full text-sm text-muted-foreground">
                         No exams in this category yet.
