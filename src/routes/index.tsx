@@ -6,12 +6,21 @@ import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
 import * as mediaService from "@/services/mediaService";
+import * as typingService from "@/services/typingService";
+import * as pdfService from "@/services/pdfService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { isPublishedVisible } from "@/lib/publish";
 import { useAuth } from "@/hooks/use-auth";
 import { getToken, getUser } from "@/lib/auth-store";
-import { format } from "date-fns";
-import { ArrowRight, CalendarDays, ChevronRight, Eye, FileText, LayoutGrid, PlayCircle, Tag } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronRight,
+  FileText,
+  Keyboard,
+  LayoutGrid,
+  Newspaper,
+  NotebookPen,
+} from "lucide-react";
 import {
   PiExamDuotone,
   PiKeyboardDuotone,
@@ -20,13 +29,19 @@ import {
   PiBooksDuotone,
 } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { SiteShell } from "@/components/site/SiteShell";
 import { ExamIcon } from "@/components/site/ExamIcon";
 import { categoriesWithSeries } from "@/lib/categories";
-import { ArticleImage } from "@/components/site/ArticleImage";
+import { PdfCard } from "@/components/site/pdfs/PdfCard";
+import {
+  CurrentAffairsHomeCard,
+  ExamCard,
+  HomeCardRow,
+  MockTestHomeCard,
+  TypingHomeCard,
+} from "@/components/site/home/HomeCards";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
@@ -113,114 +128,9 @@ function tabLabel(name: string) {
 // test-series cards are shown before it.
 const MAX_POPULAR_SERIES = 12;
 
-// "Popular Exams" row: this many exam cards, then the "Explore all exams" card.
-const POPULAR_EXAM_CARDS = 3;
-
-// Home-page exam card, styled after PdfCard: banner image, title, chips,
-// meta row and two actions. Exam images are mostly logos, so they're shown
-// whole (object-contain) on a soft gradient rather than cropped.
-type HomeExam = {
-  _id: string;
-  name?: string;
-  image?: string;
-  description?: string;
-  isPaid?: boolean;
-  totalTests?: number;
-  updatedAt?: string;
-  createdAt?: string;
-};
-
-function ExamCard({ series: s, categoryName }: { series: HomeExam; categoryName: string }) {
-  const [imgErrored, setImgErrored] = useState(false);
-  const logoUrl = s.image && !imgErrored ? mediaService.resolveMediaUrl(s.image) : undefined;
-  const linkProps = {
-    to: "/exams/$id" as const,
-    params: { id: s._id },
-    search: {
-      name: s.name,
-      category: categoryName,
-      image: s.image || undefined,
-      description: s.description || undefined,
-    },
-  };
-  const totalTests = Number(s.totalTests) || 0;
-  const updated = s.updatedAt ?? s.createdAt;
-
-  return (
-    <Card className="group flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-elevate">
-      <Link {...linkProps} className="block">
-        <div className="aspect-video w-full grid place-items-center bg-linear-to-br from-primary/15 via-primary/5 to-muted overflow-hidden">
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt={s.name}
-              loading="lazy"
-              onError={() => setImgErrored(true)}
-              className="h-full w-full object-contain p-6 transition-transform duration-300 group-hover:scale-[1.04]"
-            />
-          ) : (
-            <ExamIcon name={s.name ?? "?"} className="h-20 w-20 text-2xl" />
-          )}
-        </div>
-      </Link>
-
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
-        <Link
-          {...linkProps}
-          className="line-clamp-2 font-semibold leading-snug hover:text-primary"
-          title={s.name}
-        >
-          {s.name}
-        </Link>
-
-        <div className="flex flex-wrap gap-1.5">
-          {categoryName && (
-            <span className="inline-flex max-w-44 items-center gap-1 truncate rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
-              <Tag className="h-3 w-3 shrink-0" />
-              <span className="truncate">{categoryName}</span>
-            </span>
-          )}
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-              s.isPaid
-                ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
-                : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-            }`}
-          >
-            <Tag className="h-3 w-3 shrink-0" />
-            {s.isPaid ? "Paid" : "Free"}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <FileText className="h-3.5 w-3.5" />
-            {totalTests > 0 ? `${totalTests} Tests` : "Mock tests & PYQs"}
-          </span>
-          {updated && (
-            <span className="inline-flex items-center gap-1">
-              <CalendarDays className="h-3.5 w-3.5" />
-              {format(new Date(updated), "MMM d, yyyy")}
-            </span>
-          )}
-        </div>
-
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
-          <Button variant="outline" size="sm" asChild>
-            <Link {...linkProps}>
-              <Eye className="mr-1 h-4 w-4" /> View
-            </Link>
-          </Button>
-          <Button size="sm" asChild className="bg-emerald-600 text-white hover:bg-emerald-700">
-            <Link {...linkProps}>
-              <PlayCircle className="mr-1 h-4 w-4" /> Practice
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </Card>
-  );
-}
+// Each home card row (Popular Exams, Latest Typing Tests, …) shows this many
+// cards, then an "Explore all" card.
+const HOME_ROW_CARDS = 3;
 
 function HomePage() {
   const { user } = useAuth();
@@ -252,9 +162,25 @@ function HomePage() {
 
   const { data: caRes } = useQuery({
     queryKey: ["home-current-affairs"],
-    queryFn: () => currentAffairsService.getCurrentAffairs({ limit: 4 }),
+    queryFn: () => currentAffairsService.getCurrentAffairs({ limit: HOME_ROW_CARDS }),
   });
-  const currentAffairs = unwrapList<any>(caRes);
+  const currentAffairs = unwrapList<any>(caRes).slice(0, HOME_ROW_CARDS);
+
+  // The API lists featured tests first; the home row wants the newest.
+  const { data: typingRes } = useQuery({
+    queryKey: ["home-typing-tests"],
+    queryFn: () => typingService.listTypingTests({ limit: 20 }),
+  });
+  const latestTyping = [...(typingRes?.data ?? [])]
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .slice(0, HOME_ROW_CARDS);
+
+  // Default sort is newest first.
+  const { data: pdfRes } = useQuery({
+    queryKey: ["home-pdfs"],
+    queryFn: () => pdfService.listPdfs({}),
+  });
+  const latestPdfs = (pdfRes?.data ?? []).slice(0, HOME_ROW_CARDS);
 
   // GET /api/tests is public — the service/API has no isPaid query param, so
   // "free" is filtered client-side; sorted by attempts to surface the most
@@ -264,14 +190,15 @@ function HomePage() {
     queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
   });
   const visibleSeriesIds = new Set(series.map((s) => s._id));
+  const seriesById = new Map(series.map((s) => [s._id, s]));
   const freeTests = unwrapList<any>(freeTestsRes)
     .filter((t) => isPublishedVisible(t) && !t.isPaid && visibleSeriesIds.has(typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries))
     .sort((a, b) => (b.attemptsCount ?? 0) - (a.attemptsCount ?? 0))
-    .slice(0, 3);
+    .slice(0, HOME_ROW_CARDS);
 
   // "Popular Exams": the exams admins marked popular (TestSeries.isPopular),
   // in admin order. The section is hidden while none are marked.
-  const popularExams = series.filter((s) => s.isPopular).slice(0, POPULAR_EXAM_CARDS);
+  const popularExams = series.filter((s) => s.isPopular).slice(0, HOME_ROW_CARDS);
 
   // Checked from client-side auth state first — never calls
   // GET /api/tests/:id or POST /api/test-attempts/start before this.
@@ -424,90 +351,95 @@ function HomePage() {
 
       {/* POPULAR EXAMS */}
       {popularExams.length > 0 && (
-        <section className="container mx-auto px-4 lg:px-6 pb-14">
-          <div className="flex items-end justify-between mb-6">
-            <h2 className="text-2xl md:text-3xl font-display font-bold">Popular Exams</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {popularExams.map((s) => (
-              <ExamCard key={s._id} series={s} categoryName={s.category?.name ?? ""} />
-            ))}
-            <Link to="/exams" className="group">
-              <Card className="h-full min-h-64 p-6 flex flex-col items-center justify-center gap-4 text-center border-dashed border-primary/40 bg-linear-to-br from-primary/10 via-primary/5 to-transparent hover:border-primary hover:shadow-elevate transition">
-                <span className="h-14 w-14 grid place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg transition duration-300 group-hover:scale-110">
-                  <LayoutGrid className="h-7 w-7" />
-                </span>
-                <div>
-                  <div className="font-display font-semibold text-lg">Explore all exams</div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    SSC, Banking, Railways, UPSC and more
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-                  View all <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                </span>
-              </Card>
-            </Link>
-          </div>
-        </section>
+        <HomeCardRow
+          title="Popular Exams"
+          explore={{
+            to: "/exams",
+            title: "Explore all exams",
+            subtitle: "SSC, Banking, Railways, UPSC and more",
+            icon: LayoutGrid,
+          }}
+        >
+          {popularExams.map((s) => (
+            <ExamCard key={s._id} series={s} categoryName={s.category?.name ?? ""} />
+          ))}
+        </HomeCardRow>
       )}
 
-      {/* FREE MOCK + CURRENT AFFAIRS */}
-      <section className="container mx-auto px-4 lg:px-6 pb-16 grid lg:grid-cols-[2fr_1fr] gap-6">
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display font-bold text-lg">Top Free Mock Tests</h3>
-            <Link to="/exams" className="text-xs text-primary hover:underline">View All</Link>
-          </div>
-          {freeTests.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">No free mock tests available yet.</p>
-          ) : (
-            <div className="grid sm:grid-cols-3 gap-3">
-              {freeTests.map((t) => (
-                <div key={t._id} className="rounded-lg border border-border p-3">
-                  <Badge variant="secondary" className="mb-2 bg-success/15 text-success-foreground">FREE</Badge>
-                  <div className="font-semibold text-sm leading-snug line-clamp-2">{t.title}</div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {t.totalQuestions ?? 0} Questions · {t.duration ?? 0} Mins
-                  </div>
-                  <div className="text-xs text-muted-foreground">{(t.attemptsCount ?? 0).toLocaleString()} Attempts</div>
-                  <Button size="sm" className="mt-3 w-full" onClick={() => startMockTest(t._id)}>
-                    Start Test
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
+      {/* LATEST TYPING TESTS */}
+      {latestTyping.length > 0 && (
+        <HomeCardRow
+          title="Latest Typing Tests"
+          explore={{
+            to: "/typing",
+            title: "Explore all typing tests",
+            subtitle: "English, Hindi and Bengali passages",
+            icon: Keyboard,
+          }}
+        >
+          {latestTyping.map((t) => (
+            <TypingHomeCard key={t._id} test={t} />
+          ))}
+        </HomeCardRow>
+      )}
 
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display font-bold text-lg">Latest Current Affairs</h3>
-            <Link to="/current-affairs" className="text-xs text-primary hover:underline">View All</Link>
-          </div>
-          <div className="space-y-3">
-            {currentAffairs.map((a) => (
-              <Link
-                key={a._id}
-                to="/current-affairs/$id"
-                params={{ id: a._id }}
-                className="flex gap-3 rounded-lg border border-border p-2.5 hover:border-primary transition"
-              >
-                <ArticleImage image={a.image} alt={a.title} className="h-14 w-14 rounded-lg" />
-                <div className="min-w-0 flex-1">
-                  <Badge className="mb-1 bg-primary/15 text-primary border-transparent text-[10px]">{a.category}</Badge>
-                  <div className="font-semibold text-sm leading-snug line-clamp-2">{a.title}</div>
-                  {a.summary && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{a.summary}</p>}
-                  <div className="text-[11px] text-muted-foreground mt-1">
-                    {new Date(a.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
-                  </div>
-                </div>
-              </Link>
-            ))}
-            {currentAffairs.length === 0 && <p className="text-sm text-muted-foreground">No current affairs yet.</p>}
-          </div>
-        </Card>
-      </section>
+      {/* MOCK TESTS */}
+      {freeTests.length > 0 && (
+        <HomeCardRow
+          title="Mock Tests"
+          explore={{
+            to: "/dashboard/mock-tests",
+            title: "Explore all mock tests",
+            subtitle: "Full-length tests for every exam",
+            icon: NotebookPen,
+          }}
+        >
+          {freeTests.map((t) => (
+            <MockTestHomeCard
+              key={t._id}
+              test={t}
+              exam={seriesById.get(
+                typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries,
+              )}
+              onStart={() => startMockTest(t._id)}
+            />
+          ))}
+        </HomeCardRow>
+      )}
+
+      {/* CURRENT AFFAIRS */}
+      {currentAffairs.length > 0 && (
+        <HomeCardRow
+          title="Current Affairs"
+          explore={{
+            to: "/current-affairs",
+            title: "Explore all current affairs",
+            subtitle: "Daily news for exam preparation",
+            icon: Newspaper,
+          }}
+        >
+          {currentAffairs.map((a) => (
+            <CurrentAffairsHomeCard key={a._id} article={a} />
+          ))}
+        </HomeCardRow>
+      )}
+
+      {/* LATEST PDFS */}
+      {latestPdfs.length > 0 && (
+        <HomeCardRow
+          title="Latest PDFs"
+          explore={{
+            to: "/pdfs",
+            title: "Explore all PDFs",
+            subtitle: "Question papers, notes and study material",
+            icon: FileText,
+          }}
+        >
+          {latestPdfs.map((pdf) => (
+            <PdfCard key={pdf._id} pdf={pdf} />
+          ))}
+        </HomeCardRow>
+      )}
     </SiteShell>
   );
 }
