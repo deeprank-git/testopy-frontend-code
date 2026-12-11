@@ -50,6 +50,11 @@ const ALERTS = [
   { id: "a1", title: "SSC CGL Tier 2 Admit Card Released", alert_date: new Date().toISOString() },
 ];
 
+// Clickable preview tiles in the Mock Tests / Typing / Study Material / Current
+// Affairs sections: lift, tinted border and shadow on hover.
+const TILE_CLASS =
+  "group flex flex-col gap-2 rounded-lg border border-transparent p-1.5 transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5 hover:shadow-elevate";
+
 const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
 
 function toDayKey(date: Date): string {
@@ -384,7 +389,7 @@ function Dashboard() {
                   key={t._id}
                   to="/test/$testId/instructions"
                   params={{ testId: t._id }}
-                  className="flex flex-col gap-2 hover:bg-muted/40 rounded-md p-1.5 transition"
+                  className={TILE_CLASS}
                 >
                   <div className="w-full h-32 rounded-md grid place-items-center overflow-hidden bg-linear-to-br from-primary/15 via-primary/5 to-muted">
                     {logoUrl ? (
@@ -399,7 +404,7 @@ function Dashboard() {
                         {series.name}
                       </Badge>
                     )}
-                    <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5">{t.title}</div>
+                    <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5 transition-colors group-hover:text-primary">{t.title}</div>
                     <div className="text-[11px] text-muted-foreground mt-0.5">
                       {t.totalQuestions ?? 0} Qs · {t.totalMarks ?? 0} Marks · {t.duration ?? 0} Min
                     </div>
@@ -429,14 +434,14 @@ function Dashboard() {
                 key={t._id}
                 to="/typing/$slug"
                 params={{ slug: t.slug }}
-                className="flex flex-col gap-2 hover:bg-muted/40 rounded-md p-1.5 transition"
+                className={TILE_CLASS}
               >
                 <TypingThumb test={t} className="w-full h-32 rounded-md" />
                 <div className="min-w-0">
                   <Badge variant="outline" className="text-[10px]">
                     {LANGUAGE_LABELS[t.language] ?? t.language}
                   </Badge>
-                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5" lang={t.language}>
+                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5 transition-colors group-hover:text-primary" lang={t.language}>
                     {t.title}
                   </div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">
@@ -467,7 +472,7 @@ function Dashboard() {
                 key={p._id}
                 to="/pdfs/$slug"
                 params={{ slug: p.slug }}
-                className="flex flex-col gap-2 hover:bg-muted/40 rounded-md p-1.5 transition"
+                className={TILE_CLASS}
               >
                 <PdfThumbnail
                   thumbnail={p.thumbnail}
@@ -479,7 +484,7 @@ function Dashboard() {
                   <Badge variant="outline" className="text-[10px]">
                     {contentTypeLabel(p.contentType)}
                   </Badge>
-                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5">{p.title}</div>
+                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5 transition-colors group-hover:text-primary">{p.title}</div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">
                     {p.category?.name ? `${p.category.name} · ` : ""}
                     {new Date(p.createdAt).toLocaleDateString()}
@@ -505,13 +510,13 @@ function Dashboard() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {currentAffairs.map((a) => (
-              <Link key={a._id} to="/dashboard/current-affairs/$id" params={{ id: a._id }} className="flex flex-col gap-2 hover:bg-muted/40 rounded-md p-1.5 transition">
+              <Link key={a._id} to="/dashboard/current-affairs/$id" params={{ id: a._id }} className={TILE_CLASS}>
                 <ArticleImage image={a.image} alt={a.title} className="w-full h-32 rounded-md object-cover" />
                 <div className="min-w-0">
                   <Badge variant="outline" className="text-[10px]">
                     {a.category}
                   </Badge>
-                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5">{a.title}</div>
+                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5 transition-colors group-hover:text-primary">{a.title}</div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">
                     {new Date(a.date).toLocaleDateString()}
                   </div>
