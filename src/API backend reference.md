@@ -397,6 +397,7 @@ Every question belongs to a **specific section** within its Test (`Test.sections
 - 400 `{ "success": false, "message": "section (section ID) is required" }`
 - 400 `{ "success": false, "message": "test not found" }`
 - 400 `{ "success": false, "message": "section does not belong to this test" }`
+- 400 `{ "success": false, "message": "Section \"<name>\" already has its <no_of_questions> questions" }` (active questions in the section already reach its configured `no_of_questions`)
 - 500 for schema violations (e.g. not 4 or 5 options)
 
 ### GET `/api/admin/questions?test=<TestId>&section=<SectionId>` (both filters optional — omit `test` for all questions across all tests)
@@ -427,6 +428,7 @@ CSV columns: `test` (ObjectId, required), `section` (section **name**, required 
 - 400 `{ "success": false, "message": "Row <n>: test \"<id>\" not found" }`
 - 400 `{ "success": false, "message": "Row <n>: section \"<name>\" does not belong to test \"<id>\"" }`
 - 400 `{ "success": false, "message": "Row <n>: correctAnswer must be a number from 1 to 4" }` (or `1 to 5` if the row has an `option5`)
+- 400 `{ "success": false, "message": "Section \"<name>\" allows <limit> questions; it already has <existing> and the CSV adds <n>" }` — existing active questions plus the CSV's rows for a section may not exceed its `no_of_questions`; nothing is inserted
 - 500 `{ "success": false, "message": "Bulk upload failed", "error": "..." }`
 
 ---
