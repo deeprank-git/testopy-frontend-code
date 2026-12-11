@@ -12,13 +12,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { getToken, getUser } from "@/lib/auth-store";
 import {
   ArrowRight,
-  Users,
   ClipboardList,
   FileText,
-  GraduationCap,
-  Shield,
-  Sparkles,
   ChevronRight,
+  Keyboard,
+  Newspaper,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -60,16 +59,47 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-// These are marketing/trust-signal copy, not something the public API has a
-// source for (there's no public "platform totals" endpoint) — left as
-// static numbers rather than fabricating a fake API-backed figure.
-const STATS = [
-  { value: "10L+", label: "Aspirants", icon: Users },
-  { value: "50K+", label: "Mock Tests", icon: ClipboardList },
-  { value: "15K+", label: "PYQ Papers", icon: FileText },
-  { value: "150+", label: "Exams Covered", icon: GraduationCap },
-  { value: "100%", label: "Free Access", icon: Sparkles },
-  { value: "Safe & Secure", label: "No Hidden Charges", icon: Shield },
+const QUICK_LINKS = [
+  {
+    to: "/dashboard/mock-tests" as const,
+    title: "Mock Tests",
+    subtitle: "Test Yourself",
+    icon: ClipboardList,
+    iconClass: "from-violet-500 to-purple-600",
+    pillClass: "bg-violet-50 text-violet-700",
+  },
+  {
+    to: "/typing" as const,
+    title: "Typing Test",
+    subtitle: "Speed Practice",
+    icon: Keyboard,
+    iconClass: "from-indigo-500 to-blue-600",
+    pillClass: "bg-indigo-50 text-indigo-700",
+  },
+  {
+    to: "/current-affairs" as const,
+    title: "Current Affairs",
+    subtitle: "Daily Updates",
+    icon: Newspaper,
+    iconClass: "from-emerald-500 to-teal-600",
+    pillClass: "bg-emerald-50 text-emerald-700",
+  },
+  {
+    to: "/pdfs" as const,
+    title: "PDFs",
+    subtitle: "Study Materials",
+    icon: FileText,
+    iconClass: "from-sky-500 to-blue-600",
+    pillClass: "bg-sky-50 text-sky-700",
+  },
+  {
+    to: "/dashboard/previous-year-papers" as const,
+    title: "Previous Papers",
+    subtitle: "PYQ Practice",
+    icon: BookOpen,
+    iconClass: "from-rose-500 to-pink-600",
+    pillClass: "bg-rose-50 text-rose-700",
+  },
 ];
 
 // Category names are free text ("SSC", "Civil Services Exam", …) — append
@@ -195,23 +225,23 @@ function HomePage() {
           </div>
         </div>
 
-        {/* Stats strip */}
+        {/* Quick links */}
         <div className="container mx-auto px-4 lg:px-6 -mt-6 pb-10">
-          <Card className="px-2 py-4 sm:p-4">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 divide-y md:divide-y-0 md:divide-x divide-border">
-              {STATS.map(({ value, label, icon: Icon }) => (
-                <div key={label} className="px-4 py-3 flex items-center gap-3">
-                  <span className="h-9 w-9 grid place-items-center rounded-md bg-primary/10 text-primary">
-                    <Icon className="h-4 w-4" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {QUICK_LINKS.map(({ to, title, subtitle, icon: Icon, iconClass, pillClass }) => (
+              <Link key={title} to={to} className="group">
+                <Card className="h-full p-5 flex flex-col items-center text-center gap-3 hover:-translate-y-0.5 hover:shadow-elevate hover:border-primary/40 transition">
+                  <span className="p-1 rounded-2xl bg-muted/60">
+                    <span className={`h-12 w-12 grid place-items-center rounded-xl text-white shadow-sm bg-linear-to-br ${iconClass}`}>
+                      <Icon className="h-5 w-5" />
+                    </span>
                   </span>
-                  <div>
-                    <div className="text-base font-display font-bold leading-tight">{value}</div>
-                    <div className="text-xs text-muted-foreground">{label}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
+                  <div className="font-display font-semibold text-sm sm:text-base">{title}</div>
+                  <span className={`text-xs px-2.5 py-0.5 rounded-full ${pillClass}`}>{subtitle}</span>
+                </Card>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
