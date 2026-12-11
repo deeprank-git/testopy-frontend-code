@@ -207,20 +207,6 @@ function HomePage() {
         {/* Quick links */}
         <div className="container mx-auto px-4 lg:px-6 pt-6 pb-14">
           <div className="relative max-w-6xl mx-auto">
-            <Card className="hidden lg:flex absolute -top-10 -right-6 z-10 px-4 py-3 gap-3 items-center shadow-elevate">
-              <div className="h-12 w-12 rounded-full bg-primary/10 grid place-items-center text-primary font-display font-bold">
-                72%
-              </div>
-              <div className="text-xs leading-tight text-left">
-                <div className="font-semibold">Your Performance</div>
-                <div className="text-muted-foreground">+6.2% this week</div>
-              </div>
-            </Card>
-            <Card className="hidden lg:block absolute -bottom-10 -left-6 z-10 px-4 py-3 shadow-elevate text-left">
-              <div className="text-xs text-muted-foreground">Recent Mock Test</div>
-              <div className="text-sm font-semibold">SSC CGL Mock Test #12</div>
-              <div className="text-xs text-muted-foreground mt-1">Score 146/200 · Rank 1256</div>
-            </Card>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 rounded-3xl border border-border bg-card/60 backdrop-blur p-4 md:p-5 shadow-elevate">
               {QUICK_LINKS.map(({ to, title, subtitle, icon: Icon, iconClass, pillClass }) => (
                 <Link key={title} to={to} className="group">
