@@ -12,15 +12,7 @@ import { unwrapList } from "@/lib/api-unwrap";
 import { isPublishedVisible } from "@/lib/publish";
 import { useAuth } from "@/hooks/use-auth";
 import { getToken, getUser } from "@/lib/auth-store";
-import {
-  ArrowRight,
-  ChevronRight,
-  FileText,
-  Keyboard,
-  LayoutGrid,
-  Newspaper,
-  NotebookPen,
-} from "lucide-react";
+import { ArrowRight, ChevronRight, FileText, Keyboard, Newspaper, NotebookPen } from "lucide-react";
 import {
   PiExamDuotone,
   PiKeyboardDuotone,
@@ -37,7 +29,6 @@ import { categoriesWithSeries } from "@/lib/categories";
 import { PdfCard } from "@/components/site/pdfs/PdfCard";
 import {
   CurrentAffairsHomeCard,
-  ExamCard,
   HomeCardRow,
   MockTestHomeCard,
   TypingHomeCard,
@@ -184,7 +175,7 @@ function HomePage() {
 
   // GET /api/tests is public — the service/API has no isPaid query param, so
   // "free" is filtered client-side; sorted by attempts to surface the most
-  // popular ones as "Top Free Mock Tests".
+  // popular ones as "Popular Mock Tests".
   const { data: freeTestsRes } = useQuery({
     queryKey: ["home-free-tests"],
     queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
@@ -195,10 +186,6 @@ function HomePage() {
     .filter((t) => isPublishedVisible(t) && !t.isPaid && visibleSeriesIds.has(typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries))
     .sort((a, b) => (b.attemptsCount ?? 0) - (a.attemptsCount ?? 0))
     .slice(0, HOME_ROW_CARDS);
-
-  // "Popular Exams": the exams admins marked popular (TestSeries.isPopular),
-  // in admin order. The section is hidden while none are marked.
-  const popularExams = series.filter((s) => s.isPopular).slice(0, HOME_ROW_CARDS);
 
   // Checked from client-side auth state first — never calls
   // GET /api/tests/:id or POST /api/test-attempts/start before this.
@@ -349,19 +336,26 @@ function HomePage() {
         )}
       </section>
 
-      {/* POPULAR EXAMS */}
-      {popularExams.length > 0 && (
+      {/* POPULAR MOCK TESTS */}
+      {freeTests.length > 0 && (
         <HomeCardRow
-          title="Popular Exams"
+          title="Popular Mock Tests"
           explore={{
-            to: "/exams",
-            title: "Explore all exams",
-            subtitle: "SSC, Banking, Railways, UPSC and more",
-            icon: LayoutGrid,
+            to: "/dashboard/mock-tests",
+            title: "Explore all mock tests",
+            subtitle: "Full-length tests for every exam",
+            icon: NotebookPen,
           }}
         >
-          {popularExams.map((s) => (
-            <ExamCard key={s._id} series={s} categoryName={s.category?.name ?? ""} />
+          {freeTests.map((t) => (
+            <MockTestHomeCard
+              key={t._id}
+              test={t}
+              exam={seriesById.get(
+                typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries,
+              )}
+              onStart={() => startMockTest(t._id)}
+            />
           ))}
         </HomeCardRow>
       )}
@@ -379,30 +373,6 @@ function HomePage() {
         >
           {latestTyping.map((t) => (
             <TypingHomeCard key={t._id} test={t} />
-          ))}
-        </HomeCardRow>
-      )}
-
-      {/* MOCK TESTS */}
-      {freeTests.length > 0 && (
-        <HomeCardRow
-          title="Mock Tests"
-          explore={{
-            to: "/dashboard/mock-tests",
-            title: "Explore all mock tests",
-            subtitle: "Full-length tests for every exam",
-            icon: NotebookPen,
-          }}
-        >
-          {freeTests.map((t) => (
-            <MockTestHomeCard
-              key={t._id}
-              test={t}
-              exam={seriesById.get(
-                typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries,
-              )}
-              onStart={() => startMockTest(t._id)}
-            />
           ))}
         </HomeCardRow>
       )}
