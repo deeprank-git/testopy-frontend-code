@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   ChevronRight,
+  Clock,
   Gauge,
   History,
   Keyboard,
@@ -160,7 +161,7 @@ function DashboardTyping() {
               <div
                 ref={bestsListRef}
                 style={{ maxHeight: bestsMaxHeight }}
-                className="flex-1 divide-y overflow-y-auto"
+                className="flex-1 divide-y overflow-y-auto [scrollbar-width:thin]"
               >
                 {bests.map((b, i) => (
                   <div key={b.test._id} className="flex items-center gap-3 px-5 py-4">
@@ -204,15 +205,30 @@ function DashboardTyping() {
                         </span>
                       </div>
                     </div>
-                    <div className="shrink-0 text-right">
-                      <div className="font-display text-2xl font-extrabold leading-none text-primary">
+                    <div className="w-16 shrink-0 rounded-lg bg-primary/5 px-2 py-1.5 text-center">
+                      <div className="font-display text-xl font-extrabold leading-none text-primary">
                         {b.netWpm}
                       </div>
-                      <div className="mt-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <div className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
                         Best WPM
                       </div>
                     </div>
                   </div>
+                ))}
+                {/* Fill the remaining visible slots so a short list doesn't leave a blank panel. */}
+                {Array.from({ length: Math.max(0, VISIBLE_ROWS - bests.length) }).map((_, i) => (
+                  <Link
+                    key={`slot-${i}`}
+                    to="/typing"
+                    className="group flex items-center gap-3 px-5 py-4 text-muted-foreground"
+                  >
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed text-xs font-bold">
+                      {bests.length + i + 1}
+                    </span>
+                    <div className="flex-1 rounded-lg border border-dashed px-3 py-3 text-xs transition-colors group-hover:border-primary/50 group-hover:text-primary">
+                      Take a new typing test to add a personal best
+                    </div>
+                  </Link>
                 ))}
               </div>
               <div className="mt-auto border-t bg-muted/20 px-5 py-3 text-xs text-muted-foreground">
@@ -228,7 +244,7 @@ function DashboardTyping() {
                 subtitle="Every submitted test, latest first"
                 count={attempts.length}
               />
-              <div className="hidden grid-cols-[1fr_4.5rem_4.5rem_4rem_1rem] gap-3 border-b bg-muted/30 px-5 py-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:grid">
+              <div className="hidden grid-cols-[1fr_4.5rem_4.5rem_4rem_1rem] gap-3 overflow-hidden border-b bg-muted/30 px-5 py-2 [scrollbar-gutter:stable] text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:grid">
                 <span>Test</span>
                 <span className="text-right">WPM</span>
                 <span className="text-right">Accuracy</span>
@@ -238,7 +254,9 @@ function DashboardTyping() {
               <div
                 ref={attemptsListRef}
                 style={{ maxHeight: attemptsMaxHeight }}
-                className="flex-1 divide-y overflow-y-auto"
+                // The header above reserves the same scrollbar gutter, so the
+                // WPM / Accuracy / Result columns stay aligned once this scrolls.
+                className="flex-1 divide-y overflow-y-auto [scrollbar-gutter:stable] [scrollbar-width:thin]"
               >
                 {attempts.map((a) => {
                   const t = testOf(a);
@@ -299,16 +317,16 @@ function DashboardTyping() {
                         {a.accuracy}%
                       </div>
                       <div className="hidden justify-center sm:flex">
-                        <Badge
+                        <span
                           className={cn(
-                            "border-0",
+                            "inline-flex w-14 justify-center rounded-full px-2 py-0.5 text-xs font-semibold",
                             a.passed
-                              ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300"
-                              : "bg-red-100 text-red-700 hover:bg-red-100 dark:bg-red-950 dark:text-red-300",
+                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                              : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300",
                           )}
                         >
                           {a.passed ? "Pass" : "Fail"}
-                        </Badge>
+                        </span>
                       </div>
                       <ChevronRight className="hidden h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary sm:block" />
                     </Link>
@@ -324,6 +342,7 @@ function DashboardTyping() {
     </div>
   );
 }
+
 // Gold / silver / bronze for the top three personal bests.
 const RANK_STYLES = [
   "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
@@ -394,7 +413,7 @@ function useMaxHeightForRows(rows: number, itemCount: number) {
 
 // Same tile style as the dashboard home's preview sections.
 const TILE_CLASS =
-  "group flex flex-col gap-2 rounded-lg border border-transparent p-1.5 transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5 hover:shadow-elevate";
+  "group flex flex-col overflow-hidden rounded-xl border bg-card transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-elevate";
 
 /** Every published typing test, each marked with the student's best on it. */
 function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
@@ -411,87 +430,111 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
   const bestByTest = new Map(bests.map((b) => [b.test._id, b]));
 
   return (
-    <Card className="p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-display font-bold">
-          <Keyboard className="h-4 w-4 text-primary" />
-          All Typing Tests
-          <Badge variant="secondary" className="rounded-full">
-            {total}
-          </Badge>
-        </h3>
-        <Link to="/typing" className="text-xs text-primary hover:underline">
-          View All
+    <Card className="overflow-hidden p-0">
+      <div className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-500/10 text-violet-600">
+            <Keyboard className="h-4.5 w-4.5" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 font-display font-bold leading-tight">
+              All Typing Tests
+              <Badge variant="secondary" className="rounded-full">
+                {total}
+              </Badge>
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Pick a test to practise or beat your best
+            </p>
+          </div>
+        </div>
+        <Link to="/typing" className="text-xs font-medium text-primary hover:underline">
+          View all →
         </Link>
       </div>
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by language">
-        {(["all", ...LANGUAGES] as const).map((lang) => (
-          <button
-            key={lang}
-            type="button"
-            onClick={() => setLanguage(lang)}
-            aria-pressed={language === lang}
-            lang={lang === "all" ? undefined : lang}
-            className={cn(
-              "rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
-              language === lang
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
-            )}
-          >
-            {lang === "all" ? "All languages" : LANGUAGE_LABELS[lang]}
-          </button>
-        ))}
-      </div>
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-52 rounded-lg" />
+      <div className="p-5">
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by language">
+          {(["all", ...LANGUAGES] as const).map((lang) => (
+            <button
+              key={lang}
+              type="button"
+              onClick={() => setLanguage(lang)}
+              aria-pressed={language === lang}
+              lang={lang === "all" ? undefined : lang}
+              className={cn(
+                "rounded-full border px-3.5 py-1 text-xs font-medium transition-colors",
+                language === lang
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+              )}
+            >
+              {lang === "all" ? "All languages" : LANGUAGE_LABELS[lang]}
+            </button>
           ))}
         </div>
-      ) : tests.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {language === "all"
-            ? "No typing tests yet."
-            : `No ${LANGUAGE_LABELS[language]} typing tests yet.`}
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {tests.map((t) => {
-            const best = bestByTest.get(t._id);
-            return (
-              <Link key={t._id} to="/typing/$slug" params={{ slug: t.slug }} className={TILE_CLASS}>
-                <TypingThumb test={t} className="h-32 w-full rounded-md" />
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge variant="outline" className="text-[10px]">
-                      {LANGUAGE_LABELS[t.language] ?? t.language}
-                    </Badge>
-                    {best ? (
-                      <Badge className="border-0 bg-primary/10 text-[10px] text-primary hover:bg-primary/10">
-                        Your best: {best.netWpm} WPM
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-56 rounded-xl" />
+            ))}
+          </div>
+        ) : tests.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {language === "all"
+              ? "No typing tests yet."
+              : `No ${LANGUAGE_LABELS[language]} typing tests yet.`}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {tests.map((t) => {
+              const best = bestByTest.get(t._id);
+              return (
+                <Link
+                  key={t._id}
+                  to="/typing/$slug"
+                  params={{ slug: t.slug }}
+                  className={TILE_CLASS}
+                >
+                  <TypingThumb
+                    test={t}
+                    className="h-28 w-full transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                  <div className="min-w-0 flex-1 border-t p-3.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="outline" className="text-[10px]">
+                        {LANGUAGE_LABELS[t.language] ?? t.language}
                       </Badge>
-                    ) : (
-                      <Badge variant="secondary" className="text-[10px] font-normal">
-                        Not attempted
-                      </Badge>
-                    )}
+                      {best ? (
+                        <Badge className="border-0 bg-primary/10 text-[10px] text-primary hover:bg-primary/10">
+                          Your best: {best.netWpm} WPM
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary" className="text-[10px] font-normal">
+                          Not attempted
+                        </Badge>
+                      )}
+                    </div>
+                    <div
+                      className="mt-2 line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover:text-primary"
+                      lang={t.language}
+                    >
+                      {t.title}
+                    </div>
+                    <div className="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" /> {formatDuration(t.durationSeconds)}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Gauge className="h-3.5 w-3.5" /> {t.targetWpm} WPM target
+                      </span>
+                    </div>
                   </div>
-                  <div
-                    className="mt-0.5 line-clamp-2 text-sm font-medium leading-snug transition-colors group-hover:text-primary"
-                    lang={t.language}
-                  >
-                    {t.title}
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-muted-foreground">
-                    {formatDuration(t.durationSeconds)} · {t.targetWpm} WPM target
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </Card>
   );
 }
