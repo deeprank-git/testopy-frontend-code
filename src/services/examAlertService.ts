@@ -18,6 +18,7 @@ export async function getExamAlerts(params?: {
   monthOfYear?: string; // MM, any year
   status?: AlertStatus;
   today?: string; // YYYY-MM-DD, the viewer's day; used with status
+  testSeries?: string; // one exam's alerts
   page?: number;
   limit?: number;
 }) {

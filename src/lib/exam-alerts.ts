@@ -141,3 +141,12 @@ export function alertSlug(a: Pick<ExamAlert, "_id" | "title">): string {
 export function alertIdFromSlug(slug: string): string | null {
   return OBJECT_ID.exec(slug)?.[1] ?? null;
 }
+
+// An alert whose day is long past is kept for visitors but not offered to
+// search engines (noindex, left out of the sitemap): a months-old admit card
+// date is not useful in search results.
+const OLD_ALERT_DAYS = 180;
+
+export function isOldAlert(a: Pick<ExamAlert, "date">, now: Date = new Date()): boolean {
+  return now.getTime() - new Date(a.date).getTime() > OLD_ALERT_DAYS * 24 * 60 * 60 * 1000;
+}

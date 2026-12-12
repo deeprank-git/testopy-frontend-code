@@ -3,6 +3,7 @@ import {
   alertDay,
   alertIdFromSlug,
   alertSlug,
+  isOldAlert,
   alertStatus,
   alertListParams,
   formatAlertDate,
@@ -103,5 +104,14 @@ describe("alert page URLs", () => {
     expect(alertIdFromSlug(`old-title-${id}`)).toBe(id);
     expect(alertIdFromSlug(id)).toBe(id);
     expect(alertIdFromSlug("no-id-here")).toBeNull();
+  });
+});
+
+describe("isOldAlert", () => {
+  const now = new Date("2026-12-13T10:00:00.000Z");
+  it("is true only more than 180 days after the alert's day", () => {
+    expect(isOldAlert({ date: "2026-06-15T00:00:00.000Z" }, now)).toBe(true);
+    expect(isOldAlert({ date: "2026-06-20T00:00:00.000Z" }, now)).toBe(false);
+    expect(isOldAlert({ date: "2027-01-01T00:00:00.000Z" }, now)).toBe(false);
   });
 });

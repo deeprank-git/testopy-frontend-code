@@ -64,7 +64,12 @@ describe("collectSitemapEntries", () => {
         "/pdfs": { data: [{ slug: "cgl-paper" }], pages: 1 },
         "/typing-tests": { data: [{ slug: "ssc-english" }], pages: 1 },
         "/current-affairs": { data: [{ _id: "a1", date: "2026-12-10" }] },
-        "/exam-alerts": { data: [{ _id: "6a87506728f2f81710d4187b", title: "SSC CGL Result" }] },
+        "/exam-alerts": {
+          data: [
+            { _id: "6a87506728f2f81710d4187b", title: "SSC CGL Result", date: "2099-01-01" },
+            { _id: "6a87506728f2f81710d4187c", title: "Old Result", date: "2020-01-01" },
+          ],
+        },
       }),
     );
     const paths = entries.map((e) => e.path);
@@ -81,6 +86,7 @@ describe("collectSitemapEntries", () => {
       ]),
     );
     expect(paths).not.toContain("/exams/s2");
+    expect(paths).not.toContain("/exam-info/old-result-6a87506728f2f81710d4187c");
     expect(paths).not.toContain("/auth");
     expect(new Set(paths).size).toBe(paths.length);
   });

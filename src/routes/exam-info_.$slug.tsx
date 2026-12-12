@@ -9,15 +9,22 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { AppLink } from "@/components/site/AppLink";
 import { NotFoundState } from "@/components/admin/NotFoundState";
-import { unwrapItem } from "@/lib/api-unwrap";
+import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
 import {
   ALERT_TYPE_META,
   alertIdFromSlug,
   alertSlug,
   formatAlertDate,
+  isOldAlert,
   type ExamAlert,
 } from "@/lib/exam-alerts";
-import { DETAIL_STALE_MS, alertSeo, loadHeadData, pageHead } from "@/lib/page-meta";
+import {
+  DETAIL_STALE_MS,
+  alertSeo,
+  loadHeadData,
+  pageHead,
+  prefetchPageData,
+} from "@/lib/page-meta";
 import type { ApiError } from "@/lib/pdfs";
 import * as examAlertService from "@/services/examAlertService";
 
@@ -28,6 +35,14 @@ const alertQuery = (id: string) =>
   queryOptions({
     queryKey: ["public-exam-alert", id],
     queryFn: () => examAlertService.getExamAlert(id),
+    staleTime: DETAIL_STALE_MS,
+  });
+
+// The exam's other dates ("More dates for SSC CGL").
+const examAlertsQuery = (seriesId: string) =>
+  queryOptions({
+    queryKey: ["public-exam-alerts-for-series", seriesId],
+    queryFn: () => examAlertService.getExamAlerts({ testSeries: seriesId }),
     staleTime: DETAIL_STALE_MS,
   });
 
@@ -43,14 +58,18 @@ export const Route = createFileRoute("/exam-info_/$slug")({
         await queryClient.ensureQueryData({ ...alertQuery(id), revalidateIfStale: true }),
       );
       if (!alert) return null;
+      if (alert.testSeries) {
+        await prefetchPageData(queryClient, [examAlertsQuery(alert.testSeries._id)]);
+      }
       const path = `/exam-info/${alertSlug(alert)}`;
-      return { seo: alertSeo(alert, path), path };
+      return { seo: alertSeo(alert, path), path, old: isOldAlert(alert) };
     }),
   head: ({ loaderData, params }) =>
     pageHead({
       ...(loaderData?.item?.seo ?? { title: "Exam Alerts" }),
       path: loaderData?.item?.path ?? `/exam-info/${params.slug}`,
-      noindex: loaderData?.notFound,
+      // Old alerts stay visible but out of search results (lib/exam-alerts.ts).
+      noindex: loaderData?.notFound || loaderData?.item?.old,
     }),
   component: ExamAlertPage,
 });
@@ -67,6 +86,15 @@ function ExamAlertPage() {
   const alert = unwrapItem<ExamAlert>(data);
   const notFound = !id || (error as ApiError | null)?.response?.status === 404;
   const meta = alert ? (ALERT_TYPE_META[alert.type] ?? ALERT_TYPE_META.other) : null;
+
+  const seriesId = alert?.testSeries?._id;
+  const { data: examAlertsRes } = useQuery({
+    ...examAlertsQuery(seriesId ?? ""),
+    enabled: !!seriesId,
+  });
+  const otherDates = unwrapList<ExamAlert>(examAlertsRes)
+    .filter((a) => a._id !== alert?._id)
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <SiteShell>
@@ -151,6 +179,36 @@ function ExamAlertPage() {
                   </span>
                   <ChevronRight className="h-5 w-5 text-muted-foreground" />
                 </Link>
+              </Card>
+            )}
+
+            {alert.testSeries && otherDates.length > 0 && (
+              <Card className="p-5 mt-4">
+                <h2 className="font-display font-bold text-lg mb-3">
+                  More dates for {alert.testSeries.name}
+                </h2>
+                <ul className="divide-y divide-border">
+                  {otherDates.map((a) => {
+                    const m = ALERT_TYPE_META[a.type] ?? ALERT_TYPE_META.other;
+                    return (
+                      <li key={a._id} className="py-2.5 flex items-center gap-3">
+                        <Badge className={`border-transparent text-[10px] ${m.badge}`}>
+                          {m.label}
+                        </Badge>
+                        <Link
+                          to="/exam-info/$slug"
+                          params={{ slug: alertSlug(a) }}
+                          className="flex-1 min-w-0 text-sm font-medium truncate hover:text-primary hover:underline"
+                        >
+                          {a.title}
+                        </Link>
+                        <span className="text-xs text-muted-foreground shrink-0">
+                          {formatAlertDate(a.date)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
               </Card>
             )}
           </>
