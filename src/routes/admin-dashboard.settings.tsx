@@ -16,7 +16,21 @@ export const Route = createFileRoute("/admin-dashboard/settings")({
 
 // socialLinks is a schema-less object on the backend his fixed set of
 // platform keys is an assumption about which ones matter, easy to extend.
-const SOCIAL_PLATFORMS = ["facebook", "twitter", "instagram", "youtube", "linkedin"] as const;
+// whatsapp / telegram also feed the floating "Join Our Groups" chat button.
+const SOCIAL_PLATFORMS = [
+  "whatsapp",
+  "telegram",
+  "facebook",
+  "twitter",
+  "instagram",
+  "youtube",
+  "linkedin",
+] as const;
+
+const SOCIAL_PLACEHOLDERS: Partial<Record<(typeof SOCIAL_PLATFORMS)[number], string>> = {
+  whatsapp: "https://whatsapp.com/channel/...",
+  telegram: "https://t.me/...",
+};
 
 type FormState = {
   siteName: string;
@@ -66,6 +80,8 @@ function SettingsPage() {
     onSuccess: () => {
       toast.success("Settings updated");
       qc.invalidateQueries({ queryKey: ["settings"] });
+      // The site's "Join Our Groups" chat button reads these links.
+      qc.invalidateQueries({ queryKey: ["site-settings"] });
     },
     onError: (err: any) => toast.error(err?.response?.data?.message ?? "Could not save settings"),
   });
@@ -109,7 +125,7 @@ function SettingsPage() {
                 <Input
                   value={form.socialLinks[platform] ?? ""}
                   onChange={(e) => setForm({ ...form, socialLinks: { ...form.socialLinks, [platform]: e.target.value } })}
-                  placeholder={`https://${platform}.com/...`}
+                  placeholder={SOCIAL_PLACEHOLDERS[platform] ?? `https://${platform}.com/...`}
                   disabled={loading}
                 />
               </div>

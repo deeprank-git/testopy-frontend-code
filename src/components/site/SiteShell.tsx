@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { CommunityWidget } from "./CommunityWidget";
 
 export function SiteShell({ children, hideFooter }: { children: ReactNode; hideFooter?: boolean }) {
   return (
@@ -8,6 +9,7 @@ export function SiteShell({ children, hideFooter }: { children: ReactNode; hideF
       <Navbar />
       <main className="flex-1">{children}</main>
       {!hideFooter && <Footer />}
+      <CommunityWidget />
     </div>
   );
 }
