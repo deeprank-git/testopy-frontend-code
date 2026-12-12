@@ -58,7 +58,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Testopy — Prepare. Practice. Succeed." },
       {
         property: "og:description",
-        content: "10L+ aspirants prepare with our free mock tests, PYQ papers and analytics.",
+        content: "Prepare with mock tests, previous year papers, current affairs and analytics.",
       },
     ],
   }),

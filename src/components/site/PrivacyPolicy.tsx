@@ -1,3 +1,5 @@
+import { SupportEmail } from "./SupportEmail";
+
 const SECTIONS = [
   {
     title: "Information We Collect",
@@ -96,7 +98,7 @@ const SECTIONS = [
           <li><span className="font-medium text-foreground">Portability:</span> Receive your data in a structured, machine-readable format.</li>
           <li><span className="font-medium text-foreground">Objection:</span> Object to processing of your data for marketing purposes.</li>
         </ul>
-        <p className="mt-3">To exercise any of these rights, email us at <span className="font-medium text-foreground">support@testopy.in</span>. We will respond within 30 days.</p>
+        <p className="mt-3">To exercise any of these rights, contact us at <SupportEmail />. We will respond within 30 days.</p>
       </>
     ),
   },
@@ -160,12 +162,7 @@ export function PrivacyPolicy() {
         <h2 className="text-base font-semibold text-foreground mb-1">11. Contact Us</h2>
         <p className="text-[14.5px] text-muted-foreground mb-3">If you have any questions or requests regarding this Privacy Policy, reach out to us:</p>
         <div className="flex flex-col sm:flex-row gap-3">
-          <a
-            href="mailto:support@testopy.in"
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-          >
-            support@testopy.in
-          </a>
+          <SupportEmail className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline" />
           <span className="hidden sm:inline text-muted-foreground">·</span>
         </div>
       </div>

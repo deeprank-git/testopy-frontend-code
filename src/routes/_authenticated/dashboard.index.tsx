@@ -7,8 +7,6 @@ import {
   Trophy,
   Gauge,
   Target,
-  Bell,
-  KeyRound,
   Newspaper,
   ChevronRight,
   Keyboard,
@@ -37,16 +35,6 @@ import { contentTypeLabel } from "@/lib/pdfs";
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Dashboard,
 });
-
-// No backend endpoint exists yet for answer keys or exam alerts — these two
-// widgets stay on static placeholder content until those resources are added
-// to the API. The other sections below are wired to the real backend.
-const ANSWER_KEYS = [
-  { id: "k1", title: "SSC CGL Tier 1 2024 Answer Key", released_on: new Date().toISOString() },
-];
-const ALERTS = [
-  { id: "a1", title: "SSC CGL Tier 2 Admit Card Released", alert_date: new Date().toISOString() },
-];
 
 // Clickable preview tiles in the Mock Tests / Typing / Study Material / Current
 // Affairs sections: lift, tinted border and shadow on hover.
@@ -402,56 +390,6 @@ function Dashboard() {
           </div>
         </Card>
 
-        {/* Answer Key and Exam Alerts are still fully static/mock-data — hidden
-            from the dashboard and sidebar until real backend support exists.
-            Commented out (not deleted) so they're easy to bring back later. */}
-        {/*
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-primary" />
-              Answer Key
-            </h3>
-            <Link to="/dashboard/answer-key" className="text-xs text-primary hover:underline">
-              View All
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {ANSWER_KEYS.map((k) => (
-              <div key={k.id} className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-medium truncate">{k.title}</div>
-                  <div className="text-[11px] text-muted-foreground">Released {new Date(k.released_on).toLocaleDateString()}</div>
-                </div>
-                <Button size="sm" variant="ghost" disabled>View Answer Key</Button>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold flex items-center gap-2">
-              <Bell className="h-4 w-4 text-primary" />
-              Exam Alerts
-            </h3>
-            <Link to="/dashboard/exam-alerts" className="text-xs text-primary hover:underline">
-              Manage Alerts
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {ALERTS.map((a) => (
-              <div key={a.id} className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-medium truncate">{a.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{new Date(a.alert_date).toLocaleDateString()}</div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </div>
-            ))}
-          </div>
-        </Card>
-        */}
       </div>
     </div>
   );

@@ -22,6 +22,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import authImg from "@/assets/auth-illustration.png";
+import { useSiteStats } from "@/hooks/use-site-stats";
+import { formatCount } from "@/lib/stats";
 
 const search = z.object({
   mode: z.enum(["login", "signup"]).optional(),
@@ -56,6 +58,7 @@ function AuthPage() {
   }, [user, loading, redirect, navigate]);
 
   const isLogin = mode === "login";
+  const { data: stats } = useSiteStats();
 
   return (
     <div className="min-h-screen bg-hero-radial flex flex-col">
@@ -72,13 +75,15 @@ function AuthPage() {
               <p className="mt-2 text-muted-foreground">
                 {isLogin
                   ? "Login to continue your preparation and track your progress."
-                  : "Join millions of aspirants preparing for a better future."}
+                  : stats && stats.students > 0
+                    ? `Join ${formatCount(stats.students)} aspirants preparing for a better future.`
+                    : "Start preparing for a better future."}
               </p>
               <ul className="mt-6 space-y-3 text-sm">
                 {[
                   ["📝 Mock Tests", "Practice with exam-level mock tests."],
                   ["🗞 Current Affairs", "Stay updated with the latest current affairs."],
-                  ["📚 Exam Info", "Get detailed information about all government exams."],
+                  ["📚 Exam Alerts", "Dates, admit cards and results for upcoming exams."],
                 ].map(([t, d]) => (
                   <li key={t} className="flex gap-3">
                     <span className="text-xl">{t.split(" ")[0]}</span>

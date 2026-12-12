@@ -1,16 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Eye, Target, BookOpen, BarChart3, Bell, Shield, Award, Users, Quote, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Eye, Target, BookOpen, BarChart3, Bell, Award, Users, Quote, CheckCircle2, FileText, Newspaper, ClipboardCheck, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import aboutImg from "@/assets/about-hero.png";
+import { useSiteStats } from "@/hooks/use-site-stats";
+import { formatCount } from "@/lib/stats";
 
 export const Route = createFileRoute("/about-us")({
   head: () => ({
     meta: [
       { title: "About Us — Testopy" },
-      { name: "description", content: "Testopy is India's most trusted online platform for government exam preparation." },
+      { name: "description", content: "Testopy is an online platform for government exam preparation: mock tests, previous year papers, current affairs and exam alerts." },
       { property: "og:title", content: "About Testopy" },
       { property: "og:description", content: "Empowering aspirants, building futures with quality test prep." },
     ],
@@ -18,29 +20,12 @@ export const Route = createFileRoute("/about-us")({
   component: AboutPage,
 });
 
-const STATS = [
-  { v: "10M+", l: "Happy Aspirants" },
-  { v: "500+", l: "Exams Covered" },
-  { v: "1.5M+", l: "Mock Tests Taken" },
-  { v: "4.8/5", l: "User Rating" },
-  { v: "50+", l: "Expert Educators" },
-];
 
 const REASONS = [
   { icon: BookOpen, title: "Comprehensive Content", desc: "Detailed and exam-focused study material curated by experts." },
   { icon: Target, title: "Exam-Oriented Practice", desc: "Mock tests and PYQ papers designed as per the latest exam pattern." },
   { icon: BarChart3, title: "Performance Analytics", desc: "In-depth reports help you identify strengths and improve weak areas." },
   { icon: Bell, title: "Timely Updates", desc: "Stay updated with the latest notifications, exam dates and important alerts." },
-  { icon: Shield, title: "Trusted by Millions", desc: "10M+ aspirants trust Testopy for their preparation journey." },
-];
-
-const TEAM = [
-  { name: "Arjun Singh", role: "Founder & CEO" },
-  { name: "Priya Sharma", role: "Head of Content" },
-  { name: "Rohit Verma", role: "Head of Technology" },
-  { name: "Ankit Gupta", role: "Lead — Test Analytics" },
-  { name: "Neha Rathi", role: "Lead — Operations" },
-  { name: "Saurabh Jain", role: "Lead — Design" },
 ];
 
 const WHY_TESTOPY = [
@@ -50,6 +35,16 @@ const WHY_TESTOPY = [
 ];
 
 function AboutPage() {
+  // Every number here is counted live by the backend (GET /api/stats).
+  const { data: stats } = useSiteStats();
+  const STATS: { v: string; l: string; icon: LucideIcon }[] = [
+    { v: formatCount(stats?.students), l: "Registered Aspirants", icon: Users },
+    { v: formatCount(stats?.exams), l: "Exams Covered", icon: BookOpen },
+    { v: formatCount(stats?.tests), l: "Tests Available", icon: FileText },
+    { v: formatCount(stats?.testsTaken), l: "Tests Taken", icon: ClipboardCheck },
+    { v: formatCount(stats?.currentAffairs.total), l: "Current Affairs Articles", icon: Newspaper },
+  ];
+
   return (
     <SiteShell>
       <section className="bg-hero-radial">
@@ -62,7 +57,7 @@ function AboutPage() {
                 Empowering Aspirants,<br /><span className="text-primary">Building Futures</span>
               </h1>
               <p className="mt-5 text-muted-foreground max-w-xl">
-                Testopy is India's most trusted online platform for government exam preparation. We provide
+                Testopy is an online platform for government exam preparation. We provide
                 the right resources, practice and guidance to help aspirants achieve their goals and build
                 successful careers.
               </p>
@@ -79,7 +74,7 @@ function AboutPage() {
         <Card className="p-4 grid grid-cols-2 md:grid-cols-5 gap-4">
           {STATS.map((s) => (
             <div key={s.l} className="flex items-center gap-3 p-2">
-              <span className="h-10 w-10 rounded-full bg-primary/10 text-primary grid place-items-center"><Users className="h-4 w-4" /></span>
+              <span className="h-10 w-10 rounded-full bg-primary/10 text-primary grid place-items-center"><s.icon className="h-4 w-4" /></span>
               <div>
                 <div className="font-display font-bold text-lg leading-tight">{s.v}</div>
                 <div className="text-xs text-muted-foreground">{s.l}</div>
@@ -115,7 +110,7 @@ function AboutPage() {
             <h2 className="mt-4 text-2xl md:text-3xl font-display font-bold">A Word from Our Founder</h2>
             <Quote className="h-8 w-8 text-primary mt-6 mb-3" />
             <p className="text-muted-foreground text-base leading-relaxed italic">
-              "When I was preparing for government exams, I struggled to find a single platform that offered quality content, realistic mock tests, and actionable performance insights — all in one place. That struggle became the seed of Testopy. Today, I am proud that millions of aspirants across India trust us to help them achieve their dreams. Our mission is simple: give every aspirant the best possible chance to succeed, regardless of their background or location."
+              "When I was preparing for government exams, I struggled to find a single platform that offered quality content, realistic mock tests, and actionable performance insights — all in one place. That struggle became the seed of Testopy. Today, I am proud to see aspirants across India use Testopy to work towards their dreams. Our mission is simple: give every aspirant the best possible chance to succeed, regardless of their background or location."
             </p>
           </div>
           <div className="flex flex-col items-center gap-4">
@@ -136,7 +131,7 @@ function AboutPage() {
 
       <section className="container mx-auto px-4 lg:px-6 py-10">
         <h2 className="text-2xl md:text-3xl font-display font-bold text-center">Why Choose Testopy?</h2>
-        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {REASONS.map((r) => (
             <Card key={r.title} className="p-5 text-center">
               <span className="h-12 w-12 grid place-items-center rounded-xl bg-primary/10 text-primary mx-auto"><r.icon className="h-5 w-5" /></span>
@@ -171,7 +166,11 @@ function AboutPage() {
             <Award className="h-10 w-10" />
             <div>
               <div className="font-display font-bold text-xl">Your Dream Job is Closer Than You Think</div>
-              <div className="text-sm text-primary-foreground/85">Join millions of aspirants who trust Testopy.</div>
+              <div className="text-sm text-primary-foreground/85">
+                {stats && stats.students > 0
+                  ? `Join ${formatCount(stats.students)} aspirants already preparing on Testopy.`
+                  : "Start preparing with Testopy today."}
+              </div>
             </div>
           </div>
           <Button variant="secondary" size="lg" asChild>

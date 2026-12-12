@@ -1,4 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import * as examAlertService from "@/services/examAlertService";
+import { localYmd } from "@/lib/exam-alerts";
 import {
   LayoutDashboard,
   Gauge,
@@ -51,6 +54,15 @@ const ITEMS = [
 
 export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Same query as the Exam Alerts page, so it is served from cache there.
+  const today = localYmd(new Date());
+  const onAlerts = pathname.startsWith("/dashboard/exam-alerts");
+  const { data: alertSummary } = useQuery({
+    queryKey: ["exam-alerts", "summary", today],
+    queryFn: () => examAlertService.getExamAlertSummary(today),
+    enabled: onAlerts,
+  });
+  const upcomingAlerts = alertSummary?.upcomingExams ?? 0;
   const { state } = useSidebar();
   return (
     <Sidebar collapsible="icon">
@@ -141,7 +153,11 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
           <Card className="p-3 bg-primary/5 border-primary/20 text-center">
             <div className="mx-auto h-14 w-14 rounded-2xl bg-primary/10 grid place-items-center relative">
               <Bell className="h-7 w-7 text-primary" />
-              <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-[10px] grid place-items-center font-bold">4</span>
+              {upcomingAlerts > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] grid place-items-center font-bold">
+                  {upcomingAlerts > 99 ? "99+" : upcomingAlerts}
+                </span>
+              )}
             </div>
             <div className="font-display font-semibold text-sm mt-2">Never miss an important exam or notification.</div>
             <p className="text-[11px] text-muted-foreground mt-1">

@@ -5,10 +5,12 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Newspaper, CalendarDays, FolderOpen, Users, ChevronLeft, ChevronRight } from "lucide-react";
+import { Newspaper, CalendarDays, FolderOpen, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import { unwrapList } from "@/lib/api-unwrap";
+import { useSiteStats } from "@/hooks/use-site-stats";
+import { formatCount } from "@/lib/stats";
 import { TopStoryCard } from "@/components/site/TopStoryCard";
 import { CurrentAffairRow } from "@/components/site/CurrentAffairRow";
 import { CurrentAffairsSidebar } from "@/components/site/CurrentAffairsSidebar";
@@ -53,11 +55,15 @@ function CADashboard() {
 
   const latest = showAllNews ? filtered : filtered.slice(0, 6);
 
+  // Counted by the backend over every published article (GET /api/stats),
+  // not just the page of articles loaded here.
+  const { data: siteStats } = useSiteStats();
+  const caStats = siteStats?.currentAffairs;
   const stats = [
-    { value: `${Math.max(ca.length, 1248)}+`, label: "News Articles", icon: Newspaper, tint: "bg-blue-100 text-blue-600" },
-    { value: "30", label: "Days Covered", icon: CalendarDays, tint: "bg-emerald-100 text-emerald-600" },
-    { value: String(new Set(ca.map((a: any) => a.category)).size || 26), label: "Topics", icon: FolderOpen, tint: "bg-amber-100 text-amber-600" },
-    { value: "85.7K+", label: "Learners Updated Today", icon: Users, tint: "bg-violet-100 text-violet-600" },
+    { value: formatCount(caStats?.total), label: "News Articles", icon: Newspaper, tint: "bg-blue-100 text-blue-600" },
+    { value: formatCount(caStats?.daysCovered), label: "Days Covered", icon: CalendarDays, tint: "bg-emerald-100 text-emerald-600" },
+    { value: formatCount(caStats?.topics), label: "Topics", icon: FolderOpen, tint: "bg-amber-100 text-amber-600" },
+    { value: formatCount(caStats?.addedToday), label: "Added Today", icon: Sparkles, tint: "bg-violet-100 text-violet-600" },
   ];
 
   // trending computed here previously — unused now that the Trending Topics
