@@ -375,9 +375,16 @@ function ProfilePage() {
           <Card className="p-6 shadow-sm space-y-3">
             <h3 className="font-display font-bold">Account Settings</h3>
             <p className="text-sm text-muted-foreground">Manage your account-level options.</p>
-            <Button variant="destructive" onClick={() => setDelOpen(true)}>
-              <Trash2 className="h-4 w-4 mr-2" /> Delete Account
-            </Button>
+            {getUser()?.role === "admin" ? (
+              // The server refuses this for admins too (see DELETE /users/me).
+              <p className="text-sm text-muted-foreground">
+                Admin accounts can't be deleted here. Another admin can deactivate this account from Users.
+              </p>
+            ) : (
+              <Button variant="destructive" onClick={() => setDelOpen(true)}>
+                <Trash2 className="h-4 w-4 mr-2" /> Delete Account
+              </Button>
+            )}
           </Card>
         )}
       </div>
@@ -432,21 +439,20 @@ function ProfilePage() {
           <DialogHeader>
             <DialogTitle>Delete Account</DialogTitle>
             <DialogDescription>
-              This will permanently delete your account and all associated data. This action cannot be undone.
+              This permanently deletes your account, your test results and your reading streak. This action cannot be
+              undone.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDelOpen(false)}>Cancel</Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                toast.error("Account deletion requires admin action. Please contact support.");
-                setDelOpen(false);
+          {delOpen && (
+            <DeleteAccountForm
+              onClose={() => setDelOpen(false)}
+              onDeleted={() => {
+                queryClient.clear();
+                authService.logout();
+                navigate({ to: "/" });
               }}
-            >
-              Yes, delete my account
-            </Button>
-          </DialogFooter>
+            />
+          )}
         </DialogContent>
       </Dialog>
 
@@ -521,6 +527,49 @@ function CircularProgress({ value }: { value: number }) {
         {value}%
       </div>
     </div>
+  );
+}
+
+function DeleteAccountForm({ onClose, onDeleted }: { onClose: () => void; onDeleted: () => void }) {
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password) return toast.error("Enter your password to confirm");
+    setBusy(true);
+    try {
+      await userService.deleteMe(password);
+      toast.success("Your account has been deleted");
+      onDeleted();
+    } catch (err) {
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(message ?? "Could not delete your account");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="delete-password">Enter your password to confirm</Label>
+        <Input
+          id="delete-password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="destructive" disabled={busy || !password}>
+          {busy ? "Deleting…" : "Yes, delete my account"}
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }
 

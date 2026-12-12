@@ -30,6 +30,12 @@ export async function updateMe(data: {
   return res.data;
 }
 
+// DELETE /users/me — permanently deletes the logged-in student's account.
+export async function deleteMe(password: string) {
+  const res = await axiosClient.delete("/users/me", { data: { password } });
+  return res.data;
+}
+
 export type NotificationPrefs = { examAlerts: boolean };
 
 export async function updateNotificationPrefs(prefs: NotificationPrefs) {
