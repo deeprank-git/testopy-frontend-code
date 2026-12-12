@@ -22,18 +22,26 @@ import {
   type PdfItem,
 } from "@/lib/pdfs";
 import * as pdfService from "@/services/pdfService";
+import { loadHeadData, pageHead, pdfSeo } from "@/lib/page-meta";
 import { resolveMediaUrl } from "@/services/mediaService";
 
 export const Route = createFileRoute("/pdfs_/$slug")({
-  head: () => ({
-    meta: [
-      { title: "Study Material | Testopy" },
-      {
-        name: "description",
-        content: "Download free study material for government exams on Testopy.",
-      },
-    ],
-  }),
+  // Page title and preview from the PDF, read on the server without counting
+  // a view (lib/page-meta.ts); the browser's fetch below counts it.
+  loader: ({ params }) =>
+    loadHeadData(async () => {
+      const pdf = unwrapItem<PdfItem>(await pdfService.getPdf(params.slug, { countView: false }));
+      return pdf ? pdfSeo(pdf) : null;
+    }),
+  head: ({ loaderData, params }) =>
+    pageHead({
+      ...(loaderData?.item ?? {
+        title: "Study Material",
+        description: "Download free study material for government exams on Testopy.",
+      }),
+      path: `/pdfs/${params.slug}`,
+      noindex: loaderData?.notFound,
+    }),
   component: PdfDetailPage,
 });
 

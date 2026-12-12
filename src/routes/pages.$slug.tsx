@@ -7,10 +7,31 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import * as pageService from "@/services/pageService";
 import { unwrapItem } from "@/lib/api-unwrap";
+import { loadHeadData, pageHead, pageSeo } from "@/lib/page-meta";
 import { PrivacyPolicy } from "@/components/site/PrivacyPolicy";
 import { TermsAndConditions } from "@/components/site/TermsAndConditions";
 
+const HARDCODED_TITLES: Record<string, string> = {
+  "privacy-policy": "Privacy Policy",
+  "terms-and-conditions": "Terms & Conditions",
+};
+
 export const Route = createFileRoute("/pages/$slug")({
+  // Page title from the CMS page, read on the server (lib/page-meta.ts).
+  // Privacy policy and terms are built into the app, so need no fetch.
+  loader: ({ params }) =>
+    HARDCODED_TITLES[params.slug]
+      ? null
+      : loadHeadData(async () => {
+          const page = unwrapItem<Record<string, unknown>>(await pageService.getPageBySlug(params.slug));
+          return page ? pageSeo(page) : null;
+        }),
+  head: ({ loaderData, params }) =>
+    pageHead({
+      ...(loaderData?.item ?? { title: HARDCODED_TITLES[params.slug] ?? "Testopy" }),
+      path: `/pages/${params.slug}`,
+      noindex: loaderData?.notFound,
+    }),
   component: StaticPage,
 });
 

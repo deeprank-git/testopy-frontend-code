@@ -9,8 +9,12 @@ export async function listPdfs(search: PdfSearch): Promise<PdfListResponse> {
   return res.data; // { success, data, total, page, pages, facets }
 }
 
-export async function getPdf(slug: string) {
-  const res = await axiosClient.get(`/pdfs/${encodeURIComponent(slug)}`);
+// countView: false for the server-side read behind the page title (the
+// visitor's own fetch counts the view).
+export async function getPdf(slug: string, { countView = true } = {}) {
+  const res = await axiosClient.get(`/pdfs/${encodeURIComponent(slug)}`, {
+    params: countView ? undefined : { countView: false },
+  });
   return res.data; // { success, data, related }
 }
 

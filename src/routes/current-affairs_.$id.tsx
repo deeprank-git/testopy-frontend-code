@@ -9,8 +9,24 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ArticleDetail } from "@/components/site/ArticleDetail";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
+import { articleSeo, loadHeadData, pageHead } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/current-affairs_/$id")({
+  // Page title and preview from the article, read on the server without
+  // counting a view (lib/page-meta.ts); the browser's fetch below counts it.
+  loader: ({ params }) =>
+    loadHeadData(async () => {
+      const article = unwrapItem<Record<string, unknown>>(
+        await currentAffairsService.getCurrentAffairById(params.id, { countView: false }),
+      );
+      return article ? articleSeo(article) : null;
+    }),
+  head: ({ loaderData, params }) =>
+    pageHead({
+      ...(loaderData?.item ?? { title: "Current Affairs" }),
+      path: `/current-affairs/${params.id}`,
+      noindex: loaderData?.notFound,
+    }),
   component: CurrentAffairDetailPage,
 });
 

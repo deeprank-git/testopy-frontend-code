@@ -5,8 +5,12 @@ export async function getCurrentAffairs(params?: { date?: string; category?: str
   return res.data;
 }
 
-export async function getCurrentAffairById(id: string) {
-  const res = await axiosClient.get(`/current-affairs/${id}`);
+// countView: false for the server-side read behind the page title (the
+// visitor's own fetch counts the view).
+export async function getCurrentAffairById(id: string, { countView = true } = {}) {
+  const res = await axiosClient.get(`/current-affairs/${id}`, {
+    params: countView ? undefined : { countView: false },
+  });
   return res.data;
 }
 

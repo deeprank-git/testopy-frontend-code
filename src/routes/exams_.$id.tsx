@@ -28,6 +28,7 @@ import {
   type ImportantDates,
 } from "@/lib/important-dates";
 import { isPublishedVisible } from "@/lib/publish";
+import { examSeo, loadHeadData, pageHead } from "@/lib/page-meta";
 import { examPageLinks } from "@/lib/exam-links";
 import type { ExamDetails } from "@/lib/exam-details";
 import { ExamDetailSections } from "@/components/site/ExamDetailSections";
@@ -57,6 +58,18 @@ export const Route = createFileRoute("/exams_/$id")({
     if (typeof search.description === "string") result.description = search.description;
     return result;
   },
+  // Page title and preview from the series, read on the server (lib/page-meta.ts).
+  loader: ({ params }) =>
+    loadHeadData(async () => {
+      const series = unwrapItem<SeriesApiData>(await testSeriesService.getTestSeriesById(params.id));
+      return series && isPublishedVisible(series) ? examSeo(series) : null;
+    }),
+  head: ({ loaderData, params }) =>
+    pageHead({
+      ...(loaderData?.item ?? { title: "Government Exams" }),
+      path: `/exams/${params.id}`,
+      noindex: loaderData?.notFound,
+    }),
   component: TestSeriesDetailPage,
 });
 
