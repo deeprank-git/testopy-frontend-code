@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Facebook, Instagram, Linkedin, Twitter, Youtube, type LucideIcon } from "lucide-react";
+import { unwrapItem } from "@/lib/api-unwrap";
+import { getSettings } from "@/services/settingService";
 import { Logo } from "./Logo";
 
 const COLS = [
@@ -25,7 +28,6 @@ const COLS = [
     title: "Company",
     links: [
       { label: "About Us", to: "/about-us" },
-      { label: "Careers", to: "/about-us" },
       { label: "Contact", to: "/contact-us" },
       { label: "Privacy Policy", to: "/pages/$slug", params: { slug: "privacy-policy" } },
       { label: "Terms & Conditions", to: "/pages/$slug", params: { slug: "terms-and-conditions" } },
@@ -33,7 +35,24 @@ const COLS = [
   },
 ];
 
+// Social icons show only for the links saved in admin Settings.
+const SOCIALS: { key: string; label: string; icon: LucideIcon }[] = [
+  { key: "instagram", label: "Instagram", icon: Instagram },
+  { key: "facebook", label: "Facebook", icon: Facebook },
+  { key: "linkedin", label: "LinkedIn", icon: Linkedin },
+  { key: "twitter", label: "Twitter", icon: Twitter },
+  { key: "youtube", label: "YouTube", icon: Youtube },
+];
+
 export function Footer() {
+  const { data } = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: getSettings,
+    staleTime: 5 * 60 * 1000,
+  });
+  const links = unwrapItem<{ socialLinks?: Record<string, string> }>(data)?.socialLinks ?? {};
+  const socials = SOCIALS.map((s) => ({ ...s, href: links[s.key]?.trim() })).filter((s) => s.href);
+
   return (
     <footer className="relative mt-24 bg-footer-bg text-primary-foreground overflow-hidden">
       <div className="pointer-events-none absolute inset-x-0 -top-12 select-none text-center text-[35vw] md:text-[20vw] leading-none font-display font-extrabold text-white/[0.07] md:text-white/[0.04]">
@@ -68,18 +87,22 @@ export function Footer() {
           <p className="text-sm text-primary-foreground/70">
             © {new Date().getFullYear()} Testopy. All rights reserved.
           </p>
-          <div className="flex items-center gap-3">
-            {[Instagram, Linkedin, Twitter, Youtube].map((Icon, i) => (
-              <a
-                key={i}
-                href="#"
-                className="h-9 w-9 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 transition"
-                aria-label="social"
-              >
-                <Icon className="h-4 w-4" />
-              </a>
-            ))}
-          </div>
+          {socials.length > 0 && (
+            <div className="flex items-center gap-3">
+              {socials.map(({ key, label, icon: Icon, href }) => (
+                <a
+                  key={key}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-9 w-9 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 transition"
+                  aria-label={label}
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </footer>
