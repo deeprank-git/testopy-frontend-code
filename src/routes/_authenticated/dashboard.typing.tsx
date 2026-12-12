@@ -98,7 +98,7 @@ function DashboardTyping() {
           </p>
         </div>
         <Button asChild>
-          <Link to="/typing">Take a typing test</Link>
+          <a href="#all-typing-tests">Take a typing test</a>
         </Button>
       </div>
 
@@ -124,7 +124,7 @@ function DashboardTyping() {
             Practise in English, हिन्दी or বাংলা — your results will appear here.
           </p>
           <Button className="mt-4" asChild>
-            <Link to="/typing">Browse typing tests</Link>
+            <a href="#all-typing-tests">Browse typing tests</a>
           </Button>
         </Card>
       ) : (
@@ -176,7 +176,7 @@ function DashboardTyping() {
                     <div className="min-w-0 flex-1">
                       {b.test.slug ? (
                         <Link
-                          to="/typing/$slug"
+                          to="/dashboard/typing/$slug"
                           params={{ slug: b.test.slug }}
                           className="block truncate text-sm font-semibold hover:text-primary"
                           lang={b.test.language}
@@ -217,9 +217,9 @@ function DashboardTyping() {
                 ))}
                 {/* Fill the remaining visible slots so a short list doesn't leave a blank panel. */}
                 {Array.from({ length: Math.max(0, VISIBLE_ROWS - bests.length) }).map((_, i) => (
-                  <Link
+                  <a
                     key={`slot-${i}`}
-                    to="/typing"
+                    href="#all-typing-tests"
                     className="group flex items-center gap-3 px-5 py-4 text-muted-foreground"
                   >
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed text-xs font-bold">
@@ -228,7 +228,7 @@ function DashboardTyping() {
                     <div className="flex-1 rounded-lg border border-dashed px-3 py-3 text-xs transition-colors group-hover:border-primary/50 group-hover:text-primary">
                       Take a new typing test to add a personal best
                     </div>
-                  </Link>
+                  </a>
                 ))}
               </div>
               <div className="mt-auto border-t bg-muted/20 px-5 py-3 text-xs text-muted-foreground">
@@ -263,7 +263,7 @@ function DashboardTyping() {
                   return (
                     <Link
                       key={a._id}
-                      to="/typing/result/$attemptId"
+                      to="/dashboard/typing/result/$attemptId"
                       params={{ attemptId: a._id }}
                       className="group grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/40 sm:grid-cols-[1fr_4.5rem_4.5rem_4rem_1rem]"
                     >
@@ -430,7 +430,7 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
   const bestByTest = new Map(bests.map((b) => [b.test._id, b]));
 
   return (
-    <Card className="overflow-hidden p-0">
+    <Card id="all-typing-tests" className="scroll-mt-20 overflow-hidden p-0">
       <div className="flex flex-col gap-3 border-b px-5 py-4 md:flex-row md:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-500/10 text-violet-600">
@@ -467,12 +467,6 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
             </button>
           ))}
         </div>
-        <Link
-          to="/typing"
-          className="shrink-0 text-xs font-medium text-primary hover:underline sm:ml-2"
-        >
-          View all →
-        </Link>
       </div>
       <div className="p-5">
         {isLoading ? (
@@ -494,7 +488,7 @@ function AllTypingTests({ bests }: { bests: PersonalBest[] }) {
               return (
                 <Link
                   key={t._id}
-                  to="/typing/$slug"
+                  to="/dashboard/typing/$slug"
                   params={{ slug: t.slug }}
                   className={TILE_CLASS}
                 >

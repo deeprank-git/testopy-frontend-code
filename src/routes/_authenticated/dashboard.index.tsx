@@ -299,7 +299,7 @@ function Dashboard() {
               <Keyboard className="h-4 w-4 text-primary" />
               Typing Tests
             </h3>
-            <Link to="/typing" className="text-xs text-primary hover:underline">
+            <Link to="/dashboard/typing" className="text-xs text-primary hover:underline">
               View All
             </Link>
           </div>
@@ -307,7 +307,7 @@ function Dashboard() {
             {typingTests.map((t) => (
               <Link
                 key={t._id}
-                to="/typing/$slug"
+                to="/dashboard/typing/$slug"
                 params={{ slug: t.slug }}
                 className={TILE_CLASS}
               >

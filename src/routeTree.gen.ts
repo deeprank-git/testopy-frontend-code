@@ -61,11 +61,14 @@ import { Route as AuthenticatedDashboardAttemptedTestsRouteImport } from './rout
 import { Route as AuthenticatedDashboardAnswerKeyRouteImport } from './routes/_authenticated/dashboard.answer-key'
 import { Route as AdminDashboardExamsCategoryIdIndexRouteImport } from './routes/admin-dashboard.exams.$categoryId.index'
 import { Route as AuthenticatedTestTestIdInstructionsRouteImport } from './routes/_authenticated/test.$testId_.instructions'
+import { Route as AuthenticatedDashboardTypingSlugRouteImport } from './routes/_authenticated/dashboard.typing_.$slug'
 import { Route as AuthenticatedDashboardTestSeriesIdRouteImport } from './routes/_authenticated/dashboard.test-series.$id'
 import { Route as AuthenticatedDashboardCurrentAffairsBookmarkedRouteImport } from './routes/_authenticated/dashboard.current-affairs_.bookmarked'
 import { Route as AuthenticatedDashboardCurrentAffairsIdRouteImport } from './routes/_authenticated/dashboard.current-affairs_.$id'
 import { Route as AdminDashboardExamsCategoryIdSeriesIdIndexRouteImport } from './routes/admin-dashboard.exams.$categoryId.$seriesId.index'
 import { Route as AdminDashboardExamsCategoryIdSeriesIdTestIdRouteImport } from './routes/admin-dashboard.exams.$categoryId.$seriesId.$testId'
+import { Route as AuthenticatedDashboardTypingResultAttemptIdRouteImport } from './routes/_authenticated/dashboard.typing_.result.$attemptId'
+import { Route as AuthenticatedDashboardTypingSlugChar91testChar93RouteImport } from './routes/_authenticated/dashboard.typing_.$slug_.[test]'
 
 const TypingRoute = TypingRouteImport.update({
   id: '/typing',
@@ -348,6 +351,12 @@ const AuthenticatedTestTestIdInstructionsRoute =
     path: '/test/$testId/instructions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardTypingSlugRoute =
+  AuthenticatedDashboardTypingSlugRouteImport.update({
+    id: '/typing_/$slug',
+    path: '/typing/$slug',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 const AuthenticatedDashboardTestSeriesIdRoute =
   AuthenticatedDashboardTestSeriesIdRouteImport.update({
     id: '/test-series/$id',
@@ -377,6 +386,18 @@ const AdminDashboardExamsCategoryIdSeriesIdTestIdRoute =
     id: '/exams/$categoryId/$seriesId/$testId',
     path: '/exams/$categoryId/$seriesId/$testId',
     getParentRoute: () => AdminDashboardRoute,
+  } as any)
+const AuthenticatedDashboardTypingResultAttemptIdRoute =
+  AuthenticatedDashboardTypingResultAttemptIdRouteImport.update({
+    id: '/typing_/result/$attemptId',
+    path: '/typing/result/$attemptId',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardTypingSlugChar91testChar93Route =
+  AuthenticatedDashboardTypingSlugChar91testChar93RouteImport.update({
+    id: '/typing_/$slug_/test',
+    path: '/typing/$slug/test',
+    getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -432,8 +453,11 @@ export interface FileRoutesByFullPath {
   '/dashboard/current-affairs/$id': typeof AuthenticatedDashboardCurrentAffairsIdRoute
   '/dashboard/current-affairs/bookmarked': typeof AuthenticatedDashboardCurrentAffairsBookmarkedRoute
   '/dashboard/test-series/$id': typeof AuthenticatedDashboardTestSeriesIdRoute
+  '/dashboard/typing/$slug': typeof AuthenticatedDashboardTypingSlugRoute
   '/test/$testId/instructions': typeof AuthenticatedTestTestIdInstructionsRoute
   '/admin-dashboard/exams/$categoryId/': typeof AdminDashboardExamsCategoryIdIndexRoute
+  '/dashboard/typing/$slug/test': typeof AuthenticatedDashboardTypingSlugChar91testChar93Route
+  '/dashboard/typing/result/$attemptId': typeof AuthenticatedDashboardTypingResultAttemptIdRoute
   '/admin-dashboard/exams/$categoryId/$seriesId/$testId': typeof AdminDashboardExamsCategoryIdSeriesIdTestIdRoute
   '/admin-dashboard/exams/$categoryId/$seriesId/': typeof AdminDashboardExamsCategoryIdSeriesIdIndexRoute
 }
@@ -488,8 +512,11 @@ export interface FileRoutesByTo {
   '/dashboard/current-affairs/$id': typeof AuthenticatedDashboardCurrentAffairsIdRoute
   '/dashboard/current-affairs/bookmarked': typeof AuthenticatedDashboardCurrentAffairsBookmarkedRoute
   '/dashboard/test-series/$id': typeof AuthenticatedDashboardTestSeriesIdRoute
+  '/dashboard/typing/$slug': typeof AuthenticatedDashboardTypingSlugRoute
   '/test/$testId/instructions': typeof AuthenticatedTestTestIdInstructionsRoute
   '/admin-dashboard/exams/$categoryId': typeof AdminDashboardExamsCategoryIdIndexRoute
+  '/dashboard/typing/$slug/test': typeof AuthenticatedDashboardTypingSlugChar91testChar93Route
+  '/dashboard/typing/result/$attemptId': typeof AuthenticatedDashboardTypingResultAttemptIdRoute
   '/admin-dashboard/exams/$categoryId/$seriesId/$testId': typeof AdminDashboardExamsCategoryIdSeriesIdTestIdRoute
   '/admin-dashboard/exams/$categoryId/$seriesId': typeof AdminDashboardExamsCategoryIdSeriesIdIndexRoute
 }
@@ -548,8 +575,11 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/current-affairs_/$id': typeof AuthenticatedDashboardCurrentAffairsIdRoute
   '/_authenticated/dashboard/current-affairs_/bookmarked': typeof AuthenticatedDashboardCurrentAffairsBookmarkedRoute
   '/_authenticated/dashboard/test-series/$id': typeof AuthenticatedDashboardTestSeriesIdRoute
+  '/_authenticated/dashboard/typing_/$slug': typeof AuthenticatedDashboardTypingSlugRoute
   '/_authenticated/test/$testId_/instructions': typeof AuthenticatedTestTestIdInstructionsRoute
   '/admin-dashboard/exams/$categoryId/': typeof AdminDashboardExamsCategoryIdIndexRoute
+  '/_authenticated/dashboard/typing_/$slug_/test': typeof AuthenticatedDashboardTypingSlugChar91testChar93Route
+  '/_authenticated/dashboard/typing_/result/$attemptId': typeof AuthenticatedDashboardTypingResultAttemptIdRoute
   '/admin-dashboard/exams/$categoryId/$seriesId/$testId': typeof AdminDashboardExamsCategoryIdSeriesIdTestIdRoute
   '/admin-dashboard/exams/$categoryId/$seriesId/': typeof AdminDashboardExamsCategoryIdSeriesIdIndexRoute
 }
@@ -608,8 +638,11 @@ export interface FileRouteTypes {
     | '/dashboard/current-affairs/$id'
     | '/dashboard/current-affairs/bookmarked'
     | '/dashboard/test-series/$id'
+    | '/dashboard/typing/$slug'
     | '/test/$testId/instructions'
     | '/admin-dashboard/exams/$categoryId/'
+    | '/dashboard/typing/$slug/test'
+    | '/dashboard/typing/result/$attemptId'
     | '/admin-dashboard/exams/$categoryId/$seriesId/$testId'
     | '/admin-dashboard/exams/$categoryId/$seriesId/'
   fileRoutesByTo: FileRoutesByTo
@@ -664,8 +697,11 @@ export interface FileRouteTypes {
     | '/dashboard/current-affairs/$id'
     | '/dashboard/current-affairs/bookmarked'
     | '/dashboard/test-series/$id'
+    | '/dashboard/typing/$slug'
     | '/test/$testId/instructions'
     | '/admin-dashboard/exams/$categoryId'
+    | '/dashboard/typing/$slug/test'
+    | '/dashboard/typing/result/$attemptId'
     | '/admin-dashboard/exams/$categoryId/$seriesId/$testId'
     | '/admin-dashboard/exams/$categoryId/$seriesId'
   id:
@@ -723,8 +759,11 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/current-affairs_/$id'
     | '/_authenticated/dashboard/current-affairs_/bookmarked'
     | '/_authenticated/dashboard/test-series/$id'
+    | '/_authenticated/dashboard/typing_/$slug'
     | '/_authenticated/test/$testId_/instructions'
     | '/admin-dashboard/exams/$categoryId/'
+    | '/_authenticated/dashboard/typing_/$slug_/test'
+    | '/_authenticated/dashboard/typing_/result/$attemptId'
     | '/admin-dashboard/exams/$categoryId/$seriesId/$testId'
     | '/admin-dashboard/exams/$categoryId/$seriesId/'
   fileRoutesById: FileRoutesById
@@ -1116,6 +1155,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTestTestIdInstructionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/typing_/$slug': {
+      id: '/_authenticated/dashboard/typing_/$slug'
+      path: '/typing/$slug'
+      fullPath: '/dashboard/typing/$slug'
+      preLoaderRoute: typeof AuthenticatedDashboardTypingSlugRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
     '/_authenticated/dashboard/test-series/$id': {
       id: '/_authenticated/dashboard/test-series/$id'
       path: '/test-series/$id'
@@ -1151,6 +1197,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDashboardExamsCategoryIdSeriesIdTestIdRouteImport
       parentRoute: typeof AdminDashboardRoute
     }
+    '/_authenticated/dashboard/typing_/result/$attemptId': {
+      id: '/_authenticated/dashboard/typing_/result/$attemptId'
+      path: '/typing/result/$attemptId'
+      fullPath: '/dashboard/typing/result/$attemptId'
+      preLoaderRoute: typeof AuthenticatedDashboardTypingResultAttemptIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/typing_/$slug_/test': {
+      id: '/_authenticated/dashboard/typing_/$slug_/test'
+      path: '/typing/$slug/test'
+      fullPath: '/dashboard/typing/$slug/test'
+      preLoaderRoute: typeof AuthenticatedDashboardTypingSlugChar91testChar93RouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
   }
 }
 
@@ -1170,6 +1230,9 @@ interface AuthenticatedDashboardRouteChildren {
   AuthenticatedDashboardCurrentAffairsIdRoute: typeof AuthenticatedDashboardCurrentAffairsIdRoute
   AuthenticatedDashboardCurrentAffairsBookmarkedRoute: typeof AuthenticatedDashboardCurrentAffairsBookmarkedRoute
   AuthenticatedDashboardTestSeriesIdRoute: typeof AuthenticatedDashboardTestSeriesIdRoute
+  AuthenticatedDashboardTypingSlugRoute: typeof AuthenticatedDashboardTypingSlugRoute
+  AuthenticatedDashboardTypingSlugChar91testChar93Route: typeof AuthenticatedDashboardTypingSlugChar91testChar93Route
+  AuthenticatedDashboardTypingResultAttemptIdRoute: typeof AuthenticatedDashboardTypingResultAttemptIdRoute
 }
 
 const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
@@ -1197,6 +1260,12 @@ const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
       AuthenticatedDashboardCurrentAffairsBookmarkedRoute,
     AuthenticatedDashboardTestSeriesIdRoute:
       AuthenticatedDashboardTestSeriesIdRoute,
+    AuthenticatedDashboardTypingSlugRoute:
+      AuthenticatedDashboardTypingSlugRoute,
+    AuthenticatedDashboardTypingSlugChar91testChar93Route:
+      AuthenticatedDashboardTypingSlugChar91testChar93Route,
+    AuthenticatedDashboardTypingResultAttemptIdRoute:
+      AuthenticatedDashboardTypingResultAttemptIdRoute,
   }
 
 const AuthenticatedDashboardRouteWithChildren =
