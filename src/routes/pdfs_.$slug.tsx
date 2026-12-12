@@ -12,6 +12,7 @@ import { PdfThumbnail } from "@/components/site/pdfs/PdfThumbnail";
 import { PdfCard } from "@/components/site/pdfs/PdfCard";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { unwrapItem } from "@/lib/api-unwrap";
+import { useCountView } from "@/hooks/use-count-view";
 import {
   contentTypeLabel,
   formatBytes,
@@ -24,12 +25,12 @@ import * as pdfService from "@/services/pdfService";
 import { DETAIL_STALE_MS, loadHeadData, pageHead, pdfSeo } from "@/lib/page-meta";
 import { resolveMediaUrl } from "@/services/mediaService";
 
-// The backend counts a view per fetch, so it is fetched once per visit (the
-// loader) and kept fresh briefly so the page doesn't fetch it again.
+// Fetched without counting a view; the page counts one view once it's open
+// (useCountView below).
 const pdfQuery = (slug: string) =>
   queryOptions({
     queryKey: ["public-pdf", slug],
-    queryFn: () => pdfService.getPdf(slug),
+    queryFn: () => pdfService.getPdf(slug, { countView: false }),
     staleTime: DETAIL_STALE_MS,
   });
 
@@ -66,11 +67,11 @@ function PdfDetailPage() {
     refetch,
   } = useQuery({
     ...pdfQuery(slug),
-    // Don't re-fetch (and re-count a view) just because the tab regained focus.
     refetchOnWindowFocus: false,
     retry: (failureCount, err) => (err as ApiError)?.response?.status !== 404 && failureCount < 2,
   });
   const pdf = unwrapItem<PdfItem>(res);
+  useCountView(slug, !!pdf, pdfService.countPdfView);
   const related: PdfItem[] = Array.isArray(res?.related) ? res.related : [];
   const notFound = (error as ApiError | null)?.response?.status === 404;
 
