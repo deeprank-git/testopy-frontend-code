@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  alertSeo,
   articleSeo,
+  breadcrumbJsonLd,
+  canonicalHead,
+  newsArticleJsonLd,
   examSeo,
   loadHeadData,
   pageHead,
@@ -92,29 +96,99 @@ describe("content builders", () => {
 });
 
 describe("loadHeadData", () => {
-  it("does nothing in the browser", async () => {
-    let called = false;
-    const out = await loadHeadData(async () => {
-      called = true;
-      return 1;
-    }, false);
-    expect(out).toBeNull();
-    expect(called).toBe(false);
-  });
-  it("returns the item on the server", async () => {
-    expect(await loadHeadData(async () => ({ a: 1 }), true)).toEqual({
-      item: { a: 1 },
-      notFound: false,
-    });
+  it("returns the item", async () => {
+    expect(await loadHeadData(async () => ({ a: 1 }))).toEqual({ item: { a: 1 }, notFound: false });
   });
   it("reports a 404 and swallows other errors", async () => {
     const fail = (status: number) => async () => {
       throw Object.assign(new Error("x"), { response: { status } });
     };
-    expect(await loadHeadData(fail(404), true)).toEqual({ item: null, notFound: true });
-    expect(await loadHeadData(fail(500), true)).toEqual({ item: null, notFound: false });
+    expect(await loadHeadData(fail(404))).toEqual({ item: null, notFound: true });
+    expect(await loadHeadData(fail(500))).toEqual({ item: null, notFound: false });
   });
   it("treats an empty result as not found", async () => {
-    expect(await loadHeadData(async () => null, true)).toEqual({ item: null, notFound: true });
+    expect(await loadHeadData(async () => null)).toEqual({ item: null, notFound: true });
+  });
+  it("gives up after the timeout, without marking the page not found", async () => {
+    const slow = () => new Promise<number>((resolve) => setTimeout(() => resolve(1), 200));
+    expect(await loadHeadData(slow, 20)).toEqual({ item: null, notFound: false });
+  });
+});
+
+describe("structured data", () => {
+  it("adds JSON-LD scripts, escaping < so a value cannot close the script", () => {
+    const head = pageHead({
+      title: "x",
+      path: "/x",
+      jsonLd: [{ "@type": "Thing", name: "</script><b>" }],
+    });
+    expect(head.scripts).toHaveLength(1);
+    expect(head.scripts[0].type).toBe("application/ld+json");
+    expect(head.scripts[0].children).not.toContain("</script>");
+    expect(JSON.parse(head.scripts[0].children)).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Thing",
+      name: "</script><b>",
+    });
+  });
+  it("breadcrumbs list absolute URLs in order", () => {
+    expect(
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Exams", path: "/exams" },
+      ]),
+    ).toEqual({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://testopy.com/" },
+        { "@type": "ListItem", position: 2, name: "Exams", item: "https://testopy.com/exams" },
+      ],
+    });
+  });
+  it("news article markup from an article", () => {
+    const ld = newsArticleJsonLd(
+      {
+        title: "T",
+        summary: "S",
+        date: "2026-12-12T00:00:00.000Z",
+        updatedAt: "2026-12-13T10:00:00.000Z",
+      },
+      "/current-affairs/1",
+    );
+    expect(ld).toMatchObject({
+      "@type": "NewsArticle",
+      headline: "T",
+      description: "S",
+      datePublished: "2026-12-12T00:00:00.000Z",
+      dateModified: "2026-12-13T10:00:00.000Z",
+      mainEntityOfPage: "https://testopy.com/current-affairs/1",
+      publisher: { "@type": "Organization", name: "Testopy" },
+    });
+  });
+});
+
+describe("canonicalHead", () => {
+  it("gives og:url and the canonical link for a list page", () => {
+    expect(canonicalHead("/pdfs")).toEqual({
+      meta: [{ property: "og:url", content: "https://testopy.com/pdfs" }],
+      links: [{ rel: "canonical", href: "https://testopy.com/pdfs" }],
+    });
+  });
+});
+
+describe("alertSeo", () => {
+  const alert = {
+    _id: "a",
+    title: "SSC CGL Admit Card",
+    type: "admit_card" as const,
+    date: "2026-12-20T00:00:00.000Z",
+    createdAt: "",
+  };
+  it("puts the type and date in the title", () => {
+    expect(alertSeo(alert).title).toBe("SSC CGL Admit Card: Admit Card, 20 Dec 2026");
+  });
+  it("uses the description, else a generated one", () => {
+    expect(alertSeo({ ...alert, description: "Download now" }).description).toBe("Download now");
+    expect(alertSeo(alert).description).toMatch(/admit card on 20 Dec 2026/);
   });
 });
