@@ -13,6 +13,7 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MaintenanceGate } from "../components/site/MaintenanceGate";
+import { NavigationProgress } from "../components/site/NavigationProgress";
 import { DEFAULT_OG_IMAGE } from "../lib/page-meta";
 
 
@@ -141,6 +142,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <NavigationProgress />
       <MaintenanceGate>
         <Outlet />
       </MaintenanceGate>

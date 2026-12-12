@@ -204,3 +204,13 @@
     box-shadow: 0 10px 30px -12px oklch(0.55 0.22 260 / 0.25);
   }
 }
+
+/* NavigationProgress: the bar slides across while a page loads. */
+@keyframes nav-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
