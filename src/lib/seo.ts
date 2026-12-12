@@ -2,6 +2,8 @@
 // src/routes/sitemap[.]xml.ts. The sitemap is built from the live API on each
 // request, so new exams, PDFs, typing tests and articles show up by themselves.
 
+import { alertSlug } from "./exam-alerts";
+
 export type SitemapEntry = { path: string; lastmod?: string };
 type FetchJson = (path: string) => Promise<unknown>;
 
@@ -132,6 +134,15 @@ export async function collectSitemapEntries(fetchJson: FetchJson): Promise<Sitem
       (await allPages(fetchJson, "/typing-tests"))
         .filter((t) => str(t.slug))
         .map((t) => ({ path: `/typing/${t.slug}`, lastmod: str(t.updatedAt) })),
+    ),
+    // Exam alerts (every active one; without ?page the API returns them all).
+    safely(async () =>
+      list(await fetchJson("/exam-alerts"))
+        .filter((a) => idOf(a._id) && str(a.title))
+        .map((a) => ({
+          path: `/exam-info/${alertSlug({ _id: idOf(a._id)!, title: str(a.title)! })}`,
+          lastmod: str(a.updatedAt),
+        })),
     ),
     safely(async () =>
       list(await fetchJson("/current-affairs?limit=5000"))

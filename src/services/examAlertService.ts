@@ -31,6 +31,12 @@ export async function getExamAlerts(params?: {
   };
 }
 
+/** One active alert, for its public page (404 if archived or unknown). */
+export async function getExamAlert(id: string) {
+  const res = await axiosClient.get(`/exam-alerts/${id}`);
+  return res.data as { success: boolean; data: ExamAlert };
+}
+
 export type ExamAlertSummary = {
   total: number;
   upcomingExams: number;

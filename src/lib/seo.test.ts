@@ -64,6 +64,7 @@ describe("collectSitemapEntries", () => {
         "/pdfs": { data: [{ slug: "cgl-paper" }], pages: 1 },
         "/typing-tests": { data: [{ slug: "ssc-english" }], pages: 1 },
         "/current-affairs": { data: [{ _id: "a1", date: "2026-12-10" }] },
+        "/exam-alerts": { data: [{ _id: "6a87506728f2f81710d4187b", title: "SSC CGL Result" }] },
       }),
     );
     const paths = entries.map((e) => e.path);
@@ -76,6 +77,7 @@ describe("collectSitemapEntries", () => {
         "/pdfs/cgl-paper",
         "/typing/ssc-english",
         "/current-affairs/a1",
+        "/exam-info/ssc-cgl-result-6a87506728f2f81710d4187b",
       ]),
     );
     expect(paths).not.toContain("/exams/s2");

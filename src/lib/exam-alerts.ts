@@ -18,6 +18,9 @@ export type ExamAlert = {
   link?: string;
   isActive?: boolean;
   createdAt: string;
+  updatedAt?: string;
+  // Only on GET /exam-alerts/:id, and only when the exam is published.
+  testSeries?: { _id: string; name: string; image?: string } | null;
 };
 
 export type AlertFilters = {
@@ -119,4 +122,22 @@ export function alertListParams(
     ...(f.month !== "all" ? { monthOfYear: f.month } : {}),
     ...(f.status !== "all" ? { status: f.status, today } : {}),
   };
+}
+
+// Each alert has its own public page, /exam-info/<title-in-url-form>-<id>.
+// Only the id is read back, so an old link still works after a title change.
+const OBJECT_ID = /([a-f0-9]{24})$/i;
+
+export function alertSlug(a: Pick<ExamAlert, "_id" | "title">): string {
+  const words = a.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/, "");
+  return `${words || "alert"}-${a._id}`;
+}
+
+export function alertIdFromSlug(slug: string): string | null {
+  return OBJECT_ID.exec(slug)?.[1] ?? null;
 }

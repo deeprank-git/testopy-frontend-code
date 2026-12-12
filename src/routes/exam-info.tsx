@@ -10,11 +10,18 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ExamIcon } from "@/components/site/ExamIcon";
 import { AppLink } from "@/components/site/AppLink";
 import { unwrapList } from "@/lib/api-unwrap";
-import { ALERT_TYPE_META, formatAlertDate, localYmd, type ExamAlert } from "@/lib/exam-alerts";
+import {
+  ALERT_TYPE_META,
+  alertSlug,
+  formatAlertDate,
+  localYmd,
+  type ExamAlert,
+} from "@/lib/exam-alerts";
 import { isPublishedVisible } from "@/lib/publish";
 import * as examAlertService from "@/services/examAlertService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as mediaService from "@/services/mediaService";
+import { withCanonical } from "@/lib/page-meta";
 
 // Public exam alerts page (footer "Exam Alerts"). Everything here is real
 // data: upcoming alerts from GET /exam-alerts (public, auth optional) and
@@ -25,17 +32,22 @@ const UPCOMING_LIMIT = 10;
 const POPULAR_LIMIT = 6;
 
 export const Route = createFileRoute("/exam-info")({
-  head: () => ({
-    meta: [
-      { title: "Exam Alerts — Exam Dates, Registrations, Admit Cards & Results | Testopy" },
-      {
-        name: "description",
-        content: "Upcoming government exam dates, registrations, admit cards and results in one place.",
-      },
-      { property: "og:title", content: "Exam Alerts — Testopy" },
-      { property: "og:description", content: "Upcoming exam dates, registrations, admit cards and results." },
-    ],
-  }),
+  head: () =>
+    withCanonical("/exam-info", {
+      meta: [
+        { title: "Exam Alerts — Exam Dates, Registrations, Admit Cards & Results | Testopy" },
+        {
+          name: "description",
+          content:
+            "Upcoming government exam dates, registrations, admit cards and results in one place.",
+        },
+        { property: "og:title", content: "Exam Alerts — Testopy" },
+        {
+          property: "og:description",
+          content: "Upcoming exam dates, registrations, admit cards and results.",
+        },
+      ],
+    }),
   component: ExamInfoPage,
 });
 
@@ -114,7 +126,13 @@ function ExamInfoPage() {
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-sm">{a.title}</span>
+                        <Link
+                          to="/exam-info/$slug"
+                          params={{ slug: alertSlug(a) }}
+                          className="font-medium text-sm hover:text-primary hover:underline"
+                        >
+                          {a.title}
+                        </Link>
                         <Badge className={`border-transparent text-[10px] ${meta.badge}`}>{meta.label}</Badge>
                       </div>
                       <div className="text-xs text-muted-foreground mt-0.5">

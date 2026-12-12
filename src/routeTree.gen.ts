@@ -27,6 +27,7 @@ import { Route as TypingSlugRouteImport } from './routes/typing_.$slug'
 import { Route as PdfsSlugRouteImport } from './routes/pdfs_.$slug'
 import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as ExamsIdRouteImport } from './routes/exams_.$id'
+import { Route as ExamInfoSlugRouteImport } from './routes/exam-info_.$slug'
 import { Route as CurrentAffairsIdRouteImport } from './routes/current-affairs_.$id'
 import { Route as AdminDashboardUsersRouteImport } from './routes/admin-dashboard.users'
 import { Route as AdminDashboardTypingRouteImport } from './routes/admin-dashboard.typing'
@@ -159,6 +160,11 @@ const PagesSlugRoute = PagesSlugRouteImport.update({
 const ExamsIdRoute = ExamsIdRouteImport.update({
   id: '/exams_/$id',
   path: '/exams/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamInfoSlugRoute = ExamInfoSlugRouteImport.update({
+  id: '/exam-info_/$slug',
+  path: '/exam-info/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CurrentAffairsIdRoute = CurrentAffairsIdRouteImport.update({
@@ -442,6 +448,7 @@ export interface FileRoutesByFullPath {
   '/admin-dashboard/typing': typeof AdminDashboardTypingRoute
   '/admin-dashboard/users': typeof AdminDashboardUsersRoute
   '/current-affairs/$id': typeof CurrentAffairsIdRoute
+  '/exam-info/$slug': typeof ExamInfoSlugRoute
   '/exams/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/pdfs/$slug': typeof PdfsSlugRoute
@@ -503,6 +510,7 @@ export interface FileRoutesByTo {
   '/admin-dashboard/typing': typeof AdminDashboardTypingRoute
   '/admin-dashboard/users': typeof AdminDashboardUsersRoute
   '/current-affairs/$id': typeof CurrentAffairsIdRoute
+  '/exam-info/$slug': typeof ExamInfoSlugRoute
   '/exams/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/pdfs/$slug': typeof PdfsSlugRoute
@@ -568,6 +576,7 @@ export interface FileRoutesById {
   '/admin-dashboard/typing': typeof AdminDashboardTypingRoute
   '/admin-dashboard/users': typeof AdminDashboardUsersRoute
   '/current-affairs_/$id': typeof CurrentAffairsIdRoute
+  '/exam-info_/$slug': typeof ExamInfoSlugRoute
   '/exams_/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/pdfs_/$slug': typeof PdfsSlugRoute
@@ -633,6 +642,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/typing'
     | '/admin-dashboard/users'
     | '/current-affairs/$id'
+    | '/exam-info/$slug'
     | '/exams/$id'
     | '/pages/$slug'
     | '/pdfs/$slug'
@@ -694,6 +704,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/typing'
     | '/admin-dashboard/users'
     | '/current-affairs/$id'
+    | '/exam-info/$slug'
     | '/exams/$id'
     | '/pages/$slug'
     | '/pdfs/$slug'
@@ -758,6 +769,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/typing'
     | '/admin-dashboard/users'
     | '/current-affairs_/$id'
+    | '/exam-info_/$slug'
     | '/exams_/$id'
     | '/pages/$slug'
     | '/pdfs_/$slug'
@@ -806,6 +818,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TypingRoute: typeof TypingRoute
   CurrentAffairsIdRoute: typeof CurrentAffairsIdRoute
+  ExamInfoSlugRoute: typeof ExamInfoSlugRoute
   ExamsIdRoute: typeof ExamsIdRoute
   PagesSlugRoute: typeof PagesSlugRoute
   PdfsSlugRoute: typeof PdfsSlugRoute
@@ -940,6 +953,13 @@ declare module '@tanstack/react-router' {
       path: '/exams/$id'
       fullPath: '/exams/$id'
       preLoaderRoute: typeof ExamsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exam-info_/$slug': {
+      id: '/exam-info_/$slug'
+      path: '/exam-info/$slug'
+      fullPath: '/exam-info/$slug'
+      preLoaderRoute: typeof ExamInfoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/current-affairs_/$id': {
@@ -1398,6 +1418,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TypingRoute: TypingRoute,
   CurrentAffairsIdRoute: CurrentAffairsIdRoute,
+  ExamInfoSlugRoute: ExamInfoSlugRoute,
   ExamsIdRoute: ExamsIdRoute,
   PagesSlugRoute: PagesSlugRoute,
   PdfsSlugRoute: PdfsSlugRoute,
