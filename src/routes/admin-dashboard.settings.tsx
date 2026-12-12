@@ -104,14 +104,24 @@ function SettingsPage() {
     <div className="max-w-xl">
       <h2 className="text-lg font-semibold mb-4 text-gradient-primary">Settings</h2>
       <div className="space-y-4">
+        {/*
+          Hidden: the name "Testopy" is built into the pages and their search
+          titles, so changing it here would only rename part of the site.
         <div><Label>Site Name</Label><Input value={form.siteName} onChange={(e) => setForm({ ...form, siteName: e.target.value })} disabled={loading} /></div>
-        <div><Label>Logo URL</Label><Input value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} disabled={loading} /></div>
+        */}
+        <div>
+          <Label>Logo URL</Label>
+          <Input value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} disabled={loading} placeholder="Leave empty to use the built-in logo" />
+          <p className="text-xs text-muted-foreground mt-1">Replaces the logo across the site. Upload the image in Media and paste its URL here.</p>
+        </div>
         <div><Label>Contact Email</Label><Input type="email" value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} disabled={loading} /></div>
 
         <div className="flex items-center justify-between border border-border rounded-md px-4 py-3">
           <div>
             <Label>Maintenance Mode</Label>
-            <p className="text-xs text-muted-foreground mt-0.5">Editable flag only othing in the app currently enforces this.</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Visitors and students see a maintenance screen and can't use the site. Admins can still sign in and use everything.
+            </p>
           </div>
           <Switch checked={form.maintenanceMode} onCheckedChange={(v) => setForm({ ...form, maintenanceMode: v })} disabled={loading} />
         </div>

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { SupportEmail } from "@/components/site/SupportEmail";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -620,8 +621,10 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
 function SupportForm({ onClose }: { onClose: () => void }) {
   return (
     <div className="space-y-3 text-sm">
-      <p className="text-muted-foreground">Please reach out to us at the email below and we'll get back to you.</p>
-      <p className="font-semibold text-primary">support@testopy.com</p>
+      <p className="text-muted-foreground">Please reach out to us here and we'll get back to you:</p>
+      <p>
+        <SupportEmail className="font-semibold text-primary hover:underline" />
+      </p>
       <DialogFooter>
         <Button onClick={onClose}>Close</Button>
       </DialogFooter>

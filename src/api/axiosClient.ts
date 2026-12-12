@@ -1,5 +1,6 @@
 import axios from "axios";
-import { clearAuth, getRefreshToken, getToken, setTokens } from "@/lib/auth-store";
+import { clearAuth, getRefreshToken, getToken, setTokens } from "@/lib/auth-store";
+import { MAINTENANCE_EVENT, isMaintenanceResponse } from "@/lib/maintenance";
 
 declare module "axios" {
   export interface InternalAxiosRequestConfig {
@@ -53,6 +54,12 @@ axiosClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const config = error.config;
+
+    // Maintenance mode was switched on: MaintenanceGate re-reads settings
+    // and shows the maintenance screen.
+    if (typeof window !== "undefined" && isMaintenanceResponse(error.response?.status, error.response?.data)) {
+      window.dispatchEvent(new Event(MAINTENANCE_EVENT));
+    }
 
     if (error.response?.status === 401 && config && !config._retry) {
       config._retry = true;
