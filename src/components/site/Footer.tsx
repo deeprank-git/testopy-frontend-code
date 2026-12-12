@@ -83,7 +83,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className={`mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center gap-4 ${socials.length > 0 ? "justify-between" : "justify-center"}`}>
           <p className="text-sm text-primary-foreground/70">
             © {new Date().getFullYear()} Testopy. All rights reserved.
           </p>
