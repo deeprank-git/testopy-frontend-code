@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TypingRouteImport } from './routes/typing'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PdfsRouteImport } from './routes/pdfs'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as ExamInfoRouteImport } from './routes/exam-info'
@@ -73,6 +75,16 @@ import { Route as AuthenticatedDashboardTypingSlugChar91testChar93RouteImport } 
 const TypingRoute = TypingRouteImport.update({
   id: '/typing',
   path: '/typing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PdfsRoute = PdfsRouteImport.update({
@@ -409,6 +421,8 @@ export interface FileRoutesByFullPath {
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
   '/pdfs': typeof PdfsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/typing': typeof TypingRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -469,6 +483,8 @@ export interface FileRoutesByTo {
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
   '/pdfs': typeof PdfsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/typing': typeof TypingRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-dashboard/categories': typeof AdminDashboardCategoriesRoute
@@ -531,6 +547,8 @@ export interface FileRoutesById {
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
   '/pdfs': typeof PdfsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/typing': typeof TypingRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -594,6 +612,8 @@ export interface FileRouteTypes {
     | '/exam-info'
     | '/exams'
     | '/pdfs'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/typing'
     | '/admin'
     | '/dashboard'
@@ -654,6 +674,8 @@ export interface FileRouteTypes {
     | '/exam-info'
     | '/exams'
     | '/pdfs'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/typing'
     | '/admin'
     | '/admin-dashboard/categories'
@@ -715,6 +737,8 @@ export interface FileRouteTypes {
     | '/exam-info'
     | '/exams'
     | '/pdfs'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/typing'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -778,6 +802,8 @@ export interface RootRouteChildren {
   ExamInfoRoute: typeof ExamInfoRoute
   ExamsRoute: typeof ExamsRoute
   PdfsRoute: typeof PdfsRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TypingRoute: typeof TypingRoute
   CurrentAffairsIdRoute: typeof CurrentAffairsIdRoute
   ExamsIdRoute: typeof ExamsIdRoute
@@ -795,6 +821,20 @@ declare module '@tanstack/react-router' {
       path: '/typing'
       fullPath: '/typing'
       preLoaderRoute: typeof TypingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pdfs': {
@@ -1354,6 +1394,8 @@ const rootRouteChildren: RootRouteChildren = {
   ExamInfoRoute: ExamInfoRoute,
   ExamsRoute: ExamsRoute,
   PdfsRoute: PdfsRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TypingRoute: TypingRoute,
   CurrentAffairsIdRoute: CurrentAffairsIdRoute,
   ExamsIdRoute: ExamsIdRoute,
