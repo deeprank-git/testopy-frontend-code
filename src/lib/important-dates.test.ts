@@ -3,6 +3,7 @@ import {
   formatImportantDate,
   formatImportantDateEntry,
   fromDateRows,
+  sortImportantDates,
   IMPORTANT_DATE_TEXT_MAX,
   toDateRows,
   validateDateRows,
@@ -95,5 +96,41 @@ describe("validateDateRows", () => {
     [[row({ text: "a".repeat(IMPORTANT_DATE_TEXT_MAX + 1) })], /at most/],
   ])("rejects %j", (rows, message) => {
     expect(validateDateRows(rows)).toMatch(message);
+  });
+});
+
+describe("formatImportantDate", () => {
+  it("shows the stored day in every timezone", () => {
+    // Pinned to UTC so a viewer west of UTC doesn't see the day before.
+    expect(formatImportantDate("2026-09-30")).toMatch(/^30 Sep/);
+    expect(formatImportantDate("2026-01-01")).toMatch(/^01 Jan 2026$/);
+  });
+});
+
+describe("sortImportantDates", () => {
+  it("orders by date; month-only text by its month; undated entries last", () => {
+    const sorted = sortImportantDates({
+      "Tier 2 Exam Date": { text: "December 2026" },
+      Interview: { text: "TBA" },
+      "Tier 1 Exam Date": { from: "2026-09-30", to: "2026-10-30" },
+      "Notification Release Date": { from: "2026-05-21", to: "2026-05-21" },
+      "Exam Window": { text: "January to March 2027" },
+      "Result": { text: "To be announced" },
+      "Admit Card": { from: "2026-12-03", to: "2026-12-03" },
+    });
+    expect(sorted.map(([label]) => label)).toEqual([
+      "Notification Release Date",
+      "Tier 1 Exam Date",
+      "Tier 2 Exam Date",
+      "Admit Card",
+      "Exam Window",
+      "Interview",
+      "Result",
+    ]);
+  });
+
+  it("tolerates empty and legacy values", () => {
+    expect(sortImportantDates(undefined)).toEqual([]);
+    expect(sortImportantDates({ A: "July 2025" as never, B: { from: "2025-01-01", to: "2025-01-01" } }).map(([l]) => l)).toEqual(["B", "A"]);
   });
 });

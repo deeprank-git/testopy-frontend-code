@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import {
   formatImportantDateEntry,
+  sortImportantDates,
   IMPORTANT_DATE_TINTS,
   ImportantDateIcon,
   type ImportantDates,
@@ -129,7 +130,7 @@ function TestSeriesDetailPage() {
   const links = examPageLinks(series, notificationPdfUrl);
   const quickLinks = QUICK_LINKS_CONFIG.filter(({ key }) => links[key]);
   // Exact dates, free text ("December 2026", "TBA"), or both — see lib/important-dates.ts.
-  const importantDates = Object.entries(series?.importantDates ?? {}).map(([label, v], i) => ({
+  const importantDates = sortImportantDates(series?.importantDates).map(([label, v], i) => ({
     label,
     date: formatImportantDateEntry(v),
     tint: IMPORTANT_DATE_TINTS[i % IMPORTANT_DATE_TINTS.length],
