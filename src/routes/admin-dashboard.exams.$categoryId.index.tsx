@@ -224,9 +224,6 @@ function CategoryPage() {
                 badges={
                   <>
                     <PublishBadge isActive={active} isPublished={s.isPublished} />
-                    <StatusBadge tone={s.isPaid ? "info" : "neutral"} dot={false}>
-                      {s.isPaid ? `₹${s.price ?? 0}` : "Free"}
-                    </StatusBadge>
                     {s.isPopular && (
                       <StatusBadge tone="warning" dot={false}>
                         Popular

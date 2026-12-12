@@ -168,8 +168,6 @@ export function ExamCard({ series: s, categoryName }: { series: HomeExam; catego
 
         <div className="flex flex-wrap gap-1.5">
           {categoryName && <Chip tone="blue">{categoryName}</Chip>}
-          {/* Everything is free for now (no payments), whatever isPaid says. */}
-          <Chip tone="emerald">Free</Chip>
         </div>
 
         <MetaRow
@@ -308,8 +306,6 @@ export function MockTestHomeCard({
 
         <div className="flex flex-wrap gap-1.5">
           {exam?.name && <Chip tone="blue">{exam.name}</Chip>}
-          {/* Everything is free for now (no payments), whatever isPaid says. */}
-          <Chip tone="emerald">Free</Chip>
         </div>
 
         <MetaRow
@@ -367,7 +363,6 @@ export function StudyMaterialSampleCard() {
 
         <div className="flex flex-wrap gap-1.5">
           <Chip tone="blue">All Exams</Chip>
-          <Chip tone="emerald">Free</Chip>
         </div>
 
         <MetaRow

@@ -7,7 +7,6 @@ import {
   Landmark, Clock,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -331,9 +330,6 @@ function TestSeriesDetailPage() {
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <Badge variant="outline" className="text-[10px] mb-1.5 bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-50">
-                              FREE
-                            </Badge>
                             <div className="font-bold text-sm leading-snug">{t.title}</div>
                           </div>
                         </div>
@@ -379,9 +375,6 @@ function TestSeriesDetailPage() {
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <Badge variant="outline" className="text-[10px] mb-1.5 bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-50">
-                              FREE
-                            </Badge>
                             <div className="font-bold text-sm leading-snug">{t.title}</div>
                           </div>
                         </div>

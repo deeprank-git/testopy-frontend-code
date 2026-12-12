@@ -138,9 +138,6 @@ function PdfDetailPage() {
                   <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">
                     {contentTypeLabel(pdf.contentType)}
                   </span>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                    Free
-                  </span>
                 </div>
 
                 <h1 className="font-display text-2xl font-extrabold leading-tight md:text-3xl">
