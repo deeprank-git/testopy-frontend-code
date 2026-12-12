@@ -15,7 +15,6 @@ import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as ExamInfoRouteImport } from './routes/exam-info'
 import { Route as CurrentAffairsRouteImport } from './routes/current-affairs'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AdminDashboardRouteImport } from './routes/admin-dashboard'
 import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -98,11 +97,6 @@ const CurrentAffairsRoute = CurrentAffairsRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin-login',
-  path: '/admin-login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
@@ -404,7 +398,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
   '/admin-dashboard': typeof AdminDashboardRouteWithChildren
-  '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
@@ -464,7 +457,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
-  '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
@@ -526,7 +518,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about-us': typeof AboutUsRoute
   '/admin-dashboard': typeof AdminDashboardRouteWithChildren
-  '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
@@ -589,7 +580,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about-us'
     | '/admin-dashboard'
-    | '/admin-login'
     | '/auth'
     | '/current-affairs'
     | '/exam-info'
@@ -649,7 +639,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about-us'
-    | '/admin-login'
     | '/auth'
     | '/current-affairs'
     | '/exam-info'
@@ -710,7 +699,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about-us'
     | '/admin-dashboard'
-    | '/admin-login'
     | '/auth'
     | '/current-affairs'
     | '/exam-info'
@@ -773,7 +761,6 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutUsRoute: typeof AboutUsRoute
   AdminDashboardRoute: typeof AdminDashboardRouteWithChildren
-  AdminLoginRoute: typeof AdminLoginRoute
   AuthRoute: typeof AuthRoute
   CurrentAffairsRoute: typeof CurrentAffairsRoute
   ExamInfoRoute: typeof ExamInfoRoute
@@ -831,13 +818,6 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-login': {
-      id: '/admin-login'
-      path: '/admin-login'
-      fullPath: '/admin-login'
-      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-dashboard': {
@@ -1349,7 +1329,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutUsRoute: AboutUsRoute,
   AdminDashboardRoute: AdminDashboardRouteWithChildren,
-  AdminLoginRoute: AdminLoginRoute,
   AuthRoute: AuthRoute,
   CurrentAffairsRoute: CurrentAffairsRoute,
   ExamInfoRoute: ExamInfoRoute,

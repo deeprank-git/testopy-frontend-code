@@ -48,7 +48,11 @@ function AuthPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: (redirect as never) ?? "/dashboard" });
+    // Admins sign in here too; without a redirect they land on their dashboard.
+    if (!loading && user)
+      navigate({
+        to: (redirect as never) ?? (user.role === "admin" ? "/admin-dashboard" : "/dashboard"),
+      });
   }, [user, loading, redirect, navigate]);
 
   const isLogin = mode === "login";
