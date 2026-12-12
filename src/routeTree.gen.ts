@@ -59,7 +59,6 @@ import { Route as AuthenticatedDashboardMockTestsRouteImport } from './routes/_a
 import { Route as AuthenticatedDashboardExamAlertsRouteImport } from './routes/_authenticated/dashboard.exam-alerts'
 import { Route as AuthenticatedDashboardCurrentAffairsRouteImport } from './routes/_authenticated/dashboard.current-affairs'
 import { Route as AuthenticatedDashboardAttemptedTestsRouteImport } from './routes/_authenticated/dashboard.attempted-tests'
-import { Route as AuthenticatedDashboardAnswerKeyRouteImport } from './routes/_authenticated/dashboard.answer-key'
 import { Route as AdminDashboardExamsCategoryIdIndexRouteImport } from './routes/admin-dashboard.exams.$categoryId.index'
 import { Route as AuthenticatedTestTestIdInstructionsRouteImport } from './routes/_authenticated/test.$testId_.instructions'
 import { Route as AuthenticatedDashboardTypingSlugRouteImport } from './routes/_authenticated/dashboard.typing_.$slug'
@@ -339,12 +338,6 @@ const AuthenticatedDashboardAttemptedTestsRoute =
     path: '/attempted-tests',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
-const AuthenticatedDashboardAnswerKeyRoute =
-  AuthenticatedDashboardAnswerKeyRouteImport.update({
-    id: '/answer-key',
-    path: '/answer-key',
-    getParentRoute: () => AuthenticatedDashboardRoute,
-  } as any)
 const AdminDashboardExamsCategoryIdIndexRoute =
   AdminDashboardExamsCategoryIdIndexRouteImport.update({
     id: '/exams/$categoryId/',
@@ -440,7 +433,6 @@ export interface FileRoutesByFullPath {
   '/pdfs/$slug': typeof PdfsSlugRoute
   '/typing/$slug': typeof TypingSlugRoute
   '/admin-dashboard/': typeof AdminDashboardIndexRoute
-  '/dashboard/answer-key': typeof AuthenticatedDashboardAnswerKeyRoute
   '/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
   '/dashboard/current-affairs': typeof AuthenticatedDashboardCurrentAffairsRoute
   '/dashboard/exam-alerts': typeof AuthenticatedDashboardExamAlertsRoute
@@ -500,7 +492,6 @@ export interface FileRoutesByTo {
   '/pdfs/$slug': typeof PdfsSlugRoute
   '/typing/$slug': typeof TypingSlugRoute
   '/admin-dashboard': typeof AdminDashboardIndexRoute
-  '/dashboard/answer-key': typeof AuthenticatedDashboardAnswerKeyRoute
   '/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
   '/dashboard/current-affairs': typeof AuthenticatedDashboardCurrentAffairsRoute
   '/dashboard/exam-alerts': typeof AuthenticatedDashboardExamAlertsRoute
@@ -564,7 +555,6 @@ export interface FileRoutesById {
   '/pdfs_/$slug': typeof PdfsSlugRoute
   '/typing_/$slug': typeof TypingSlugRoute
   '/admin-dashboard/': typeof AdminDashboardIndexRoute
-  '/_authenticated/dashboard/answer-key': typeof AuthenticatedDashboardAnswerKeyRoute
   '/_authenticated/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
   '/_authenticated/dashboard/current-affairs': typeof AuthenticatedDashboardCurrentAffairsRoute
   '/_authenticated/dashboard/exam-alerts': typeof AuthenticatedDashboardExamAlertsRoute
@@ -628,7 +618,6 @@ export interface FileRouteTypes {
     | '/pdfs/$slug'
     | '/typing/$slug'
     | '/admin-dashboard/'
-    | '/dashboard/answer-key'
     | '/dashboard/attempted-tests'
     | '/dashboard/current-affairs'
     | '/dashboard/exam-alerts'
@@ -688,7 +677,6 @@ export interface FileRouteTypes {
     | '/pdfs/$slug'
     | '/typing/$slug'
     | '/admin-dashboard'
-    | '/dashboard/answer-key'
     | '/dashboard/attempted-tests'
     | '/dashboard/current-affairs'
     | '/dashboard/exam-alerts'
@@ -751,7 +739,6 @@ export interface FileRouteTypes {
     | '/pdfs_/$slug'
     | '/typing_/$slug'
     | '/admin-dashboard/'
-    | '/_authenticated/dashboard/answer-key'
     | '/_authenticated/dashboard/attempted-tests'
     | '/_authenticated/dashboard/current-affairs'
     | '/_authenticated/dashboard/exam-alerts'
@@ -1153,13 +1140,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAttemptedTestsRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
-    '/_authenticated/dashboard/answer-key': {
-      id: '/_authenticated/dashboard/answer-key'
-      path: '/answer-key'
-      fullPath: '/dashboard/answer-key'
-      preLoaderRoute: typeof AuthenticatedDashboardAnswerKeyRouteImport
-      parentRoute: typeof AuthenticatedDashboardRoute
-    }
     '/admin-dashboard/exams/$categoryId/': {
       id: '/admin-dashboard/exams/$categoryId/'
       path: '/exams/$categoryId'
@@ -1234,7 +1214,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedDashboardRouteChildren {
-  AuthenticatedDashboardAnswerKeyRoute: typeof AuthenticatedDashboardAnswerKeyRoute
   AuthenticatedDashboardAttemptedTestsRoute: typeof AuthenticatedDashboardAttemptedTestsRoute
   AuthenticatedDashboardCurrentAffairsRoute: typeof AuthenticatedDashboardCurrentAffairsRoute
   AuthenticatedDashboardExamAlertsRoute: typeof AuthenticatedDashboardExamAlertsRoute
@@ -1256,7 +1235,6 @@ interface AuthenticatedDashboardRouteChildren {
 
 const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
   {
-    AuthenticatedDashboardAnswerKeyRoute: AuthenticatedDashboardAnswerKeyRoute,
     AuthenticatedDashboardAttemptedTestsRoute:
       AuthenticatedDashboardAttemptedTestsRoute,
     AuthenticatedDashboardCurrentAffairsRoute:
