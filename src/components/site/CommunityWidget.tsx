@@ -15,7 +15,7 @@ import { unwrapItem } from "@/lib/api-unwrap";
 import { getSettings } from "@/services/settingService";
 import { cn } from "@/lib/utils";
 
-type SiteSettings = { contactEmail?: string; socialLinks?: Record<string, string> };
+type SiteSettings = { socialLinks?: Record<string, string> };
 
 type Item = {
   key: string;
@@ -26,15 +26,14 @@ type Item = {
   rowClass: string;
   hoverClass: string;
   href?: string;
-  to?: "/about-us";
+  to?: "/contact-us";
 };
 
 /**
  * Floating chat button (bottom right) that opens "Join Our Groups":
  * WhatsApp Channel, Telegram Group and Contact Us. The group links come from
  * the admin Settings page (socialLinks.whatsapp / socialLinks.telegram); a
- * group without a link yet shows "Coming soon". Contact Us emails the site's contact
- * address, or opens About Us when none is set.
+ * group without a link yet shows "Coming soon". Contact Us opens the Contact Us page.
  */
 export function CommunityWidget() {
   const [open, setOpen] = useState(false);
@@ -45,7 +44,6 @@ export function CommunityWidget() {
   });
   const settings = unwrapItem<SiteSettings>(data);
   const social = settings?.socialLinks ?? {};
-  const email = settings?.contactEmail?.trim();
 
   const items: Item[] = [
     {
@@ -76,7 +74,7 @@ export function CommunityWidget() {
       iconClass: "bg-violet-500",
       rowClass: "bg-violet-50 dark:bg-violet-950/40",
       hoverClass: "hover:bg-violet-100 dark:hover:bg-violet-950/70",
-      ...(email ? { href: `mailto:${email}` } : { to: "/about-us" as const }),
+      to: "/contact-us",
     },
   ];
 

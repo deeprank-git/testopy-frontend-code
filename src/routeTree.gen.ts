@@ -14,6 +14,7 @@ import { Route as PdfsRouteImport } from './routes/pdfs'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as ExamInfoRouteImport } from './routes/exam-info'
 import { Route as CurrentAffairsRouteImport } from './routes/current-affairs'
+import { Route as ContactUsRouteImport } from './routes/contact-us'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminDashboardRouteImport } from './routes/admin-dashboard'
 import { Route as AboutUsRouteImport } from './routes/about-us'
@@ -36,6 +37,7 @@ import { Route as AdminDashboardQuestionsRouteImport } from './routes/admin-dash
 import { Route as AdminDashboardProfileRouteImport } from './routes/admin-dashboard.profile'
 import { Route as AdminDashboardPdfsRouteImport } from './routes/admin-dashboard.pdfs'
 import { Route as AdminDashboardNotificationsRouteImport } from './routes/admin-dashboard.notifications'
+import { Route as AdminDashboardMessagesRouteImport } from './routes/admin-dashboard.messages'
 import { Route as AdminDashboardExamAlertsRouteImport } from './routes/admin-dashboard.exam-alerts'
 import { Route as AdminDashboardCurrentAffairsRouteImport } from './routes/admin-dashboard.current-affairs'
 import { Route as AdminDashboardCategoriesRouteImport } from './routes/admin-dashboard.categories'
@@ -92,6 +94,11 @@ const ExamInfoRoute = ExamInfoRouteImport.update({
 const CurrentAffairsRoute = CurrentAffairsRouteImport.update({
   id: '/current-affairs',
   path: '/current-affairs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactUsRoute = ContactUsRouteImport.update({
+  id: '/contact-us',
+  path: '/contact-us',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -205,6 +212,11 @@ const AdminDashboardNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AdminDashboardRoute,
   } as any)
+const AdminDashboardMessagesRoute = AdminDashboardMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
 const AdminDashboardExamAlertsRoute =
   AdminDashboardExamAlertsRouteImport.update({
     id: '/exam-alerts',
@@ -399,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/about-us': typeof AboutUsRoute
   '/admin-dashboard': typeof AdminDashboardRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact-us': typeof ContactUsRoute
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
@@ -409,6 +422,7 @@ export interface FileRoutesByFullPath {
   '/admin-dashboard/categories': typeof AdminDashboardCategoriesRoute
   '/admin-dashboard/current-affairs': typeof AdminDashboardCurrentAffairsRoute
   '/admin-dashboard/exam-alerts': typeof AdminDashboardExamAlertsRoute
+  '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
@@ -458,6 +472,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
   '/auth': typeof AuthRoute
+  '/contact-us': typeof ContactUsRoute
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
@@ -467,6 +482,7 @@ export interface FileRoutesByTo {
   '/admin-dashboard/categories': typeof AdminDashboardCategoriesRoute
   '/admin-dashboard/current-affairs': typeof AdminDashboardCurrentAffairsRoute
   '/admin-dashboard/exam-alerts': typeof AdminDashboardExamAlertsRoute
+  '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
@@ -519,6 +535,7 @@ export interface FileRoutesById {
   '/about-us': typeof AboutUsRoute
   '/admin-dashboard': typeof AdminDashboardRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact-us': typeof ContactUsRoute
   '/current-affairs': typeof CurrentAffairsRoute
   '/exam-info': typeof ExamInfoRoute
   '/exams': typeof ExamsRoute
@@ -529,6 +546,7 @@ export interface FileRoutesById {
   '/admin-dashboard/categories': typeof AdminDashboardCategoriesRoute
   '/admin-dashboard/current-affairs': typeof AdminDashboardCurrentAffairsRoute
   '/admin-dashboard/exam-alerts': typeof AdminDashboardExamAlertsRoute
+  '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
@@ -581,6 +599,7 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/admin-dashboard'
     | '/auth'
+    | '/contact-us'
     | '/current-affairs'
     | '/exam-info'
     | '/exams'
@@ -591,6 +610,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/categories'
     | '/admin-dashboard/current-affairs'
     | '/admin-dashboard/exam-alerts'
+    | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
@@ -640,6 +660,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about-us'
     | '/auth'
+    | '/contact-us'
     | '/current-affairs'
     | '/exam-info'
     | '/exams'
@@ -649,6 +670,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/categories'
     | '/admin-dashboard/current-affairs'
     | '/admin-dashboard/exam-alerts'
+    | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
@@ -700,6 +722,7 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/admin-dashboard'
     | '/auth'
+    | '/contact-us'
     | '/current-affairs'
     | '/exam-info'
     | '/exams'
@@ -710,6 +733,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/categories'
     | '/admin-dashboard/current-affairs'
     | '/admin-dashboard/exam-alerts'
+    | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
@@ -762,6 +786,7 @@ export interface RootRouteChildren {
   AboutUsRoute: typeof AboutUsRoute
   AdminDashboardRoute: typeof AdminDashboardRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ContactUsRoute: typeof ContactUsRoute
   CurrentAffairsRoute: typeof CurrentAffairsRoute
   ExamInfoRoute: typeof ExamInfoRoute
   ExamsRoute: typeof ExamsRoute
@@ -811,6 +836,13 @@ declare module '@tanstack/react-router' {
       path: '/current-affairs'
       fullPath: '/current-affairs'
       preLoaderRoute: typeof CurrentAffairsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact-us': {
+      id: '/contact-us'
+      path: '/contact-us'
+      fullPath: '/contact-us'
+      preLoaderRoute: typeof ContactUsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -965,6 +997,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/admin-dashboard/notifications'
       preLoaderRoute: typeof AdminDashboardNotificationsRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/messages': {
+      id: '/admin-dashboard/messages'
+      path: '/messages'
+      fullPath: '/admin-dashboard/messages'
+      preLoaderRoute: typeof AdminDashboardMessagesRouteImport
       parentRoute: typeof AdminDashboardRoute
     }
     '/admin-dashboard/exam-alerts': {
@@ -1277,6 +1316,7 @@ interface AdminDashboardRouteChildren {
   AdminDashboardCategoriesRoute: typeof AdminDashboardCategoriesRoute
   AdminDashboardCurrentAffairsRoute: typeof AdminDashboardCurrentAffairsRoute
   AdminDashboardExamAlertsRoute: typeof AdminDashboardExamAlertsRoute
+  AdminDashboardMessagesRoute: typeof AdminDashboardMessagesRoute
   AdminDashboardNotificationsRoute: typeof AdminDashboardNotificationsRoute
   AdminDashboardPdfsRoute: typeof AdminDashboardPdfsRoute
   AdminDashboardProfileRoute: typeof AdminDashboardProfileRoute
@@ -1299,6 +1339,7 @@ const AdminDashboardRouteChildren: AdminDashboardRouteChildren = {
   AdminDashboardCategoriesRoute: AdminDashboardCategoriesRoute,
   AdminDashboardCurrentAffairsRoute: AdminDashboardCurrentAffairsRoute,
   AdminDashboardExamAlertsRoute: AdminDashboardExamAlertsRoute,
+  AdminDashboardMessagesRoute: AdminDashboardMessagesRoute,
   AdminDashboardNotificationsRoute: AdminDashboardNotificationsRoute,
   AdminDashboardPdfsRoute: AdminDashboardPdfsRoute,
   AdminDashboardProfileRoute: AdminDashboardProfileRoute,
@@ -1330,6 +1371,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutUsRoute: AboutUsRoute,
   AdminDashboardRoute: AdminDashboardRouteWithChildren,
   AuthRoute: AuthRoute,
+  ContactUsRoute: ContactUsRoute,
   CurrentAffairsRoute: CurrentAffairsRoute,
   ExamInfoRoute: ExamInfoRoute,
   ExamsRoute: ExamsRoute,

@@ -26,7 +26,7 @@ const COLS = [
     links: [
       { label: "About Us", to: "/about-us" },
       { label: "Careers", to: "/about-us" },
-      { label: "Contact", to: "/about-us" },
+      { label: "Contact", to: "/contact-us" },
       { label: "Privacy Policy", to: "/pages/$slug", params: { slug: "privacy-policy" } },
       { label: "Terms & Conditions", to: "/pages/$slug", params: { slug: "terms-and-conditions" } },
     ],
