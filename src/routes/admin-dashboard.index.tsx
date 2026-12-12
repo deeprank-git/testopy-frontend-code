@@ -411,7 +411,7 @@ function AdminDashboardHome() {
     <div className="space-y-6">
       <PageHeader
         title={firstName ? `Welcome back, ${firstName}! 👋` : "Dashboard"}
-        description="Here's what's happening on GovtPrep."
+        description="Here's what's happening on Testopy."
       />
 
       {isLoading ? (
