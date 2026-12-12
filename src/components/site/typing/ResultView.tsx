@@ -90,11 +90,14 @@ export function ResultView({
   test,
   isGuest,
   onRetry,
+  allTestsTo = "/typing",
 }: {
   attempt: TypingAttempt;
   test: TestInfo;
   isGuest?: boolean;
   onRetry?: () => void;
+  /** Where "All typing tests" goes — the dashboard keeps students inside it. */
+  allTestsTo?: "/typing" | "/dashboard/typing";
 }) {
   const review = attempt.review ?? [];
   const passed = attempt.passed;
@@ -170,7 +173,7 @@ export function ResultView({
           </Button>
         )}
         <Button variant="ghost" asChild>
-          <Link to="/typing">All typing tests</Link>
+          <Link to={allTestsTo}>All typing tests</Link>
         </Button>
       </div>
 

@@ -24,7 +24,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { TypingBadges } from "@/components/site/typing/TypingBadges";
@@ -36,7 +35,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/hooks/use-auth";
 import { charStates, isConvertedLayout, liveStats, splitWords } from "@/lib/typing/engine";
 import { typingRules } from "@/lib/typing/rules";
-import { requireLogin } from "@/lib/require-login";
 import {
   LANGUAGE_TAGS,
   formatClock,
@@ -47,10 +45,8 @@ import type { ApiError } from "@/lib/pdfs";
 import { getTypingTest, startTypingAttempt, submitTypingAttempt } from "@/services/typingService";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/typing_/$slug_/test")({
-  // Taking a typing test needs an account; guests log in and land back here.
-  ssr: false,
-  beforeLoad: ({ location }) => requireLogin(location.href),
+export const Route = createFileRoute("/_authenticated/dashboard/typing_/$slug_/test")({
+  // Login is enforced by the _authenticated layout; guests log in and land back here.
   head: () => ({
     meta: [{ title: "Typing Test | Testopy" }, { name: "robots", content: "noindex" }],
   }),
@@ -78,41 +74,43 @@ function TypingTestPage() {
   }, [test?.title]);
 
   return (
-    <SiteShell>
-      <div className="container mx-auto max-w-5xl px-4 pb-16 pt-6 lg:px-6">
-        <Breadcrumbs
-          items={[
-            { label: "Typing Test", to: "/typing" },
-            {
-              label: test?.title ?? "Test",
-              to: test ? `/typing/${encodeURIComponent(test.slug)}` : undefined,
-            },
-            { label: "Test" },
-          ]}
-        />
-        {notFound ? (
-          <div className="mt-8">
-            <NotFoundState what="Typing test" backHref="/typing" backLabel="Back to typing tests" />
-          </div>
-        ) : isError ? (
-          <Card className="mt-8 p-10 text-center">
-            <p className="text-sm text-muted-foreground">Couldn't load this typing test.</p>
-            <Button variant="outline" className="mt-4" onClick={() => refetch()}>
-              Retry
-            </Button>
-          </Card>
-        ) : isLoading || !test ? (
-          <div className="mt-5 space-y-4">
-            <Skeleton className="h-16 w-full" />
-            <Skeleton className="h-56 w-full" />
-            <Skeleton className="h-36 w-full" />
-          </div>
-        ) : (
-          // A new key = a fresh attempt (Try again).
-          <TypingRunner key={run} test={test} onRetry={() => setRun((n) => n + 1)} />
-        )}
-      </div>
-    </SiteShell>
+    <div className="mx-auto max-w-5xl pb-16">
+      <Breadcrumbs
+        items={[
+          { label: "Typing Tests", to: "/dashboard/typing" },
+          {
+            label: test?.title ?? "Test",
+            to: test ? `/dashboard/typing/${encodeURIComponent(test.slug)}` : undefined,
+          },
+          { label: "Test" },
+        ]}
+      />
+      {notFound ? (
+        <div className="mt-8">
+          <NotFoundState
+            what="Typing test"
+            backHref="/dashboard/typing"
+            backLabel="Back to typing tests"
+          />
+        </div>
+      ) : isError ? (
+        <Card className="mt-8 p-10 text-center">
+          <p className="text-sm text-muted-foreground">Couldn't load this typing test.</p>
+          <Button variant="outline" className="mt-4" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </Card>
+      ) : isLoading || !test ? (
+        <div className="mt-5 space-y-4">
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-36 w-full" />
+        </div>
+      ) : (
+        // A new key = a fresh attempt (Try again).
+        <TypingRunner key={run} test={test} onRetry={() => setRun((n) => n + 1)} />
+      )}
+    </div>
   );
 }
 
@@ -219,6 +217,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
           test={{ ...test, slug: test.slug }}
           isGuest={!user}
           onRetry={onRetry}
+          allTestsTo="/dashboard/typing"
         />
       </div>
     );
@@ -236,12 +235,9 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
         </p>
         <div className="mt-4 flex gap-2">
           <Button variant="outline" asChild>
-            <Link to="/typing/$slug" params={{ slug: test.slug }}>
+            <Link to="/dashboard/typing/$slug" params={{ slug: test.slug }}>
               <ArrowLeft className="mr-1 h-4 w-4" /> Back
             </Link>
-          </Button>
-          <Button asChild>
-            <Link to="/typing">All typing tests</Link>
           </Button>
         </div>
       </Card>

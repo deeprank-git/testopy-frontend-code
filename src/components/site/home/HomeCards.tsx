@@ -251,7 +251,7 @@ export function TypingHomeCard({ test }: { test: TypingTest }) {
             </Link>
           </Button>
           <Button size="sm" asChild className={PRIMARY_BUTTON}>
-            <Link to="/typing/$slug/test" params={{ slug: test.slug }}>
+            <Link to="/dashboard/typing/$slug/test" params={{ slug: test.slug }}>
               <PlayCircle className="mr-1 h-4 w-4" /> Start
             </Link>
           </Button>
