@@ -30,6 +30,13 @@ export async function updateMe(data: {
   return res.data;
 }
 
+export type NotificationPrefs = { examAlerts: boolean };
+
+export async function updateNotificationPrefs(prefs: NotificationPrefs) {
+  const res = await axiosClient.patch("/users/me/notification-preferences", prefs);
+  return res.data;
+}
+
 export async function getAllUsers(params?: {
   role?: string;
   isActive?: boolean;

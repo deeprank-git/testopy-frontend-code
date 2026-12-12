@@ -1,11 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -47,6 +49,7 @@ type ProfileState = {
   country?: string;
   city?: string;
   profilePicture?: string;
+  notificationPrefs?: userService.NotificationPrefs;
 };
 
 function ProfilePage() {
@@ -60,6 +63,28 @@ function ProfilePage() {
   const [delOpen, setDelOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const examAlertsOn = profile.notificationPrefs?.examAlerts !== false;
+
+  // Saves straight away; reverts the switch if the save fails.
+  const setExamAlerts = async (on: boolean) => {
+    const before = profile.notificationPrefs;
+    setProfile((p) => ({ ...p, notificationPrefs: { ...p.notificationPrefs, examAlerts: on } }));
+    setSavingPrefs(true);
+    try {
+      await userService.updateNotificationPrefs({ examAlerts: on });
+      // The bell and the notifications page now include or skip exam alerts.
+      queryClient.invalidateQueries({ queryKey: ["my-notifications"] });
+      toast.success(on ? "Exam alert notifications turned on" : "Exam alert notifications turned off");
+    } catch (err) {
+      setProfile((p) => ({ ...p, notificationPrefs: before }));
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(message ?? "Could not save notification settings");
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
 
   useEffect(() => {
     userService
@@ -293,9 +318,27 @@ function ProfilePage() {
         {activeTab === "Notification Settings" && (
           <Card className="p-6 shadow-sm space-y-3 text-sm">
             <h3 className="font-display font-bold">Notification Settings</h3>
+            <label className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
+              <span>
+                <span className="block">Notify me about exam alerts</span>
+                <span className="block text-xs text-muted-foreground mt-0.5">
+                  In-app notifications when exam dates, forms or admit cards are announced.
+                </span>
+              </span>
+              <Switch
+                checked={examAlertsOn}
+                onCheckedChange={setExamAlerts}
+                disabled={loading || savingPrefs}
+                aria-label="Notify me about exam alerts"
+              />
+            </label>
+            {/*
+              Hidden until the site actually sends these (no email sending or
+              digest exists yet, and answer keys were removed). Each needs a
+              saved preference like examAlerts above and something that
+              respects it.
             {[
               "Email me about new mock tests",
-              "Notify me about exam alerts",
               "Daily current affairs digest",
               "Result and answer-key updates",
             ].map((label) => (
@@ -304,6 +347,7 @@ function ProfilePage() {
                 <input type="checkbox" defaultChecked className="h-4 w-8 accent-primary" />
               </label>
             ))}
+            */}
           </Card>
         )}
 
