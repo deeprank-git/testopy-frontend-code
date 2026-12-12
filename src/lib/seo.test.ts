@@ -108,6 +108,16 @@ describe("collectSitemapEntries", () => {
     ]);
   });
 
+  it("asks for article summaries only, not each article's full text", async () => {
+    const seen: string[] = [];
+    await collectSitemapEntries(async (path) => {
+      seen.push(path);
+      return { data: [] };
+    });
+    const articles = seen.find((p) => p.startsWith("/current-affairs"));
+    expect(new URLSearchParams(articles?.split("?")[1]).get("fields")).toBe("summary");
+  });
+
   it("still lists the fixed pages when the API is down", async () => {
     const entries = await collectSitemapEntries(async () => {
       throw new Error("down");

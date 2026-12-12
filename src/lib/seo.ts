@@ -148,7 +148,7 @@ export async function collectSitemapEntries(fetchJson: FetchJson): Promise<Sitem
         })),
     ),
     safely(async () =>
-      list(await fetchJson("/current-affairs?limit=5000"))
+      list(await fetchJson("/current-affairs?limit=5000&fields=summary"))
         .filter((a) => idOf(a._id))
         .map((a) => ({
           path: `/current-affairs/${idOf(a._id)}`,
