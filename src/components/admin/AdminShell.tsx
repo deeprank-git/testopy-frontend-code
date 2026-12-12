@@ -70,7 +70,7 @@ export function AdminShell() {
 
   const logOut = () => {
     authService.logout();
-    navigate({ to: "/admin-login" });
+    navigate({ to: "/auth", search: { mode: "login" } });
   };
 
   const isActive = (item: NavItem) =>
