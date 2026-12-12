@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
@@ -25,9 +25,19 @@ import * as currentAffairsService from "@/services/currentAffairsService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { formatCount } from "@/lib/stats";
-import { withCanonical } from "@/lib/page-meta";
+import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+
+// Public endpoint as of 2026-07-28 — no auth needed. List cards only, without
+// each article's full text. Loaded by the route loader too, so the server sends the page filled in
+// (lib/page-meta.ts).
+const articlesQuery = queryOptions({
+  queryKey: ["public-current-affairs"],
+  queryFn: () => currentAffairsService.getCurrentAffairs({ limit: 100, fields: "summary" }),
+  staleTime: DETAIL_STALE_MS,
+});
 
 export const Route = createFileRoute("/current-affairs")({
+  loader: ({ context: { queryClient } }) => prefetchPageData(queryClient, [articlesQuery]),
   head: () =>
     withCanonical("/current-affairs", {
       meta: [
@@ -72,11 +82,7 @@ function CADashboard() {
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [showAllNews, setShowAllNews] = useState(false);
 
-  // Public endpoint as of 2026-07-28 — no auth needed, fetched for every visitor.
-  const { data: caRes } = useQuery({
-    queryKey: ["public-current-affairs"],
-    queryFn: () => currentAffairsService.getCurrentAffairs({ limit: 100 }),
-  });
+  const { data: caRes } = useQuery(articlesQuery);
   const ca = unwrapList<any>(caRes);
   const bookmarkSet = new Set(bookmarkedIds);
 

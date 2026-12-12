@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { Bell, CalendarDays, ChevronRight, ExternalLink, FileText, GraduationCap, Newspaper } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +21,7 @@ import { isPublishedVisible } from "@/lib/publish";
 import * as examAlertService from "@/services/examAlertService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as mediaService from "@/services/mediaService";
-import { withCanonical } from "@/lib/page-meta";
+import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
 
 // Public exam alerts page (footer "Exam Alerts"). Everything here is real
 // data: upcoming alerts from GET /exam-alerts (public, auth optional) and
@@ -31,7 +31,25 @@ import { withCanonical } from "@/lib/page-meta";
 const UPCOMING_LIMIT = 10;
 const POPULAR_LIMIT = 6;
 
+// Loaded by the route loader too, so the server sends the page filled in
+// (lib/page-meta.ts). "Today" is the viewer's day; the production server runs
+// in the visitors' time zone (ecosystem.config.cjs) so both agree.
+const upcomingAlertsQuery = (today: string) =>
+  queryOptions({
+    queryKey: ["exam-info", "upcoming-alerts", today],
+    queryFn: () =>
+      examAlertService.getExamAlerts({ status: "upcoming", today, page: 1, limit: UPCOMING_LIMIT }),
+    staleTime: DETAIL_STALE_MS,
+  });
+const popularSeriesQuery = queryOptions({
+  queryKey: ["exam-info", "series"],
+  queryFn: () => testSeriesService.getTestSeries({ isPublished: true, isActive: true }),
+  staleTime: DETAIL_STALE_MS,
+});
+
 export const Route = createFileRoute("/exam-info")({
+  loader: ({ context: { queryClient } }) =>
+    prefetchPageData(queryClient, [upcomingAlertsQuery(localYmd(new Date())), popularSeriesQuery]),
   head: () =>
     withCanonical("/exam-info", {
       meta: [
@@ -63,17 +81,10 @@ const QUICK_LINKS = [
 function ExamInfoPage() {
   const today = localYmd(new Date());
 
-  const alertsQuery = useQuery({
-    queryKey: ["exam-info", "upcoming-alerts", today],
-    queryFn: () =>
-      examAlertService.getExamAlerts({ status: "upcoming", today, page: 1, limit: UPCOMING_LIMIT }),
-  });
+  const alertsQuery = useQuery(upcomingAlertsQuery(today));
   const alerts = unwrapList<ExamAlert>(alertsQuery.data);
 
-  const seriesQuery = useQuery({
-    queryKey: ["exam-info", "series"],
-    queryFn: () => testSeriesService.getTestSeries({ isPublished: true, isActive: true }),
-  });
+  const seriesQuery = useQuery(popularSeriesQuery);
   const popular = unwrapList<SeriesLite>(seriesQuery.data).filter(isPublishedVisible).slice(0, POPULAR_LIMIT);
 
   return (

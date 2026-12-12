@@ -1,13 +1,30 @@
 import axiosClient from "@/api/axiosClient";
 
-export async function getCurrentAffairs(params?: { date?: string; category?: string; q?: string; limit?: number; isPublished?: boolean }) {
+// fields: "summary" leaves out each article's full content (list cards only).
+export async function getCurrentAffairs(params?: {
+  date?: string;
+  category?: string;
+  q?: string;
+  limit?: number;
+  isPublished?: boolean;
+  fields?: "summary";
+}) {
   const res = await axiosClient.get("/current-affairs", { params });
   return res.data;
 }
 
-export async function getCurrentAffairById(id: string) {
-  const res = await axiosClient.get(`/current-affairs/${id}`);
+// countView: false fetches without counting a view; the public article page
+// counts it separately (countCurrentAffairView).
+export async function getCurrentAffairById(id: string, { countView = true } = {}) {
+  const res = await axiosClient.get(`/current-affairs/${id}`, {
+    params: countView ? undefined : { countView: false },
+  });
   return res.data;
+}
+
+/** Counts one view of a published article. */
+export async function countCurrentAffairView(id: string) {
+  await axiosClient.post(`/current-affairs/${id}/view`);
 }
 
 // Fire-and-forget streak ping — call once per article-view mount, never

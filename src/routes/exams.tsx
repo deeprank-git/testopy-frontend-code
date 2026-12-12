@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState, useEffect } from "react";
 import { ChevronRight, Search, BookOpen, FileText, ClipboardList, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -16,13 +16,35 @@ import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries } from "@/lib/categories";
-import { withCanonical } from "@/lib/page-meta";
+import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+
+// Loaded by the route loader too, so the server sends the page filled in
+// (lib/page-meta.ts).
+const EXAMS_QUERIES = {
+  categories: queryOptions({
+    queryKey: ["exams-categories"],
+    queryFn: () => categoryService.getCategories(),
+    staleTime: DETAIL_STALE_MS,
+  }),
+  series: queryOptions({
+    queryKey: ["exams-series"],
+    queryFn: () => testSeriesService.getTestSeries({ isPublished: true, isActive: true }),
+    staleTime: DETAIL_STALE_MS,
+  }),
+  tests: queryOptions({
+    queryKey: ["exams-tests"],
+    queryFn: () => testService.getTests({ isPublished: true, isActive: true }),
+    staleTime: DETAIL_STALE_MS,
+  }),
+};
 
 export const Route = createFileRoute("/exams")({
   // `q` is optional so plain <Link to="/exams"> works without a search object.
   validateSearch: (search: Record<string, unknown>): { q?: string } => ({
     q: typeof search.q === "string" ? search.q : undefined,
   }),
+  loader: ({ context: { queryClient } }) =>
+    prefetchPageData(queryClient, Object.values(EXAMS_QUERIES)),
   head: () =>
     withCanonical("/exams", {
       meta: [
@@ -49,10 +71,7 @@ function ExamsPage() {
   const { hash } = useLocation();
   const appliedHash = useRef<string | null>(null);
 
-  const { data: categoriesRes, isLoading: loadingCats } = useQuery({
-    queryKey: ["exams-categories"],
-    queryFn: () => categoryService.getCategories(),
-  });
+  const { data: categoriesRes, isLoading: loadingCats } = useQuery(EXAMS_QUERIES.categories);
   const allCategories = useMemo(
     () => [...unwrapList<any>(categoriesRes)].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     [categoriesRes],
@@ -62,10 +81,7 @@ function ExamsPage() {
   // hide their test series/tests below, with no extra category-level flag needed.
   const activeCategoryIds = useMemo(() => new Set(allCategories.map((c) => c._id)), [allCategories]);
 
-  const { data: seriesRes, isLoading: loadingSeries } = useQuery({
-    queryKey: ["exams-series"],
-    queryFn: () => testSeriesService.getTestSeries({ isPublished: true, isActive: true }),
-  });
+  const { data: seriesRes, isLoading: loadingSeries } = useQuery(EXAMS_QUERIES.series);
   const allSeries = unwrapList<any>(seriesRes);
   const series = useMemo(
     () =>
@@ -77,10 +93,7 @@ function ExamsPage() {
   // Only categories with at least one published exam are listed.
   const categories = useMemo(() => categoriesWithSeries(allCategories, series), [allCategories, series]);
 
-  const { data: testsRes, isLoading: loadingTests } = useQuery({
-    queryKey: ["exams-tests"],
-    queryFn: () => testService.getTests({ isPublished: true, isActive: true }),
-  });
+  const { data: testsRes, isLoading: loadingTests } = useQuery(EXAMS_QUERIES.tests);
   const allTests = unwrapList<any>(testsRes);
   const visibleSeriesIds = useMemo(() => new Set(series.map((s) => s._id)), [series]);
   const visibleTests = useMemo(

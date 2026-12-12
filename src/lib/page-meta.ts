@@ -7,6 +7,7 @@
 // (router.tsx), so search engines get the full page and the browser doesn't
 // fetch it again; on in-app navigation the loader fills the cache before the
 // page shows. head() is built from what the loader returns.
+import type { QueryClient } from "@tanstack/react-query";
 import { resolveCurrentAffairsImageUrl, resolveMediaUrl } from "@/services/mediaService";
 import { ALERT_TYPE_META, formatAlertDate, type ExamAlert } from "@/lib/exam-alerts";
 
@@ -15,9 +16,8 @@ import { ALERT_TYPE_META, formatAlertDate, type ExamAlert } from "@/lib/exam-ale
 export const SITE_ORIGIN = "https://testopy.com";
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 
-// Detail queries loaded by a route loader stay fresh this long, so the page's
-// own useQuery doesn't fetch again right after (which would also count a
-// second view of an article or PDF).
+// Queries loaded by a route loader stay fresh this long, so the page's own
+// useQuery doesn't fetch the same data again right after.
 export const DETAIL_STALE_MS = 60 * 1000;
 
 // A loader waits this long for the API; after that the page renders with the
@@ -90,7 +90,13 @@ export const jsonLdScripts = (items: JsonLd[]) =>
     ),
   }));
 
-/** head() result for one page. Without an image the root's default preview applies. */
+// Formats every sharing app displays (WebP and SVG are not shown by some).
+const SHAREABLE_IMAGE = /\.(png|jpe?g|gif)(\?|#|$)/i;
+
+/**
+ * head() result for one page. Without an image, or with one in another format,
+ * the root's default preview applies.
+ */
 export function pageHead({
   title,
   description,
@@ -116,7 +122,7 @@ export function pageHead({
       { name: "twitter:description", content: description },
     );
   }
-  if (image) {
+  if (image && SHAREABLE_IMAGE.test(image)) {
     meta.push({ property: "og:image", content: image }, { name: "twitter:image", content: image });
   }
   if (noindex) meta.push({ name: "robots", content: "noindex" });
@@ -147,6 +153,29 @@ export async function loadHeadData<T>(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * List pages: loads the page's queries (the same options its useQuery calls
+ * use) into the cache, so the server sends the lists with the HTML. Never
+ * throws; a query that fails or is slower than `timeoutMs` is left to the
+ * page, which loads it in the browser.
+ */
+export async function prefetchPageData(
+  queryClient: QueryClient,
+  // queryOptions(...) results of any data type.
+  queries: readonly { queryKey: readonly unknown[]; queryFn?: unknown }[],
+  timeoutMs = HEAD_DATA_TIMEOUT_MS,
+): Promise<void> {
+  type Options = Parameters<QueryClient["ensureQueryData"]>[0];
+  await loadHeadData(async () => {
+    await Promise.allSettled(
+      queries.map((q) =>
+        queryClient.ensureQueryData({ ...(q as Options), revalidateIfStale: true }),
+      ),
+    );
+    return true;
+  }, timeoutMs);
 }
 
 export function breadcrumbJsonLd(items: { name: string; path: string }[]): JsonLd {

@@ -229,12 +229,20 @@ NITRO_PRESET=node-server npm run build
 pm2 restart govt-frontend
 ```
 
+After a change to `ecosystem.config.cjs` (its `env`, e.g. `TZ` or `SITE_URL`),
+restart from the file instead, or PM2 keeps the old values:
+
+```bash
+pm2 restart ecosystem.config.cjs --update-env
+```
+
 ---
 
 ## Notes
 
 - **Cloudflare preset vs node-server**: The default build (`npm run build` without `NITRO_PRESET`) targets Cloudflare Workers and produces an incompatible bundle. Always set `NITRO_PRESET=node-server` on the VPS. You can also export it for the session (`export NITRO_PRESET=node-server`) to avoid repeating it.
 - **`VITE_API_BASE_URL` must be set before building** — Vite bakes it into the client bundle at build time. If the backend URL ever changes, update `.env` and rebuild.
+- **`TZ=Asia/Kolkata`** (PM2 env): pages are rendered on the server and then taken over in the browser; dates such as "today" must come out the same in both, so the server uses the visitors' time zone.
 - **`SITE_URL`** (PM2 env, read at runtime): the public address used in `/sitemap.xml` and `/robots.txt`. Without it, they use the address the visitor came in on, which could be `www.testopy.com`. Submit `https://testopy.com/sitemap.xml` in Google Search Console after deploying.
 - **Static assets**: Nitro's `node-server` serves `.output/public/` directly — no separate static file location needed in Nginx.
 - **PM2 `interpreter: "node"`**: Runs the `.mjs` output with the system Node binary directly.

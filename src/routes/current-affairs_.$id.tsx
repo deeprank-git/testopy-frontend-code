@@ -9,15 +9,15 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ArticleDetail } from "@/components/site/ArticleDetail";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
+import { useCountView } from "@/hooks/use-count-view";
 import { DETAIL_STALE_MS, articleSeo, loadHeadData, pageHead } from "@/lib/page-meta";
 
-// Public endpoint as of 2026-07-28 — no auth needed. The backend increments the
-// article's view count on every successful fetch, so it is fetched once per
-// visit (the loader) and kept fresh briefly so the page doesn't fetch it again.
+// Public endpoint as of 2026-07-28 — no auth needed. Fetched without counting a
+// view; the page counts one view once it's open (useCountView below).
 const articleQuery = (id: string) =>
   queryOptions({
     queryKey: ["public-current-affair", id],
-    queryFn: () => currentAffairsService.getCurrentAffairById(id),
+    queryFn: () => currentAffairsService.getCurrentAffairById(id, { countView: false }),
     staleTime: DETAIL_STALE_MS,
   });
 
@@ -45,16 +45,21 @@ function CurrentAffairDetailPage() {
 
   const { data: res, isLoading, isError, error, refetch, isFetching } = useQuery({
     ...articleQuery(id),
-    // Refocusing the browser tab shouldn't silently re-fetch (and re-count a view).
     refetchOnWindowFocus: false,
     retry: (failureCount, err: any) => err?.response?.status !== 404 && failureCount < 2,
   });
   const article = unwrapItem<any>(res);
+  useCountView(id, !!article, currentAffairsService.countCurrentAffairView);
   const notFound = (error as any)?.response?.status === 404;
 
   const { data: moreRes } = useQuery({
     queryKey: ["public-current-affair-more", article?.category, id],
-    queryFn: () => currentAffairsService.getCurrentAffairs({ category: article.category, limit: 6 }),
+    queryFn: () =>
+      currentAffairsService.getCurrentAffairs({
+        category: article.category,
+        limit: 6,
+        fields: "summary",
+      }),
     enabled: !!article?.category,
   });
   const more = unwrapList<any>(moreRes).filter((a) => a._id !== id).slice(0, 4);

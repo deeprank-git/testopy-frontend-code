@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { FileText, Search, SlidersHorizontal } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -30,10 +30,22 @@ import {
   type PdfSort,
 } from "@/lib/pdfs";
 import * as pdfService from "@/services/pdfService";
-import { withCanonical } from "@/lib/page-meta";
+import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+
+// Loaded by the route loader too, so the server sends the page filled in
+// (lib/page-meta.ts).
+const pdfListQuery = (search: PdfSearch) =>
+  queryOptions({
+    queryKey: ["public-pdfs", search],
+    queryFn: () => pdfService.listPdfs(search),
+    staleTime: DETAIL_STALE_MS,
+  });
 
 export const Route = createFileRoute("/pdfs")({
   validateSearch: (search: Record<string, unknown>): PdfSearch => parsePdfSearch(search),
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps, context: { queryClient } }) =>
+    prefetchPageData(queryClient, [pdfListQuery(deps)]),
   head: () =>
     withCanonical("/pdfs", {
       meta: [
@@ -70,8 +82,7 @@ function PdfsPage() {
   }, [search.q]);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["public-pdfs", search],
-    queryFn: () => pdfService.listPdfs(search),
+    ...pdfListQuery(search),
     placeholderData: keepPreviousData,
   });
 

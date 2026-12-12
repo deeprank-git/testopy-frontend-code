@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { QueryClient } from "@tanstack/react-query";
 import {
   alertSeo,
   articleSeo,
@@ -11,6 +12,7 @@ import {
   pageSeo,
   pdfSeo,
   plainExcerpt,
+  prefetchPageData,
   typingSeo,
 } from "./page-meta";
 
@@ -61,6 +63,16 @@ describe("pageHead", () => {
   it("encodes non-ASCII paths in the canonical URL", () => {
     const head = pageHead({ title: "x", path: "/pdfs/সাধারণ" });
     expect(head.links[0].href).toBe(`https://testopy.com/pdfs/${encodeURIComponent("সাধারণ")}`);
+  });
+  it("uses only images sharing apps display (PNG, JPEG, GIF)", () => {
+    const img = (image: string) =>
+      metaContent(pageHead({ title: "x", path: "/x", image }), "og:image");
+    expect(img("https://api.testopy.com/uploads/a.webp")).toBeUndefined();
+    expect(img("https://api.testopy.com/uploads/a.svg")).toBeUndefined();
+    expect(img("https://api.testopy.com/uploads/a.JPG")).toBe(
+      "https://api.testopy.com/uploads/a.JPG",
+    );
+    expect(img("https://x.in/a.jpeg?w=800")).toBe("https://x.in/a.jpeg?w=800");
   });
   it("leaves out the image (root default applies) and adds noindex when asked", () => {
     const head = pageHead({ title: "Not found", path: "/pdfs/x", noindex: true });
@@ -190,5 +202,32 @@ describe("alertSeo", () => {
   it("uses the description, else a generated one", () => {
     expect(alertSeo({ ...alert, description: "Download now" }).description).toBe("Download now");
     expect(alertSeo(alert).description).toMatch(/admit card on 20 Dec 2026/);
+  });
+});
+
+describe("prefetchPageData", () => {
+  it("loads every query into the cache and ignores failures", async () => {
+    const qc = new QueryClient();
+    await prefetchPageData(qc, [
+      { queryKey: ["a"], queryFn: async () => 1 },
+      {
+        queryKey: ["b"],
+        queryFn: async () => {
+          throw new Error("down");
+        },
+      },
+    ]);
+    expect(qc.getQueryData(["a"])).toBe(1);
+    expect(qc.getQueryData(["b"])).toBeUndefined();
+  });
+  it("stops waiting after the timeout", async () => {
+    const qc = new QueryClient();
+    const started = Date.now();
+    await prefetchPageData(
+      qc,
+      [{ queryKey: ["slow"], queryFn: () => new Promise((r) => setTimeout(() => r(1), 500)) }],
+      20,
+    );
+    expect(Date.now() - started).toBeLessThan(400);
   });
 });
