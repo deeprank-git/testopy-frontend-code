@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import authImg from "@/assets/auth-illustration.png";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { formatCount } from "@/lib/stats";
+import { normalizeMobile } from "@/lib/mobile";
 
 const search = z.object({
   mode: z.enum(["login", "signup"]).optional(),
@@ -388,11 +389,14 @@ function SignupForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const mobileNumber = normalizeMobile(mobile);
+    if (!mobile.trim()) return toast.error("Please enter your mobile number");
+    if (!mobileNumber) return toast.error("Please enter a valid 10-digit mobile number");
     if (password !== confirm) return toast.error("Passwords don't match");
     if (!accept) return toast.error("Please accept the Terms");
     setLoading(true);
     try {
-      const res = await authService.register({ name: fullName, email, mobile: mobile || undefined, password });
+      const res = await authService.register({ name: fullName, email, mobile: mobileNumber, password });
       setAuth(res.token, res.user);
       toast.success("Account created");
       navigate({ to: (redirect as never) ?? "/dashboard" });
@@ -431,13 +435,17 @@ function SignupForm() {
           />
         </div>
         <div>
-          <Label htmlFor="mobile">Mobile Number (optional)</Label>
+          <Label htmlFor="mobile">Mobile Number</Label>
           <Input
             id="mobile"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            required
+            maxLength={16}
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
-            placeholder="Enter your mobile number"
+            placeholder="10-digit mobile number"
           />
         </div>
         <div>
