@@ -130,8 +130,9 @@ export function SeriesDrawer({
         name: form.name.trim(),
         description: form.description.trim(),
         category: categoryId,
-        isPaid: form.isPaid,
-        price: form.isPaid ? Number(form.price) || 0 : 0,
+        // Everything is free for now (see the hidden Pricing section).
+        isPaid: false,
+        price: 0,
         isPopular: form.isPopular,
         marksPerQuestion: Number(form.marksPerQuestion) || 1,
         negativeMarking: form.negativeMarking,
@@ -219,6 +220,9 @@ export function SeriesDrawer({
 
       <Separator />
 
+      {/*
+        Hidden while everything is free: there are no payments, so a paid
+        series couldn't be bought. Saving sets isPaid false and price 0.
       <FieldGroup title="Pricing">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -247,6 +251,7 @@ export function SeriesDrawer({
       </FieldGroup>
 
       <Separator />
+      */}
 
       <FieldGroup title="Home page">
         <div className="flex items-center justify-between gap-4">

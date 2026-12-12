@@ -174,8 +174,8 @@ function HomePage() {
   });
   const latestPdfs = (pdfRes?.data ?? []).slice(0, HOME_ROW_CARDS);
 
-  // GET /api/tests is public — the service/API has no isPaid query param, so
-  // "free" is filtered client-side; sorted by attempts to surface the most
+  // GET /api/tests is public. Every test is free for now (no payments), so
+  // none are filtered out as paid; sorted by attempts to surface the most
   // popular ones as "Popular Mock Tests".
   const { data: freeTestsRes } = useQuery({
     queryKey: ["home-free-tests"],
@@ -184,7 +184,7 @@ function HomePage() {
   const visibleSeriesIds = new Set(series.map((s) => s._id));
   const seriesById = new Map(series.map((s) => [s._id, s]));
   const freeTests = unwrapList<any>(freeTestsRes)
-    .filter((t) => isPublishedVisible(t) && !t.isPaid && visibleSeriesIds.has(typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries))
+    .filter((t) => isPublishedVisible(t) && visibleSeriesIds.has(typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries))
     .sort((a, b) => (b.attemptsCount ?? 0) - (a.attemptsCount ?? 0))
     .slice(0, HOME_ROW_CARDS);
 

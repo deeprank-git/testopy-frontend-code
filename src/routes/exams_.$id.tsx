@@ -332,7 +332,7 @@ function TestSeriesDetailPage() {
                           )}
                           <div className="flex-1 min-w-0">
                             <Badge variant="outline" className="text-[10px] mb-1.5 bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-50">
-                              {t.isPaid ? "PAID" : "FREE"}
+                              FREE
                             </Badge>
                             <div className="font-bold text-sm leading-snug">{t.title}</div>
                           </div>
@@ -380,7 +380,7 @@ function TestSeriesDetailPage() {
                           )}
                           <div className="flex-1 min-w-0">
                             <Badge variant="outline" className="text-[10px] mb-1.5 bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-50">
-                              {t.isPaid ? "PAID" : "FREE"}
+                              FREE
                             </Badge>
                             <div className="font-bold text-sm leading-snug">{t.title}</div>
                           </div>
