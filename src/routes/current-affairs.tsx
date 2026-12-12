@@ -25,16 +25,25 @@ import * as currentAffairsService from "@/services/currentAffairsService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { formatCount } from "@/lib/stats";
+import { withCanonical } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/current-affairs")({
-  head: () => ({
-    meta: [
-      { title: "Current Affairs — SSC, Banking, UPSC | Testopy" },
-      { name: "description", content: "Stay updated with the latest current affairs for SSC, Banking, Railways, UPSC, State PSC, Defence and other government exams." },
-      { property: "og:title", content: "Latest Current Affairs — Testopy" },
-      { property: "og:description", content: "Daily news, categories and trending topics for government exam aspirants." },
-    ],
-  }),
+  head: () =>
+    withCanonical("/current-affairs", {
+      meta: [
+        { title: "Current Affairs — SSC, Banking, UPSC | Testopy" },
+        {
+          name: "description",
+          content:
+            "Stay updated with the latest current affairs for SSC, Banking, Railways, UPSC, State PSC, Defence and other government exams.",
+        },
+        { property: "og:title", content: "Latest Current Affairs — Testopy" },
+        {
+          property: "og:description",
+          content: "Daily news, categories and trending topics for government exam aspirants.",
+        },
+      ],
+    }),
   component: CADashboard,
 });
 

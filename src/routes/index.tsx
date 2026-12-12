@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
@@ -35,11 +35,18 @@ import {
   TypingHomeCard,
 } from "@/components/site/home/HomeCards";
 import { toast } from "sonner";
+import {
+  ORGANIZATION_JSON_LD,
+  WEBSITE_JSON_LD,
+  jsonLdScripts,
+  withCanonical,
+} from "@/lib/page-meta";
 
 export const Route = createFileRoute("/")({
-  // localStorage isn't available during SSR, so this check only runs
-  // client-side — same reasoning as _authenticated/route.tsx's ssr:false.
-  ssr: false,
+  // Logged-in visitors go to their dashboard. The session lives in
+  // localStorage, so on the server this never redirects (the page is
+  // server-rendered for search engines); a fresh page load in the browser is
+  // redirected by HomePage's effect instead.
   beforeLoad: () => {
     const token = getToken();
     const user = getUser();
@@ -47,21 +54,23 @@ export const Route = createFileRoute("/")({
       throw redirect({ to: "/dashboard" });
     }
   },
-  head: () => ({
-    meta: [
-      { title: "Testopy — Your Journey to a Government Job Starts Here" },
-      {
-        name: "description",
-        content:
-          "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
-      },
-      { property: "og:title", content: "Testopy — Prepare. Practice. Succeed." },
-      {
-        property: "og:description",
-        content: "Prepare with mock tests, previous year papers, current affairs and analytics.",
-      },
-    ],
-  }),
+  head: () =>
+    withCanonical("/", {
+      meta: [
+        { title: "Testopy — Your Journey to a Government Job Starts Here" },
+        {
+          name: "description",
+          content:
+            "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
+        },
+        { property: "og:title", content: "Testopy — Prepare. Practice. Succeed." },
+        {
+          property: "og:description",
+          content: "Prepare with mock tests, previous year papers, current affairs and analytics.",
+        },
+      ],
+      scripts: jsonLdScripts([ORGANIZATION_JSON_LD, WEBSITE_JSON_LD]),
+    }),
   component: HomePage,
 });
 
@@ -127,6 +136,11 @@ const HOME_ROW_CARDS = 3;
 function HomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  // See beforeLoad: the server can't see the session, so redirect here.
+  useEffect(() => {
+    if (getToken() && getUser()) navigate({ to: "/dashboard", replace: true });
+  }, [navigate]);
   const [activeCat, setActiveCat] = useState<string | null>(null);
 
   // Both endpoints are public — no token sent, works for anonymous visitors.

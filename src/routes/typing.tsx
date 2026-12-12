@@ -20,6 +20,7 @@ import {
 } from "@/lib/typing/types";
 import { listTypingTests } from "@/services/typingService";
 import { cn } from "@/lib/utils";
+import { withCanonical } from "@/lib/page-meta";
 
 const PAGE_SIZE = 12;
 
@@ -30,21 +31,22 @@ export const Route = createFileRoute("/typing")({
     const page = Number(search.page);
     return { ...parseTypingSearch(search), ...(page > 1 ? { page: Math.floor(page) } : {}) };
   },
-  head: () => ({
-    meta: [
-      { title: "Typing Test — English, Hindi (Remington / Inscript) & Bengali | Testopy" },
-      {
-        name: "description",
-        content:
-          "Free online typing tests for SSC, court, police and WB exams: English, Hindi Remington GAIL and Inscript, and Bengali Inscript, with exam-style scoring and leaderboards.",
-      },
-      { property: "og:title", content: "Typing Test — Testopy" },
-      {
-        property: "og:description",
-        content: "Practise typing at exam speed in English, Hindi and Bengali.",
-      },
-    ],
-  }),
+  head: () =>
+    withCanonical("/typing", {
+      meta: [
+        { title: "Typing Test — English, Hindi (Remington / Inscript) & Bengali | Testopy" },
+        {
+          name: "description",
+          content:
+            "Free online typing tests for SSC, court, police and WB exams: English, Hindi Remington GAIL and Inscript, and Bengali Inscript, with exam-style scoring and leaderboards.",
+        },
+        { property: "og:title", content: "Typing Test — Testopy" },
+        {
+          property: "og:description",
+          content: "Practise typing at exam speed in English, Hindi and Bengali.",
+        },
+      ],
+    }),
   component: TypingListPage,
 });
 

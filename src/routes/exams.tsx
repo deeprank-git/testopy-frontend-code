@@ -16,20 +16,29 @@ import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries } from "@/lib/categories";
+import { withCanonical } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/exams")({
   // `q` is optional so plain <Link to="/exams"> works without a search object.
   validateSearch: (search: Record<string, unknown>): { q?: string } => ({
     q: typeof search.q === "string" ? search.q : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "All Government Exams — Testopy" },
-      { name: "description", content: "Browse government exams across SSC, Banking, Railways, UPSC and more — free mock tests, previous year papers and exam details." },
-      { property: "og:title", content: "All Government Exams — Testopy" },
-      { property: "og:description", content: "Find the right exam, syllabus and free mock tests." },
-    ],
-  }),
+  head: () =>
+    withCanonical("/exams", {
+      meta: [
+        { title: "All Government Exams — Testopy" },
+        {
+          name: "description",
+          content:
+            "Browse government exams across SSC, Banking, Railways, UPSC and more — free mock tests, previous year papers and exam details.",
+        },
+        { property: "og:title", content: "All Government Exams — Testopy" },
+        {
+          property: "og:description",
+          content: "Find the right exam, syllabus and free mock tests.",
+        },
+      ],
+    }),
   component: ExamsPage,
 });
 

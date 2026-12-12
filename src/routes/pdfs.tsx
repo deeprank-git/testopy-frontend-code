@@ -30,21 +30,23 @@ import {
   type PdfSort,
 } from "@/lib/pdfs";
 import * as pdfService from "@/services/pdfService";
+import { withCanonical } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/pdfs")({
   validateSearch: (search: Record<string, unknown>): PdfSearch => parsePdfSearch(search),
-  head: () => ({
-    meta: [
-      { title: "Free Study Material — Previous Papers, Mock Tests & Notes | Testopy" },
-      {
-        name: "description",
-        content:
-          "Download free study material for SSC, Banking, Railway, WBPSC, Police and other government exams: previous year papers, mock tests, GK and current affairs in English, Hindi and Bengali.",
-      },
-      { property: "og:title", content: "Study Material — Testopy" },
-      { property: "og:description", content: "Free study material for competitive exams." },
-    ],
-  }),
+  head: () =>
+    withCanonical("/pdfs", {
+      meta: [
+        { title: "Free Study Material — Previous Papers, Mock Tests & Notes | Testopy" },
+        {
+          name: "description",
+          content:
+            "Download free study material for SSC, Banking, Railway, WBPSC, Police and other government exams: previous year papers, mock tests, GK and current affairs in English, Hindi and Bengali.",
+        },
+        { property: "og:title", content: "Study Material — Testopy" },
+        { property: "og:description", content: "Free study material for competitive exams." },
+      ],
+    }),
   component: PdfsPage,
 });
 
