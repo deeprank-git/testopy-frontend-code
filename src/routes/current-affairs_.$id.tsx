@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, AlertTriangle, FileQuestion, RotateCcw } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,17 +9,27 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ArticleDetail } from "@/components/site/ArticleDetail";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
-import { articleSeo, loadHeadData, pageHead } from "@/lib/page-meta";
+import { DETAIL_STALE_MS, articleSeo, loadHeadData, pageHead } from "@/lib/page-meta";
+
+// Public endpoint as of 2026-07-28 — no auth needed. The backend increments the
+// article's view count on every successful fetch, so it is fetched once per
+// visit (the loader) and kept fresh briefly so the page doesn't fetch it again.
+const articleQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["public-current-affair", id],
+    queryFn: () => currentAffairsService.getCurrentAffairById(id),
+    staleTime: DETAIL_STALE_MS,
+  });
 
 export const Route = createFileRoute("/current-affairs_/$id")({
-  // Page title and preview from the article, read on the server without
-  // counting a view (lib/page-meta.ts); the browser's fetch below counts it.
-  loader: ({ params }) =>
+  // Loads the article into the query cache for the page below, and builds the
+  // page title and structured data from it (lib/page-meta.ts).
+  loader: ({ params, context: { queryClient } }) =>
     loadHeadData(async () => {
       const article = unwrapItem<Record<string, unknown>>(
-        await currentAffairsService.getCurrentAffairById(params.id, { countView: false }),
+        await queryClient.ensureQueryData({ ...articleQuery(params.id), revalidateIfStale: true }),
       );
-      return article ? articleSeo(article) : null;
+      return article ? articleSeo(article, `/current-affairs/${params.id}`) : null;
     }),
   head: ({ loaderData, params }) =>
     pageHead({
@@ -33,14 +43,9 @@ export const Route = createFileRoute("/current-affairs_/$id")({
 function CurrentAffairDetailPage() {
   const { id } = Route.useParams();
 
-  // Public endpoint as of 2026-07-28 — no auth needed, fetched for every visitor.
   const { data: res, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["public-current-affair", id],
-    queryFn: () => currentAffairsService.getCurrentAffairById(id),
-    // The backend increments the article's view count on every successful
-    // fetch — a genuine navigation to this page is a real "view" and should
-    // still fetch fresh, but merely refocusing the browser tab shouldn't
-    // silently re-fetch (and re-increment) in the background.
+    ...articleQuery(id),
+    // Refocusing the browser tab shouldn't silently re-fetch (and re-count a view).
     refetchOnWindowFocus: false,
     retry: (failureCount, err: any) => err?.response?.status !== 404 && failureCount < 2,
   });

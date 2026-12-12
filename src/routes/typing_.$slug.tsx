@@ -1,15 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site/SiteShell";
 import { TypingDetails } from "@/components/site/typing/TypingDetails";
+import { typingTestQuery } from "@/lib/typing/queries";
 import { loadHeadData, pageHead, typingSeo } from "@/lib/page-meta";
-import { getTypingTest } from "@/services/typingService";
 
 export const Route = createFileRoute("/typing_/$slug")({
-  // Page title and preview from the test, read on the server (lib/page-meta.ts).
-  loader: ({ params }) =>
+  // Loads the test into the query cache for the page below, and builds the
+  // page title from it (lib/page-meta.ts).
+  loader: ({ params, context: { queryClient } }) =>
     loadHeadData(async () => {
-      const test = await getTypingTest(params.slug);
-      return test ? typingSeo(test) : null;
+      const test = await queryClient.ensureQueryData({
+        ...typingTestQuery(params.slug),
+        revalidateIfStale: true,
+      });
+      return test ? typingSeo(test, `/typing/${params.slug}`) : null;
     }),
   head: ({ loaderData, params }) =>
     pageHead({

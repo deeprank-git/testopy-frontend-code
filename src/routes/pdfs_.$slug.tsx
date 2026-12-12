@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { ArrowLeft, CalendarDays, Download, Eye, FileText, Share2 } from "lucide-react";
@@ -22,16 +21,27 @@ import {
   type PdfItem,
 } from "@/lib/pdfs";
 import * as pdfService from "@/services/pdfService";
-import { loadHeadData, pageHead, pdfSeo } from "@/lib/page-meta";
+import { DETAIL_STALE_MS, loadHeadData, pageHead, pdfSeo } from "@/lib/page-meta";
 import { resolveMediaUrl } from "@/services/mediaService";
 
+// The backend counts a view per fetch, so it is fetched once per visit (the
+// loader) and kept fresh briefly so the page doesn't fetch it again.
+const pdfQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["public-pdf", slug],
+    queryFn: () => pdfService.getPdf(slug),
+    staleTime: DETAIL_STALE_MS,
+  });
+
 export const Route = createFileRoute("/pdfs_/$slug")({
-  // Page title and preview from the PDF, read on the server without counting
-  // a view (lib/page-meta.ts); the browser's fetch below counts it.
-  loader: ({ params }) =>
+  // Loads the PDF into the query cache for the page below, and builds the
+  // page title from it (lib/page-meta.ts).
+  loader: ({ params, context: { queryClient } }) =>
     loadHeadData(async () => {
-      const pdf = unwrapItem<PdfItem>(await pdfService.getPdf(params.slug, { countView: false }));
-      return pdf ? pdfSeo(pdf) : null;
+      const pdf = unwrapItem<PdfItem>(
+        await queryClient.ensureQueryData({ ...pdfQuery(params.slug), revalidateIfStale: true }),
+      );
+      return pdf ? pdfSeo(pdf, `/pdfs/${params.slug}`) : null;
     }),
   head: ({ loaderData, params }) =>
     pageHead({
@@ -55,19 +65,14 @@ function PdfDetailPage() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["public-pdf", slug],
-    queryFn: () => pdfService.getPdf(slug),
-    // The backend counts a view per fetch — don't re-fetch just because the tab regained focus.
+    ...pdfQuery(slug),
+    // Don't re-fetch (and re-count a view) just because the tab regained focus.
     refetchOnWindowFocus: false,
     retry: (failureCount, err) => (err as ApiError)?.response?.status !== 404 && failureCount < 2,
   });
   const pdf = unwrapItem<PdfItem>(res);
   const related: PdfItem[] = Array.isArray(res?.related) ? res.related : [];
   const notFound = (error as ApiError | null)?.response?.status === 404;
-
-  useEffect(() => {
-    if (pdf?.title) document.title = `${pdf.title} | Testopy`;
-  }, [pdf?.title]);
 
   const share = async () => {
     const url = window.location.href;
