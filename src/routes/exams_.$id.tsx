@@ -254,6 +254,8 @@ function TestSeriesDetailPage() {
               </div>
             </Card>
 
+            {/* Important Dates belong to the Overview tab only. */}
+            {activeSection === "overview" && (
             <Card className="p-5 lg:p-6">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="font-display font-bold text-lg">Important Dates</h2>
@@ -277,6 +279,7 @@ function TestSeriesDetailPage() {
                 </div>
               )}
             </Card>
+            )}
 
             {activeSection === "overview" && (
               <Card className="p-5 lg:p-6">
