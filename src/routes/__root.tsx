@@ -12,6 +12,7 @@ import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { MaintenanceGate } from "../components/site/MaintenanceGate";
 
 
 function NotFoundComponent() {
@@ -74,6 +75,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+// Social preview image (public/og-image.png, 1200×630). Crawlers need an
+// absolute URL, and head() also runs in the browser, so the domain is fixed.
+const OG_IMAGE = "https://testopy.com/og-image.png";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -86,19 +91,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
       },
       { name: "author", content: "Testopy" },
+      { property: "og:site_name", content: "Testopy" },
       { property: "og:title", content: "Testopy — Government Exam Preparation Platform" },
       {
         property: "og:description",
         content: "Your one-stop platform for government job exam preparation.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Testopy" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Testopy — Government Exam Preparation Platform" },
-      { name: "description", content: "Exam Success Hub is a comprehensive platform for government exam preparation." },
-      { property: "og:description", content: "Exam Success Hub is a comprehensive platform for government exam preparation." },
-      { name: "twitter:description", content: "Exam Success Hub is a comprehensive platform for government exam preparation." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b6b2b5c3-6590-457d-94e8-198532541f0f/id-preview-bed46a99--69b705e5-4344-4b17-b74a-2332dd75a6bb.lovable.app-1782145074711.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b6b2b5c3-6590-457d-94e8-198532541f0f/id-preview-bed46a99--69b705e5-4344-4b17-b74a-2332dd75a6bb.lovable.app-1782145074711.png" },
+      {
+        name: "twitter:description",
+        content: "Your one-stop platform for government job exam preparation.",
+      },
+      { name: "twitter:image", content: OG_IMAGE },
     ],
     links: [
       { rel: "icon", href: "/docs/testopy-favico.png", type: "image/png" },
@@ -136,7 +146,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <MaintenanceGate>
+        <Outlet />
+      </MaintenanceGate>
       <Toaster position="top-right" richColors />
     </QueryClientProvider>
   );

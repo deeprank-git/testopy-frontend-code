@@ -25,6 +25,7 @@ export type TestSeriesInput = {
   category: string;
   isPaid: boolean;
   price: number;
+  isPopular?: boolean;
   marksPerQuestion: number;
   negativeMarking: boolean;
   negativeMarksPerQuestion: number;

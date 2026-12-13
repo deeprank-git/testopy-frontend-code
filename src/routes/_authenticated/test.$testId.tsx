@@ -147,7 +147,12 @@ function TestEngine() {
           if (typeof attempt.remainingSeconds === "number") setTime(attempt.remainingSeconds);
         } else {
           setStatus("in-progress");
-          setExpiresAt(attempt.expiresAt);
+          // remainingSeconds accounts for earlier pauses; expiresAt doesn't.
+          setExpiresAt(
+            typeof attempt.remainingSeconds === "number"
+              ? new Date(Date.now() + attempt.remainingSeconds * 1000).toISOString()
+              : attempt.expiresAt,
+          );
         }
       })
       .catch((err) => {
@@ -161,9 +166,11 @@ function TestEngine() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [testId]);
 
-  // Load current question
+  // Load current question. Not while paused: the server refuses (the timer is
+  // frozen, so reading questions then would be free time), and the paused
+  // screen below shows instead. Resuming flips status, which loads it.
   useEffect(() => {
-    if (!attemptId) return;
+    if (!attemptId || status === "paused") return;
     let cancelled = false;
     setLoadingQuestion(true);
     testAttemptService
@@ -178,16 +185,23 @@ function TestEngine() {
         if (data.selectedOption !== null && data.selectedOption !== undefined) {
           setAnswered((a) => new Set(a).add(index));
         }
-        // This endpoint doesn't carry pause state — only sync the running
-        // deadline while actually in progress, so a pause established by the
-        // start call above (or a pause/resume click) never gets clobbered by
-        // a stale expiresAt from here.
-        if (status !== "paused") {
-          setExpiresAt(data.expiresAt);
+        // Deadline from the server's remainingSeconds, which accounts for time
+        // spent paused. The raw expiresAt doesn't: it's the original deadline,
+        // so using it after a pause would take the paused time off the clock.
+        if (typeof data.remainingSeconds === "number") {
+          setExpiresAt(new Date(Date.now() + data.remainingSeconds * 1000).toISOString());
         }
         setVisited((v) => new Set(v).add(index));
       })
       .catch((err) => {
+        if (cancelled) return;
+        if (err?.response?.status === 409 && err.response.data?.status === "paused") {
+          // Paused in another tab: show the paused screen with its frozen timer.
+          setStatus("paused");
+          const left = err.response.data.remainingSeconds;
+          if (typeof left === "number") setTime(left);
+          return;
+        }
         if (err?.response?.status === 400) {
           // attempt already submitted (e.g. expired) — go straight to result
           navigate({ to: "/result/$attemptId", params: { attemptId } });
@@ -200,7 +214,7 @@ function TestEngine() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attemptId, index]);
+  }, [attemptId, index, status]);
 
   // Timer — driven by expiresAt from the start-attempt response. A 400 from
   // any test-attempt call is treated as authoritative and wins over the local
@@ -357,11 +371,49 @@ function TestEngine() {
     );
   }
   if (!attemptId) return <div className="p-8">Could not start this test.</div>;
-  if (loadingQuestion && !question) return <div className="p-8">Loading question…</div>;
-  if (!question) return <div className="p-8">No questions in this test.</div>;
+  const paused = status === "paused";
+  if (!paused && loadingQuestion && !question) return <div className="p-8">Loading question…</div>;
+  if (!paused && !question) return <div className="p-8">No questions in this test.</div>;
 
   const mins = time !== null ? Math.floor(time / 60) : 0;
   const secs = time !== null ? time % 60 : 0;
+
+  // While paused nothing of the test is shown, only the frozen timer and a
+  // way back in. (The server also refuses to send questions while paused.)
+  if (paused) {
+    return (
+      <div className="min-h-screen bg-surface-muted">
+        <header className="h-14 bg-background border-b border-border flex items-center px-4 lg:px-6 gap-4">
+          <Logo size="h-7" />
+          <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-md font-display font-bold tabular-nums bg-muted text-muted-foreground">
+            <Clock className="h-4 w-4" />
+            {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
+            <span className="text-[10px] font-normal ml-1">Paused</span>
+          </div>
+        </header>
+        <div className="flex justify-center pt-16 lg:pt-24 px-4">
+          <Card className="text-center p-8 max-w-sm shadow-lg">
+            <div className="mx-auto h-14 w-14 rounded-2xl bg-warning/10 grid place-items-center">
+              <Pause className="h-7 w-7 text-warning" />
+            </div>
+            <h3 className="font-display font-bold text-lg mt-4">Test Paused</h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              Your timer is frozen at {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}. Questions are hidden
+              until you resume.
+            </p>
+            <Button className="mt-5" onClick={resume} disabled={resuming}>
+              {resuming ? (
+                <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" />Resuming…</>
+              ) : (
+                <><Play className="h-4 w-4 mr-1.5" />Resume Test</>
+              )}
+            </Button>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+  if (!question) return null;
   const answeredCount = answered.size;
 
   const cellStatus = (i: number) => {
@@ -395,23 +447,17 @@ function TestEngine() {
             size="sm"
             variant="outline"
             disabled={pausing || resuming}
-            onClick={status === "paused" ? resume : pause}
+            onClick={pause}
           >
-            {status === "paused" ? (
-              resuming ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Play className="h-4 w-4 mr-1.5" />
-            ) : (
-              pausing ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Pause className="h-4 w-4 mr-1.5" />
-            )}
-            {status === "paused" ? "Resume Test" : "Pause Test"}
+            {pausing ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Pause className="h-4 w-4 mr-1.5" />}
+            Pause Test
           </Button>
-          <div className={cn("flex items-center gap-2 px-3 py-1.5 rounded-md font-display font-bold tabular-nums", status === "paused" ? "bg-muted text-muted-foreground" : "bg-destructive/10 text-destructive")}>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md font-display font-bold tabular-nums bg-destructive/10 text-destructive">
             <Clock className="h-4 w-4" />
             {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
-            <span className={cn("text-[10px] font-normal ml-1", status === "paused" ? "text-muted-foreground" : "text-destructive/70")}>
-              {status === "paused" ? "Paused" : "Time Left"}
-            </span>
+            <span className="text-[10px] font-normal ml-1 text-destructive/70">Time Left</span>
           </div>
-          <Button size="sm" onClick={() => setConfirmOpen(true)} disabled={status === "paused"}>
+          <Button size="sm" onClick={() => setConfirmOpen(true)}>
             Submit Test
           </Button>
         </div>
@@ -590,27 +636,6 @@ function TestEngine() {
           )}
         </Card>
       </div>
-
-      {status === "paused" && (
-        <div className="absolute inset-0 z-10 flex items-start justify-center pt-16 lg:pt-24 px-4 bg-background/70 backdrop-blur-sm">
-          <Card className="text-center p-8 max-w-sm shadow-lg">
-            <div className="mx-auto h-14 w-14 rounded-2xl bg-warning/10 grid place-items-center">
-              <Pause className="h-7 w-7 text-warning" />
-            </div>
-            <h3 className="font-display font-bold text-lg mt-4">Test Paused</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              Your timer is frozen at {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}. Answers, navigation, and submission are locked until you resume.
-            </p>
-            <Button className="mt-5" onClick={resume} disabled={resuming}>
-              {resuming ? (
-                <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" />Resuming…</>
-              ) : (
-                <><Play className="h-4 w-4 mr-1.5" />Resume Test</>
-              )}
-            </Button>
-          </Card>
-        </div>
-      )}
       </div>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

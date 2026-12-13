@@ -1,11 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { SupportEmail } from "@/components/site/SupportEmail";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -47,6 +50,7 @@ type ProfileState = {
   country?: string;
   city?: string;
   profilePicture?: string;
+  notificationPrefs?: userService.NotificationPrefs;
 };
 
 function ProfilePage() {
@@ -60,6 +64,28 @@ function ProfilePage() {
   const [delOpen, setDelOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const examAlertsOn = profile.notificationPrefs?.examAlerts !== false;
+
+  // Saves straight away; reverts the switch if the save fails.
+  const setExamAlerts = async (on: boolean) => {
+    const before = profile.notificationPrefs;
+    setProfile((p) => ({ ...p, notificationPrefs: { ...p.notificationPrefs, examAlerts: on } }));
+    setSavingPrefs(true);
+    try {
+      await userService.updateNotificationPrefs({ examAlerts: on });
+      // The bell and the notifications page now include or skip exam alerts.
+      queryClient.invalidateQueries({ queryKey: ["my-notifications"] });
+      toast.success(on ? "Exam alert notifications turned on" : "Exam alert notifications turned off");
+    } catch (err) {
+      setProfile((p) => ({ ...p, notificationPrefs: before }));
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(message ?? "Could not save notification settings");
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
 
   useEffect(() => {
     userService
@@ -293,9 +319,27 @@ function ProfilePage() {
         {activeTab === "Notification Settings" && (
           <Card className="p-6 shadow-sm space-y-3 text-sm">
             <h3 className="font-display font-bold">Notification Settings</h3>
+            <label className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
+              <span>
+                <span className="block">Notify me about exam alerts</span>
+                <span className="block text-xs text-muted-foreground mt-0.5">
+                  In-app notifications when exam dates, forms or admit cards are announced.
+                </span>
+              </span>
+              <Switch
+                checked={examAlertsOn}
+                onCheckedChange={setExamAlerts}
+                disabled={loading || savingPrefs}
+                aria-label="Notify me about exam alerts"
+              />
+            </label>
+            {/*
+              Hidden until the site actually sends these (no email sending or
+              digest exists yet, and answer keys were removed). Each needs a
+              saved preference like examAlerts above and something that
+              respects it.
             {[
               "Email me about new mock tests",
-              "Notify me about exam alerts",
               "Daily current affairs digest",
               "Result and answer-key updates",
             ].map((label) => (
@@ -304,6 +348,7 @@ function ProfilePage() {
                 <input type="checkbox" defaultChecked className="h-4 w-8 accent-primary" />
               </label>
             ))}
+            */}
           </Card>
         )}
 
@@ -331,9 +376,16 @@ function ProfilePage() {
           <Card className="p-6 shadow-sm space-y-3">
             <h3 className="font-display font-bold">Account Settings</h3>
             <p className="text-sm text-muted-foreground">Manage your account-level options.</p>
-            <Button variant="destructive" onClick={() => setDelOpen(true)}>
-              <Trash2 className="h-4 w-4 mr-2" /> Delete Account
-            </Button>
+            {getUser()?.role === "admin" ? (
+              // The server refuses this for admins too (see DELETE /users/me).
+              <p className="text-sm text-muted-foreground">
+                Admin accounts can't be deleted here. Another admin can deactivate this account from Users.
+              </p>
+            ) : (
+              <Button variant="destructive" onClick={() => setDelOpen(true)}>
+                <Trash2 className="h-4 w-4 mr-2" /> Delete Account
+              </Button>
+            )}
           </Card>
         )}
       </div>
@@ -388,21 +440,20 @@ function ProfilePage() {
           <DialogHeader>
             <DialogTitle>Delete Account</DialogTitle>
             <DialogDescription>
-              This will permanently delete your account and all associated data. This action cannot be undone.
+              This permanently deletes your account, your test results and your reading streak. This action cannot be
+              undone.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDelOpen(false)}>Cancel</Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                toast.error("Account deletion requires admin action. Please contact support.");
-                setDelOpen(false);
+          {delOpen && (
+            <DeleteAccountForm
+              onClose={() => setDelOpen(false)}
+              onDeleted={() => {
+                queryClient.clear();
+                authService.logout();
+                navigate({ to: "/" });
               }}
-            >
-              Yes, delete my account
-            </Button>
-          </DialogFooter>
+            />
+          )}
         </DialogContent>
       </Dialog>
 
@@ -480,6 +531,49 @@ function CircularProgress({ value }: { value: number }) {
   );
 }
 
+function DeleteAccountForm({ onClose, onDeleted }: { onClose: () => void; onDeleted: () => void }) {
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password) return toast.error("Enter your password to confirm");
+    setBusy(true);
+    try {
+      await userService.deleteMe(password);
+      toast.success("Your account has been deleted");
+      onDeleted();
+    } catch (err) {
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(message ?? "Could not delete your account");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="delete-password">Enter your password to confirm</Label>
+        <Input
+          id="delete-password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="destructive" disabled={busy || !password}>
+          {busy ? "Deleting…" : "Yes, delete my account"}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
 function ChangePasswordForm({ onClose }: { onClose: () => void }) {
   const [currentPwd, setCurrentPwd] = useState("");
   const [pwd, setPwd] = useState("");
@@ -527,8 +621,10 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
 function SupportForm({ onClose }: { onClose: () => void }) {
   return (
     <div className="space-y-3 text-sm">
-      <p className="text-muted-foreground">Please reach out to us at the email below and we'll get back to you.</p>
-      <p className="font-semibold text-primary">support@testopy.com</p>
+      <p className="text-muted-foreground">Please reach out to us here and we'll get back to you:</p>
+      <p>
+        <SupportEmail className="font-semibold text-primary hover:underline" />
+      </p>
       <DialogFooter>
         <Button onClick={onClose}>Close</Button>
       </DialogFooter>

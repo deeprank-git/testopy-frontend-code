@@ -10,9 +10,11 @@ export type ImportantDates = Record<string, ImportantDateEntry>;
 
 export const IMPORTANT_DATE_TEXT_MAX = 120;
 
-// Pinned locale so this renders identically during SSR and client hydration.
+// Pinned locale and timezone so this renders identically during SSR and
+// client hydration. "2026-09-30" parses as midnight UTC, so formatting it in
+// the viewer's timezone would show 29 Sep to anyone west of UTC.
 export const formatImportantDate = (d: string) =>
-  new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 
 // One entry as shown to students: "30 Sept 2026 - 30 Oct 2026",
 // "26 Jul 2026 · Extended", "December 2026", or "—" when there's nothing.
@@ -31,6 +33,33 @@ export function formatImportantDateEntry(value: unknown): string {
   }
   if (dates && note) return `${dates} · ${note}`;
   return dates || note || "—";
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTH_YEAR = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\b[^\d]*?\b((?:19|20)\d{2})\b/i;
+
+// Sort key: the start date, or for month-only text ("December 2026",
+// "January to March 2027") the start of its first month. Null = no date.
+function sortKey(value: unknown): string | null {
+  if (!value || typeof value !== "object") value = { text: value };
+  const { from, text } = value as ImportantDateEntry;
+  if (from) return from;
+  const m = typeof text === "string" ? MONTH_YEAR.exec(text) : null;
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[1].toLowerCase().slice(0, 3)) + 1;
+  return `${m[2]}-${String(month).padStart(2, "0")}-00`;
+}
+
+// Entries in date order for students. Entries with no date ("TBA") go last,
+// in the order they were saved.
+export function sortImportantDates(dates: ImportantDates | null | undefined): [string, ImportantDateEntry][] {
+  const entries = Object.entries(dates ?? {}).map((e, i) => ({ e, i, key: sortKey(e[1]) }));
+  entries.sort((a, b) => {
+    if (a.key && b.key) return a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i;
+    if (a.key || b.key) return a.key ? -1 : 1;
+    return a.i - b.i;
+  });
+  return entries.map(({ e }) => e);
 }
 
 // ── Admin form rows ──────────────────────────────────────────────────────────

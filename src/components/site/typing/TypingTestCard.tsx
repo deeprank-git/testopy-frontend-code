@@ -100,7 +100,7 @@ export function TypingTestCard({ test }: { test: TypingTest }) {
             </Link>
           </Button>
           <Button size="sm" asChild>
-            <Link to="/typing/$slug/test" params={{ slug: test.slug }}>
+            <Link to="/dashboard/typing/$slug/test" params={{ slug: test.slug }}>
               <Play className="mr-1 h-4 w-4" /> Start test
             </Link>
           </Button>

@@ -105,13 +105,12 @@ function ExamsPage() {
     });
   }, [series, resolvedCat, q]);
 
-  const freePct = series.length ? Math.round((series.filter((s) => !s.isPaid).length / series.length) * 100) : 0;
-
   const STATS = [
     { icon: BookOpen, value: `${categories.length}`, label: "Categories" },
     { icon: FileText, value: `${series.length}`, label: "Test Series" },
     { icon: ClipboardList, value: `${visibleTests.length}`, label: "Mock Tests" },
-    { icon: Sparkles, value: `${freePct}%`, label: "Free Access" },
+    // Everything is free for now (no payments).
+    { icon: Sparkles, value: "100%", label: "Free Access" },
   ];
 
   return (

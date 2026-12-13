@@ -1,17 +1,16 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {
   Flame,
   ClipboardList,
   Trophy,
+  Gauge,
   Target,
-  BarChart3,
-  FileText,
-  Bell,
-  KeyRound,
   Newspaper,
   ChevronRight,
+  Keyboard,
+  BookOpen,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,21 +23,23 @@ import * as mediaService from "@/services/mediaService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { useAuth } from "@/hooks/use-auth";
 import { ArticleImage } from "@/components/site/ArticleImage";
+import { ExamIcon } from "@/components/site/ExamIcon";
+import { TypingThumb } from "@/components/site/typing/TypingTestCard";
+import * as typingService from "@/services/typingService";
+import { LANGUAGE_LABELS, formatDuration } from "@/lib/typing/types";
+import { isPublishedVisible } from "@/lib/publish";
+import { PdfThumbnail } from "@/components/site/pdfs/PdfThumbnail";
+import * as pdfService from "@/services/pdfService";
+import { contentTypeLabel } from "@/lib/pdfs";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Dashboard,
 });
 
-// No backend endpoint exists yet for answer keys or exam alerts — these two
-// widgets stay on static placeholder content until those resources are added
-// to the API. Current Affairs and Previous Year Papers are wired to the real
-// backend below.
-const ANSWER_KEYS = [
-  { id: "k1", title: "SSC CGL Tier 1 2024 Answer Key", released_on: new Date().toISOString() },
-];
-const ALERTS = [
-  { id: "a1", title: "SSC CGL Tier 2 Admit Card Released", alert_date: new Date().toISOString() },
-];
+// Clickable preview tiles in the Mock Tests / Typing / Study Material / Current
+// Affairs sections: lift, tinted border and shadow on hover.
+const TILE_CLASS =
+  "group flex flex-col gap-2 rounded-lg border border-transparent p-1.5 transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:bg-primary/5 hover:shadow-elevate";
 
 const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
 
@@ -109,7 +110,6 @@ function Stat({ icon: Icon, value, label, sub, tone = "primary" }: { icon: any; 
 
 function Dashboard() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const { data: attemptsRes } = useQuery({
     queryKey: ["my-attempts"],
@@ -123,15 +123,6 @@ function Dashboard() {
   });
   const currentAffairs = unwrapList<any>(caRes);
 
-  const { data: pyqRes } = useQuery({
-    queryKey: ["dashboard-home-pyq"],
-    queryFn: () => testService.getTests({ paperType: "previous_year" }),
-  });
-  const previousYearPapers = unwrapList<any>(pyqRes)
-    .slice()
-    .sort((a, b) => new Date(b.examDate ?? 0).getTime() - new Date(a.examDate ?? 0).getTime())
-    .slice(0, 3);
-
   const { data: seriesRes } = useQuery({
     queryKey: ["dashboard-home-series"],
     queryFn: () => testSeriesService.getTestSeries(),
@@ -142,7 +133,31 @@ function Dashboard() {
     return map;
   }, [seriesRes]);
 
-  const startPyq = (testId: string) => navigate({ to: "/test/$testId/instructions", params: { testId } });
+  // Newest published mock tests.
+  const { data: mockRes } = useQuery({
+    queryKey: ["dashboard-home-mock"],
+    queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
+  });
+  const mockTests = unwrapList<any>(mockRes)
+    .filter(isPublishedVisible)
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .slice(0, 3);
+
+  // The API lists featured typing tests first; this row wants the newest.
+  const { data: typingRes } = useQuery({
+    queryKey: ["dashboard-home-typing"],
+    queryFn: () => typingService.listTypingTests({ limit: 20 }),
+  });
+  const typingTests = [...(typingRes?.data ?? [])]
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .slice(0, 3);
+
+  // Default sort is newest first.
+  const { data: pdfRes } = useQuery({
+    queryKey: ["dashboard-home-pdfs"],
+    queryFn: () => pdfService.listPdfs({}),
+  });
+  const studyMaterial = (pdfRes?.data ?? []).slice(0, 3);
 
   const completed = attempts.filter((a) => a.status === "completed" || a.status === "auto-submitted");
   const attempted = attempts.length;
@@ -155,17 +170,17 @@ function Dashboard() {
   const avgScore = completed.length
     ? Math.round((completed.reduce((s, a) => s + pct(a), 0) / completed.length) * 10) / 10
     : 0;
-  const bestScore = completed.length ? Math.round(Math.max(...completed.map(pct)) * 10) / 10 : 0;
-  const accuracy = completed.length
-    ? Math.round(
-        (completed.reduce((s, a) => {
-          const total = (a.correctCount ?? 0) + (a.wrongCount ?? 0);
-          return s + (total ? (a.correctCount / total) * 100 : 0);
-        }, 0) /
-          completed.length) *
-          10,
-      ) / 10
+
+  // Typing stats — same query (and cache) as the dashboard's Typing page.
+  const { data: typingAttemptsRes } = useQuery({
+    queryKey: ["my-typing-attempts"],
+    queryFn: typingService.myTypingAttempts,
+  });
+  const typingAttempts = typingAttemptsRes?.data ?? [];
+  const typingAccuracy = typingAttempts.length
+    ? Math.round((typingAttempts.reduce((s, a) => s + a.accuracy, 0) / typingAttempts.length) * 10) / 10
     : 0;
+  const typingBestWpm = (typingAttemptsRes?.bests ?? []).reduce((m, b) => Math.max(m, b.netWpm), 0);
 
   const name = user?.name?.split(" ")[0] ?? "Aspirant";
 
@@ -211,124 +226,141 @@ function Dashboard() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat icon={ClipboardList} value={String(attempted)} label="Tests Attempted" />
-        <Stat icon={Trophy} value={`${avgScore}%`} label="Average Score" tone="warning" />
-        <Stat icon={BarChart3} value={`${bestScore}%`} label="Best Score" tone="success" />
-        <Stat icon={Target} value={`${accuracy}%`} label="Accuracy" tone="info" />
+        <Stat icon={ClipboardList} value={String(attempted)} label="Mock Tests Attempted" />
+        <Stat icon={Trophy} value={`${avgScore}%`} label="Mock Test Avg Score" tone="warning" />
+        <Stat icon={Target} value={`${typingAccuracy}%`} label="Typing Tests Accuracy" tone="success" />
+        <Stat icon={Gauge} value={`${typingBestWpm} WPM`} label="Best Typing Speed" tone="info" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold">Recent Mock Tests</h3>
-            <Link to="/dashboard/attempted-tests" className="text-xs text-primary hover:underline">
-              View All
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {attempts.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No attempts yet. Take your first mock test!
-              </p>
-            )}
-            {attempts.slice(0, 4).map((a) => {
-              const score = Math.round(pct(a));
-              const seriesImage = a.test?.testSeries?.image;
-              const logoUrl = seriesImage ? mediaService.resolveMediaUrl(seriesImage) : undefined;
-              return (
-                <div key={a._id} className="flex items-start gap-3">
-                  {logoUrl ? (
-                    <img src={logoUrl} alt="" className="h-6 w-6 rounded object-cover mt-0.5 shrink-0" />
-                  ) : (
-                    <FileText className="h-4 w-4 text-primary mt-1 shrink-0" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">{a.test?.title ?? "Test"}</div>
-                    <div className="text-xs text-muted-foreground">Attempted on {new Date(a.startedAt).toLocaleDateString()}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-xs text-muted-foreground">Score</div>
-                    <div className="text-sm font-semibold">{score}%</div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold">All India Rank</h3>
-          </div>
-          <div className="text-center py-4">
-            <Trophy className="h-10 w-10 text-warning mx-auto opacity-50" />
-            <div className="text-sm font-medium mt-2">Coming Soon</div>
-            <div className="text-xs text-muted-foreground mt-1">Leaderboard is under construction. Check back soon!</div>
-          </div>
-        </Card>
-        {/*
-        ORIGINAL ALL INDIA RANK CARD — uncomment to restore
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold">All India Rank</h3>
-            <Link to="/dashboard/rank" className="text-xs text-primary hover:underline">
-              View Details
-            </Link>
-          </div>
-          <div className="text-center py-4">
-            <Trophy className="h-10 w-10 text-warning mx-auto" />
-            <div className="text-xs text-muted-foreground mt-2">Take a test to see your rank on the leaderboard</div>
-          </div>
-        </Card>
-        */}
-
-        <Card className="p-5">
+        <Card className="p-5 lg:col-span-3">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-display font-bold flex items-center gap-2">
-              <FileText className="h-4 w-4 text-primary" />
-              Previous Year Papers
+              <ClipboardList className="h-4 w-4 text-primary" />
+              Mock Tests
             </h3>
-            <Link
-              to="/dashboard/previous-year-papers"
-              className="text-xs text-primary hover:underline"
-            >
+            <Link to="/dashboard/mock-tests" className="text-xs text-primary hover:underline">
               View All
             </Link>
           </div>
-          <div className="space-y-3">
-            {previousYearPapers.length === 0 && (
-              <p className="text-sm text-muted-foreground">No previous year papers yet.</p>
-            )}
-            {previousYearPapers.map((p) => {
-              const seriesId = p.testSeries?._id ?? p.testSeries;
-              const seriesImage = seriesById.get(seriesId)?.image;
-              const logoUrl = seriesImage ? mediaService.resolveMediaUrl(seriesImage) : undefined;
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {mockTests.map((t) => {
+              const series = seriesById.get(t.testSeries?._id ?? t.testSeries);
+              const logoUrl = series?.image ? mediaService.resolveMediaUrl(series.image) : undefined;
               return (
-                <div key={p._id} className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <Link
+                  key={t._id}
+                  to="/test/$testId/instructions"
+                  params={{ testId: t._id }}
+                  className={TILE_CLASS}
+                >
+                  <div className="w-full h-32 rounded-md grid place-items-center overflow-hidden bg-linear-to-br from-primary/15 via-primary/5 to-muted">
                     {logoUrl ? (
-                      <img src={logoUrl} alt="" className="h-8 w-8 rounded-md object-cover shrink-0" />
+                      <img src={logoUrl} alt="" loading="lazy" className="h-full w-full object-contain p-4" />
                     ) : (
-                      <FileText className="h-4 w-4 text-primary shrink-0" />
+                      <ExamIcon name={series?.name ?? t.title ?? "?"} className="h-14 w-14 text-xl" />
                     )}
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium truncate">{p.title}</div>
-                      <div className="text-[11px] text-muted-foreground">
-                        {p.totalQuestions ?? 0} Qs · {p.totalMarks ?? 0} Marks · {p.duration ?? 0} Min
-                      </div>
+                  </div>
+                  <div className="min-w-0">
+                    {series?.name && (
+                      <Badge variant="outline" className="text-[10px]">
+                        {series.name}
+                      </Badge>
+                    )}
+                    <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5 transition-colors group-hover:text-primary">{t.title}</div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                      {t.totalQuestions ?? 0} Qs · {t.totalMarks ?? 0} Marks · {t.duration ?? 0} Min
                     </div>
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => startPyq(p._id)}>
-                    Start Test
-                  </Button>
-                </div>
+                </Link>
               );
             })}
+            {mockTests.length === 0 && (
+              <p className="text-sm text-muted-foreground sm:col-span-3">No mock tests yet.</p>
+            )}
           </div>
         </Card>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <Card className="p-5 lg:col-span-3">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-display font-bold flex items-center gap-2">
+              <Keyboard className="h-4 w-4 text-primary" />
+              Typing Tests
+            </h3>
+            <Link to="/dashboard/typing" className="text-xs text-primary hover:underline">
+              View All
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {typingTests.map((t) => (
+              <Link
+                key={t._id}
+                to="/dashboard/typing/$slug"
+                params={{ slug: t.slug }}
+                className={TILE_CLASS}
+              >
+                <TypingThumb test={t} className="w-full h-32 rounded-md" />
+                <div className="min-w-0">
+                  <Badge variant="outline" className="text-[10px]">
+                    {LANGUAGE_LABELS[t.language] ?? t.language}
+                  </Badge>
+                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5 transition-colors group-hover:text-primary" lang={t.language}>
+                    {t.title}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    {formatDuration(t.durationSeconds)} · {t.targetWpm} WPM
+                  </div>
+                </div>
+              </Link>
+            ))}
+            {typingTests.length === 0 && (
+              <p className="text-sm text-muted-foreground sm:col-span-3">No typing tests yet.</p>
+            )}
+          </div>
+        </Card>
+
+        <Card className="p-5 lg:col-span-3">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-display font-bold flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-primary" />
+              Study Material
+            </h3>
+            <Link to="/pdfs" className="text-xs text-primary hover:underline">
+              View All
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {studyMaterial.map((p) => (
+              <Link
+                key={p._id}
+                to="/pdfs/$slug"
+                params={{ slug: p.slug }}
+                className={TILE_CLASS}
+              >
+                <PdfThumbnail
+                  thumbnail={p.thumbnail}
+                  title={p.title}
+                  categoryName={p.category?.name}
+                  className="w-full h-32 rounded-md"
+                />
+                <div className="min-w-0">
+                  <Badge variant="outline" className="text-[10px]">
+                    {contentTypeLabel(p.contentType)}
+                  </Badge>
+                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5 transition-colors group-hover:text-primary">{p.title}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    {p.category?.name ? `${p.category.name} · ` : ""}
+                    {new Date(p.createdAt).toLocaleDateString()}
+                  </div>
+                </div>
+              </Link>
+            ))}
+            {studyMaterial.length === 0 && (
+              <p className="text-sm text-muted-foreground sm:col-span-3">No study material yet.</p>
+            )}
+          </div>
+        </Card>
+
         <Card className="p-5 lg:col-span-3">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-display font-bold flex items-center gap-2">
@@ -341,13 +373,13 @@ function Dashboard() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {currentAffairs.map((a) => (
-              <Link key={a._id} to="/dashboard/current-affairs/$id" params={{ id: a._id }} className="flex flex-col gap-2 hover:bg-muted/40 rounded-md p-1.5 transition">
+              <Link key={a._id} to="/dashboard/current-affairs/$id" params={{ id: a._id }} className={TILE_CLASS}>
                 <ArticleImage image={a.image} alt={a.title} className="w-full h-32 rounded-md object-cover" />
                 <div className="min-w-0">
                   <Badge variant="outline" className="text-[10px]">
                     {a.category}
                   </Badge>
-                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5">{a.title}</div>
+                  <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5 transition-colors group-hover:text-primary">{a.title}</div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">
                     {new Date(a.date).toLocaleDateString()}
                   </div>
@@ -358,56 +390,6 @@ function Dashboard() {
           </div>
         </Card>
 
-        {/* Answer Key and Exam Alerts are still fully static/mock-data — hidden
-            from the dashboard and sidebar until real backend support exists.
-            Commented out (not deleted) so they're easy to bring back later. */}
-        {/*
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-primary" />
-              Answer Key
-            </h3>
-            <Link to="/dashboard/answer-key" className="text-xs text-primary hover:underline">
-              View All
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {ANSWER_KEYS.map((k) => (
-              <div key={k.id} className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-medium truncate">{k.title}</div>
-                  <div className="text-[11px] text-muted-foreground">Released {new Date(k.released_on).toLocaleDateString()}</div>
-                </div>
-                <Button size="sm" variant="ghost" disabled>View Answer Key</Button>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-bold flex items-center gap-2">
-              <Bell className="h-4 w-4 text-primary" />
-              Exam Alerts
-            </h3>
-            <Link to="/dashboard/exam-alerts" className="text-xs text-primary hover:underline">
-              Manage Alerts
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {ALERTS.map((a) => (
-              <div key={a.id} className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-medium truncate">{a.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{new Date(a.alert_date).toLocaleDateString()}</div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </div>
-            ))}
-          </div>
-        </Card>
-        */}
       </div>
     </div>
   );

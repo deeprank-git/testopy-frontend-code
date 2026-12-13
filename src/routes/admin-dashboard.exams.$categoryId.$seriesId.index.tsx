@@ -190,9 +190,6 @@ function SeriesPage() {
           meta={
             <>
               <PublishBadge isActive={series.isActive !== false} isPublished={series.isPublished} />
-              <StatusBadge tone={series.isPaid ? "info" : "neutral"} dot={false}>
-                {series.isPaid ? `₹${series.price ?? 0}` : "Free"}
-              </StatusBadge>
               <StatusBadge tone="neutral" dot={false}>
                 +{series.marksPerQuestion ?? 1} / −
                 {series.negativeMarking ? (series.negativeMarksPerQuestion ?? 0) : 0} per question

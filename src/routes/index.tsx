@@ -6,30 +6,35 @@ import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
 import * as mediaService from "@/services/mediaService";
+import * as typingService from "@/services/typingService";
+import * as pdfService from "@/services/pdfService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { isPublishedVisible } from "@/lib/publish";
 import { useAuth } from "@/hooks/use-auth";
 import { getToken, getUser } from "@/lib/auth-store";
+import { ArrowRight, ChevronRight, FileText, Keyboard, Newspaper, NotebookPen } from "lucide-react";
 import {
-  ArrowRight,
-  Users,
-  ClipboardList,
-  FileText,
-  GraduationCap,
-  Shield,
-  Sparkles,
-  ChevronRight,
-} from "lucide-react";
+  PiExamDuotone,
+  PiKeyboardDuotone,
+  PiNewspaperClippingDuotone,
+  PiFilePdfDuotone,
+  PiBooksDuotone,
+} from "react-icons/pi";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { SiteShell } from "@/components/site/SiteShell";
 import { ExamIcon } from "@/components/site/ExamIcon";
 import { categoriesWithSeries } from "@/lib/categories";
-import { ArticleImage } from "@/components/site/ArticleImage";
+import { PdfCard } from "@/components/site/pdfs/PdfCard";
+import {
+  CurrentAffairsHomeCard,
+  HomeCardRow,
+  MockTestHomeCard,
+  StudyMaterialSampleCard,
+  TypingHomeCard,
+} from "@/components/site/home/HomeCards";
 import { toast } from "sonner";
-import heroImg from "@/assets/hero-student.png";
 
 export const Route = createFileRoute("/")({
   // localStorage isn't available during SSR, so this check only runs
@@ -39,7 +44,7 @@ export const Route = createFileRoute("/")({
     const token = getToken();
     const user = getUser();
     if (token && user) {
-      throw redirect({ to: "/dashboard/overview" });
+      throw redirect({ to: "/dashboard" });
     }
   },
   head: () => ({
@@ -53,23 +58,54 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Testopy — Prepare. Practice. Succeed." },
       {
         property: "og:description",
-        content: "10L+ aspirants prepare with our free mock tests, PYQ papers and analytics.",
+        content: "Prepare with mock tests, previous year papers, current affairs and analytics.",
       },
     ],
   }),
   component: HomePage,
 });
 
-// These are marketing/trust-signal copy, not something the public API has a
-// source for (there's no public "platform totals" endpoint) — left as
-// static numbers rather than fabricating a fake API-backed figure.
-const STATS = [
-  { value: "10L+", label: "Aspirants", icon: Users },
-  { value: "50K+", label: "Mock Tests", icon: ClipboardList },
-  { value: "15K+", label: "PYQ Papers", icon: FileText },
-  { value: "150+", label: "Exams Covered", icon: GraduationCap },
-  { value: "100%", label: "Free Access", icon: Sparkles },
-  { value: "Safe & Secure", label: "No Hidden Charges", icon: Shield },
+const QUICK_LINKS = [
+  {
+    to: "/dashboard/mock-tests" as const,
+    title: "Mock Tests",
+    subtitle: "Test Yourself",
+    icon: PiExamDuotone,
+    iconClass: "from-violet-500 to-fuchsia-500 shadow-violet-500/30",
+    pillClass: "bg-violet-50 text-violet-700",
+  },
+  {
+    to: "/typing" as const,
+    title: "Typing Test",
+    subtitle: "Speed Practice",
+    icon: PiKeyboardDuotone,
+    iconClass: "from-indigo-500 to-blue-500 shadow-indigo-500/30",
+    pillClass: "bg-indigo-50 text-indigo-700",
+  },
+  {
+    to: "/current-affairs" as const,
+    title: "Current Affairs",
+    subtitle: "Daily Updates",
+    icon: PiNewspaperClippingDuotone,
+    iconClass: "from-emerald-500 to-teal-500 shadow-emerald-500/30",
+    pillClass: "bg-emerald-50 text-emerald-700",
+  },
+  {
+    to: "/pdfs" as const,
+    title: "Study Material",
+    subtitle: "Papers & Notes",
+    icon: PiFilePdfDuotone,
+    iconClass: "from-sky-500 to-cyan-500 shadow-sky-500/30",
+    pillClass: "bg-sky-50 text-sky-700",
+  },
+  {
+    to: "/dashboard/previous-year-papers" as const,
+    title: "Previous Papers",
+    subtitle: "PYQ Practice",
+    icon: PiBooksDuotone,
+    iconClass: "from-rose-500 to-orange-400 shadow-rose-500/30",
+    pillClass: "bg-rose-50 text-rose-700",
+  },
 ];
 
 // Category names are free text ("SSC", "Civil Services Exam", …) — append
@@ -79,10 +115,14 @@ function tabLabel(name: string) {
   return /exams?$/i.test(trimmed) ? trimmed : `${trimmed} Exams`;
 }
 
-// Total grid cells (3 cols x 4 rows). The last card-bearing slot is always
+// Total grid cells (3 cols x 2 rows). The last card-bearing slot is always
 // reserved for the "Explore all exams" cell, so at most MAX_POPULAR_SERIES - 1
 // test-series cards are shown before it.
-const MAX_POPULAR_SERIES = 12;
+const MAX_POPULAR_SERIES = 6;
+
+// Each home card row (Popular Exams, Latest Typing Tests, …) shows this many
+// cards, then an "Explore all" card.
+const HOME_ROW_CARDS = 3;
 
 function HomePage() {
   const { user } = useAuth();
@@ -114,22 +154,39 @@ function HomePage() {
 
   const { data: caRes } = useQuery({
     queryKey: ["home-current-affairs"],
-    queryFn: () => currentAffairsService.getCurrentAffairs({ limit: 4 }),
+    queryFn: () => currentAffairsService.getCurrentAffairs({ limit: HOME_ROW_CARDS }),
   });
-  const currentAffairs = unwrapList<any>(caRes);
+  const currentAffairs = unwrapList<any>(caRes).slice(0, HOME_ROW_CARDS);
 
-  // GET /api/tests is public — the service/API has no isPaid query param, so
-  // "free" is filtered client-side; sorted by attempts to surface the most
-  // popular ones as "Top Free Mock Tests".
+  // The API lists featured tests first; the home row wants the newest.
+  const { data: typingRes } = useQuery({
+    queryKey: ["home-typing-tests"],
+    queryFn: () => typingService.listTypingTests({ limit: 20 }),
+  });
+  const latestTyping = [...(typingRes?.data ?? [])]
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .slice(0, HOME_ROW_CARDS);
+
+  // Default sort is newest first.
+  const { data: pdfRes } = useQuery({
+    queryKey: ["home-pdfs"],
+    queryFn: () => pdfService.listPdfs({}),
+  });
+  const latestPdfs = (pdfRes?.data ?? []).slice(0, HOME_ROW_CARDS);
+
+  // GET /api/tests is public. Every test is free for now (no payments), so
+  // none are filtered out as paid; sorted by attempts to surface the most
+  // popular ones as "Popular Mock Tests".
   const { data: freeTestsRes } = useQuery({
     queryKey: ["home-free-tests"],
     queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
   });
   const visibleSeriesIds = new Set(series.map((s) => s._id));
+  const seriesById = new Map(series.map((s) => [s._id, s]));
   const freeTests = unwrapList<any>(freeTestsRes)
-    .filter((t) => isPublishedVisible(t) && !t.isPaid && visibleSeriesIds.has(typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries))
+    .filter((t) => isPublishedVisible(t) && visibleSeriesIds.has(typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries))
     .sort((a, b) => (b.attemptsCount ?? 0) - (a.attemptsCount ?? 0))
-    .slice(0, 3);
+    .slice(0, HOME_ROW_CARDS);
 
   // Checked from client-side auth state first — never calls
   // GET /api/tests/:id or POST /api/test-attempts/start before this.
@@ -146,76 +203,62 @@ function HomePage() {
     <SiteShell>
       {/* HERO */}
       <section className="bg-hero-radial">
-        <div className="container mx-auto px-4 lg:px-6 pt-12 pb-20 grid lg:grid-cols-[1.05fr_1fr] gap-10 items-center">
-          <div>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.05] tracking-tight text-foreground">
-              Your Journey to a <br />
-              <span className="text-gradient-primary">Government Job</span> <br />
-              Starts Here
-            </h1>
-            <p className="mt-5 text-base md:text-lg text-muted-foreground max-w-xl">
-              Free mock tests, previous year papers, study material, current affairs and
-              everything you need to crack government exams with confidence.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button size="lg" asChild>
-                <Link to="/dashboard/mock-tests">
-                  Start Free Mock Test <ArrowRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link to="/exams">Explore Exams</Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className="relative">
-            <div className="absolute inset-x-6 top-8 bottom-8 rounded-4xl bg-primary/10 -z-10" />
-            <img
-              src={heroImg}
-              alt="Student preparing for government exams"
-              width={1024}
-              height={896}
-              className="relative w-full max-w-140 mx-auto"
-            />
-            <Card className="hidden md:flex absolute top-6 left-0 px-4 py-3 gap-3 items-center shadow-elevate">
-              <div className="h-12 w-12 rounded-full bg-primary/10 grid place-items-center text-primary font-display font-bold">
-                72%
-              </div>
-              <div className="text-xs leading-tight">
-                <div className="font-semibold">Your Performance</div>
-                <div className="text-muted-foreground">+6.2% this week</div>
-              </div>
-            </Card>
-            <Card className="hidden md:block absolute bottom-4 right-0 px-4 py-3 shadow-elevate">
-              <div className="text-xs text-muted-foreground">Recent Mock Test</div>
-              <div className="text-sm font-semibold">SSC CGL Mock Test #12</div>
-              <div className="text-xs text-muted-foreground mt-1">Score 146/200 · Rank 1256</div>
-            </Card>
+        <div className="container mx-auto px-4 lg:px-6 pt-16 md:pt-20 pb-12 flex flex-col items-center text-center">
+          <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+            Govt Exam Preparation
+          </p>
+          <h1 className="mt-5 font-display text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.05] tracking-tight text-foreground">
+            Your Journey to a <br />
+            <span className="text-gradient-primary">Government Job</span> Starts Here
+          </h1>
+          <p className="mt-6 font-display text-xl md:text-2xl font-bold">
+            Prepare. <span className="text-muted-foreground">Practice.</span>{" "}
+            <span className="text-primary">Succeed.</span>
+          </p>
+          <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl">
+            Free mock tests, previous year papers, study material, current affairs and everything
+            you need to crack government exams with confidence.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button size="lg" className="rounded-full px-7" asChild>
+              <Link to="/dashboard/mock-tests">
+                Start Free Mock Test <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="rounded-full px-7" asChild>
+              <Link to="/exams">
+                Explore Exams <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </div>
 
-        {/* Stats strip */}
-        <div className="container mx-auto px-4 lg:px-6 -mt-6 pb-10">
-          <Card className="px-2 py-4 sm:p-4">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 divide-y md:divide-y-0 md:divide-x divide-border">
-              {STATS.map(({ value, label, icon: Icon }) => (
-                <div key={label} className="px-4 py-3 flex items-center gap-3">
-                  <span className="h-9 w-9 grid place-items-center rounded-md bg-primary/10 text-primary">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="text-base font-display font-bold leading-tight">{value}</div>
-                    <div className="text-xs text-muted-foreground">{label}</div>
-                  </div>
-                </div>
+        {/* Quick links */}
+        <div className="container mx-auto px-4 lg:px-6 pt-6 pb-14">
+          <div className="relative max-w-6xl mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 rounded-3xl border border-border bg-card/60 backdrop-blur p-4 md:p-5 shadow-elevate">
+              {QUICK_LINKS.map(({ to, title, subtitle, icon: Icon, iconClass, pillClass }) => (
+                <Link key={title} to={to} className="group">
+                  <Card className="h-full p-5 flex flex-col items-center text-center gap-3 hover:-translate-y-1 hover:shadow-elevate hover:border-primary/40 transition duration-300">
+                    <span
+                      className={`relative h-14 w-14 grid place-items-center rounded-2xl text-white bg-linear-to-br shadow-lg ring-4 ring-white/60 transition duration-300 group-hover:scale-110 group-hover:-rotate-6 ${iconClass}`}
+                    >
+                      <span className="absolute inset-0 rounded-2xl bg-linear-to-b from-white/25 to-transparent" />
+                      <Icon className="relative h-7 w-7" />
+                    </span>
+                    <div className="font-display font-semibold text-sm sm:text-base">{title}</div>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full ${pillClass}`}>
+                      {subtitle}
+                    </span>
+                  </Card>
+                </Link>
               ))}
             </div>
-          </Card>
+          </div>
         </div>
       </section>
 
-      {/* POPULAR EXAMS */}
+      {/* ALL EXAMS */}
       <section className="container mx-auto px-4 lg:px-6 py-14">
         <div className="flex items-end justify-between mb-6">
           <h2 className="text-2xl md:text-3xl font-display font-bold">All Exams</h2>
@@ -245,7 +288,7 @@ function HomePage() {
               const list = realList.slice(0, MAX_POPULAR_SERIES - 1);
               return (
                 <TabsContent key={c._id} value={c._id} className="m-0">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-4 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {list.length === 0 && (
                       <Card className="p-6 col-span-full text-sm text-muted-foreground">
                         No exams in this category yet.
@@ -294,62 +337,80 @@ function HomePage() {
         )}
       </section>
 
-      {/* FREE MOCK + CURRENT AFFAIRS */}
-      <section className="container mx-auto px-4 lg:px-6 pb-16 grid lg:grid-cols-[2fr_1fr] gap-6">
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display font-bold text-lg">Top Free Mock Tests</h3>
-            <Link to="/exams" className="text-xs text-primary hover:underline">View All</Link>
-          </div>
-          {freeTests.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">No free mock tests available yet.</p>
-          ) : (
-            <div className="grid sm:grid-cols-3 gap-3">
-              {freeTests.map((t) => (
-                <div key={t._id} className="rounded-lg border border-border p-3">
-                  <Badge variant="secondary" className="mb-2 bg-success/15 text-success-foreground">FREE</Badge>
-                  <div className="font-semibold text-sm leading-snug line-clamp-2">{t.title}</div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {t.totalQuestions ?? 0} Questions · {t.duration ?? 0} Mins
-                  </div>
-                  <div className="text-xs text-muted-foreground">{(t.attemptsCount ?? 0).toLocaleString()} Attempts</div>
-                  <Button size="sm" className="mt-3 w-full" onClick={() => startMockTest(t._id)}>
-                    Start Test
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
+      {/* POPULAR MOCK TESTS */}
+      {freeTests.length > 0 && (
+        <HomeCardRow
+          title="Popular Mock Tests"
+          explore={{
+            to: "/dashboard/mock-tests",
+            title: "Explore all mock tests",
+            subtitle: "Full-length tests for every exam",
+            icon: NotebookPen,
+          }}
+        >
+          {freeTests.map((t) => (
+            <MockTestHomeCard
+              key={t._id}
+              test={t}
+              exam={seriesById.get(
+                typeof t.testSeries === "object" ? t.testSeries?._id : t.testSeries,
+              )}
+              onStart={() => startMockTest(t._id)}
+            />
+          ))}
+        </HomeCardRow>
+      )}
 
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display font-bold text-lg">Latest Current Affairs</h3>
-            <Link to="/current-affairs" className="text-xs text-primary hover:underline">View All</Link>
-          </div>
-          <div className="space-y-3">
-            {currentAffairs.map((a) => (
-              <Link
-                key={a._id}
-                to="/current-affairs/$id"
-                params={{ id: a._id }}
-                className="flex gap-3 rounded-lg border border-border p-2.5 hover:border-primary transition"
-              >
-                <ArticleImage image={a.image} alt={a.title} className="h-14 w-14 rounded-lg" />
-                <div className="min-w-0 flex-1">
-                  <Badge className="mb-1 bg-primary/15 text-primary border-transparent text-[10px]">{a.category}</Badge>
-                  <div className="font-semibold text-sm leading-snug line-clamp-2">{a.title}</div>
-                  {a.summary && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{a.summary}</p>}
-                  <div className="text-[11px] text-muted-foreground mt-1">
-                    {new Date(a.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
-                  </div>
-                </div>
-              </Link>
-            ))}
-            {currentAffairs.length === 0 && <p className="text-sm text-muted-foreground">No current affairs yet.</p>}
-          </div>
-        </Card>
-      </section>
+      {/* LATEST TYPING TESTS */}
+      {latestTyping.length > 0 && (
+        <HomeCardRow
+          title="Latest Typing Tests"
+          explore={{
+            to: "/typing",
+            title: "Explore all typing tests",
+            subtitle: "English, Hindi and Bengali passages",
+            icon: Keyboard,
+          }}
+        >
+          {latestTyping.map((t) => (
+            <TypingHomeCard key={t._id} test={t} />
+          ))}
+        </HomeCardRow>
+      )}
+
+      {/* STUDY MATERIAL (PDFs) — a sample card stands in until PDFs are uploaded */}
+      <HomeCardRow
+        title="Study Material"
+        explore={{
+          to: "/pdfs",
+          title: "Explore all study material",
+          subtitle: "Question papers, notes and study material",
+          icon: FileText,
+        }}
+      >
+        {latestPdfs.length > 0 ? (
+          latestPdfs.map((pdf) => <PdfCard key={pdf._id} pdf={pdf} />)
+        ) : (
+          <StudyMaterialSampleCard />
+        )}
+      </HomeCardRow>
+
+      {/* CURRENT AFFAIRS */}
+      {currentAffairs.length > 0 && (
+        <HomeCardRow
+          title="Current Affairs"
+          explore={{
+            to: "/current-affairs",
+            title: "Explore all current affairs",
+            subtitle: "Daily news for exam preparation",
+            icon: Newspaper,
+          }}
+        >
+          {currentAffairs.map((a) => (
+            <CurrentAffairsHomeCard key={a._id} article={a} />
+          ))}
+        </HomeCardRow>
+      )}
     </SiteShell>
   );
 }

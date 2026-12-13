@@ -25,7 +25,7 @@ const NAV = [
   { to: "/" as const, label: "Home" },
   { to: "/exams" as const, label: "Exams" },
   { to: "/current-affairs" as const, label: "Current Affairs" },
-  { to: "/pdfs" as const, label: "PDFs" },
+  { to: "/pdfs" as const, label: "Study Material" },
   { to: "/typing" as const, label: "Typing Test" },
   // { to: "/exam-info" as const, label: "Exam Info" },
   { to: "/about-us" as const, label: "About Us" },

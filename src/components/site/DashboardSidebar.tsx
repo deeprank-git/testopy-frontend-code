@@ -1,4 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import * as examAlertService from "@/services/examAlertService";
+import { localYmd } from "@/lib/exam-alerts";
 import {
   LayoutDashboard,
   Gauge,
@@ -7,12 +10,10 @@ import {
   FileText,
   History,
   Newspaper,
-  KeyRound,
   Bell,
   Settings2,
   Shield,
   BarChart3,
-  ClipboardCheck,
   Keyboard,
 } from "lucide-react";
 import {
@@ -36,7 +37,7 @@ const ITEMS = [
   { to: "/dashboard" as const, label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/dashboard/overview" as const, label: "Exams Overview", icon: Gauge },
   { to: "/dashboard/mock-tests" as const, label: "Mock Tests", icon: ClipboardList },
-  { to: "/dashboard/attempted-tests" as const, label: "Attempted Tests", icon: History },
+  { to: "/dashboard/attempted-tests" as const, label: "Attempted Mock Tests", icon: History },
   { to: "/dashboard/typing" as const, label: "Typing Tests", icon: Keyboard },
   { to: "/dashboard/previous-year-papers" as const, label: "Previous Year Papers", icon: FileText },
   { to: "/dashboard/current-affairs" as const, label: "Current Affairs", icon: Newspaper },
@@ -44,13 +45,21 @@ const ITEMS = [
   // Answer Key and Exam Alerts are still fully static/mock-data pages with no
   // backend support — hidden from the sidebar until that's built. Not deleted,
   // just unlinked; the routes still exist and work if navigated to directly.
-  // { to: "/dashboard/answer-key" as const, label: "Answer Key", icon: KeyRound },
   // { to: "/dashboard/exam-alerts" as const, label: "Exam Alerts", icon: Bell },
   { to: "/dashboard/profile" as const, label: "Profile Settings", icon: Settings2 },
 ];
 
 export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Same query as the Exam Alerts page, so it is served from cache there.
+  const today = localYmd(new Date());
+  const onAlerts = pathname.startsWith("/dashboard/exam-alerts");
+  const { data: alertSummary } = useQuery({
+    queryKey: ["exam-alerts", "summary", today],
+    queryFn: () => examAlertService.getExamAlertSummary(today),
+    enabled: onAlerts,
+  });
+  const upcomingAlerts = alertSummary?.upcomingExams ?? 0;
   const { state } = useSidebar();
   return (
     <Sidebar collapsible="icon">
@@ -124,24 +133,15 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
             </Button>
           </Card>
           */
-        ) : pathname.startsWith("/dashboard/answer-key") ? (
-          <Card className="p-3 bg-primary/5 border-primary/20 text-center">
-            <div className="mx-auto h-14 w-14 rounded-2xl bg-primary/10 grid place-items-center">
-              <ClipboardCheck className="h-7 w-7 text-primary" />
-            </div>
-            <div className="font-display font-semibold text-sm mt-2">Check. Calculate. Improve.</div>
-            <p className="text-[11px] text-muted-foreground mt-1">
-              Compare your answers and estimate your score instantly.
-            </p>
-            <Button asChild size="sm" className="mt-3 w-full">
-              <Link to="/dashboard/answer-key">Check Now</Link>
-            </Button>
-          </Card>
         ) : pathname.startsWith("/dashboard/exam-alerts") ? (
           <Card className="p-3 bg-primary/5 border-primary/20 text-center">
             <div className="mx-auto h-14 w-14 rounded-2xl bg-primary/10 grid place-items-center relative">
               <Bell className="h-7 w-7 text-primary" />
-              <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-[10px] grid place-items-center font-bold">4</span>
+              {upcomingAlerts > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] grid place-items-center font-bold">
+                  {upcomingAlerts > 99 ? "99+" : upcomingAlerts}
+                </span>
+              )}
             </div>
             <div className="font-display font-semibold text-sm mt-2">Never miss an important exam or notification.</div>
             <p className="text-[11px] text-muted-foreground mt-1">

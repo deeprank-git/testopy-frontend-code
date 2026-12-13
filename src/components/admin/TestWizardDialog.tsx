@@ -140,7 +140,7 @@ export function TestWizardDialog({
         testSeries: editingTest.testSeries?._id ?? editingTest.testSeries ?? "",
         duration: editingTest.duration ?? 60,
         isPublished: !!editingTest.isPublished,
-        isPaid: !!editingTest.isPaid,
+        isPaid: false, // everything is free for now; saving clears an old paid flag
       });
       setSections([]);
       setSectionsLoading(true);
@@ -488,6 +488,7 @@ export function TestWizardDialog({
                   onCheckedChange={(v) => setTestForm({ ...testForm, isPublished: v })}
                 />
               </div>
+              {/* Hidden while everything is free (no payments).
               <div className="flex items-center justify-between">
                 <Label>Paid</Label>
                 <Switch
@@ -495,6 +496,7 @@ export function TestWizardDialog({
                   onCheckedChange={(v) => setTestForm({ ...testForm, isPaid: v })}
                 />
               </div>
+              */}
 
               <div className="pt-2 border-t border-border">
                 <div className="flex items-center justify-between mb-2">

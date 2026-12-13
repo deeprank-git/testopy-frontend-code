@@ -109,7 +109,7 @@ export function TestDrawer({
         title: form.title.trim(),
         paperType: form.paperType,
         examDate: form.paperType === "previous_year" && form.examDate ? form.examDate : null,
-        isPaid: form.isPaid,
+        isPaid: false, // everything is free for now
         testSeries: seriesId,
         maxPauses: form.maxPauses === "" ? null : Number(form.maxPauses),
         maxPauseDurationMs:
@@ -206,6 +206,8 @@ export function TestDrawer({
                 </div>
               )}
             </div>
+            {/*
+              Hidden while everything is free (no payments). Saving sets isPaid false.
             <div className="flex items-center justify-between gap-4">
               <div>
                 <Label htmlFor="test-paid">Paid test</Label>
@@ -219,6 +221,7 @@ export function TestDrawer({
                 onCheckedChange={(v) => set("isPaid", v)}
               />
             </div>
+            */}
           </FieldGroup>
 
           <Separator />

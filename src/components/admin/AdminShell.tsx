@@ -8,7 +8,9 @@ import {
   Flag,
   LayoutDashboard,
   LogOut,
+  Mail,
   Newspaper,
+  Settings,
   TerminalSquare,
   User,
   Users,
@@ -42,20 +44,23 @@ import { AdminBreadcrumbs, BreadcrumbsProvider } from "./breadcrumbs";
 
 type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boolean };
 
-// Same flat list style as the student DashboardSidebar. Pages, Media and
-// Settings are left out: nothing on the student site reads them yet (their
-// routes still exist under /admin-dashboard/*).
+// Same flat list style as the student DashboardSidebar. Pages and Media are
+// left out: nothing on the student site reads them yet (their routes still
+// exist under /admin-dashboard/*). Settings holds the WhatsApp / Telegram
+// links and contact email used by the site's "Join Our Groups" chat button.
 const NAV: NavItem[] = [
   { to: "/admin-dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin-dashboard/exams", label: "Exams", icon: BookOpen },
   { to: "/admin-dashboard/current-affairs", label: "Current Affairs", icon: Newspaper },
-  { to: "/admin-dashboard/pdfs", label: "PDFs", icon: FileText },
+  { to: "/admin-dashboard/pdfs", label: "Study Material", icon: FileText },
   { to: "/admin-dashboard/typing", label: "Typing Tests", icon: Keyboard },
   { to: "/admin-dashboard/exam-alerts", label: "Exam Alerts", icon: CalendarClock },
   { to: "/admin-dashboard/users", label: "Users", icon: Users },
   { to: "/admin-dashboard/reports", label: "Reports", icon: Flag },
+  { to: "/admin-dashboard/messages", label: "Messages", icon: Mail },
   { to: "/admin-dashboard/notifications", label: "Notifications", icon: Bell },
   { to: "/admin-dashboard/scripts", label: "Scripts", icon: TerminalSquare },
+  { to: "/admin-dashboard/settings", label: "Settings", icon: Settings },
 ];
 
 export function AdminShell() {
@@ -67,7 +72,7 @@ export function AdminShell() {
 
   const logOut = () => {
     authService.logout();
-    navigate({ to: "/admin-login" });
+    navigate({ to: "/auth", search: { mode: "login" } });
   };
 
   const isActive = (item: NavItem) =>

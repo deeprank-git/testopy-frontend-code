@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutGrid, ClipboardList, FileText,
@@ -7,11 +7,9 @@ import {
   Landmark, Clock,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExamIcon } from "@/components/site/ExamIcon";
-import { useSidebar } from "@/components/ui/sidebar";
 import * as categoryService from "@/services/categoryService";
 import * as mediaService from "@/services/mediaService";
 import * as testSeriesService from "@/services/testSeriesService";
@@ -20,6 +18,7 @@ import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import {
   formatImportantDateEntry,
+  sortImportantDates,
   IMPORTANT_DATE_TINTS,
   ImportantDateIcon,
   type ImportantDates,
@@ -84,17 +83,6 @@ function TestSeriesDetailPage() {
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const [isDescriptionLong, setIsDescriptionLong] = useState(false);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
-  const { setOpen } = useSidebar();
-
-  // Collapse the main dashboard sidebar to icon-only while this page is
-  // open — it has its own scoped nav (Overview / Mock Test / PYQ) — and
-  // restore it when the user navigates away.
-  useEffect(() => {
-    setOpen(false);
-    return () => setOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const { data: seriesRes, isLoading: seriesLoading } = useQuery({
     queryKey: ["series-detail", id],
     queryFn: () => testSeriesService.getTestSeriesById(id),
@@ -158,7 +146,7 @@ function TestSeriesDetailPage() {
   const links = examPageLinks(series, notificationPdfUrl);
   const quickLinks = QUICK_LINKS_CONFIG.filter(({ key }) => links[key]);
   // Exact dates, free text ("December 2026", "TBA"), or both — see lib/important-dates.ts.
-  const importantDates = Object.entries(series?.importantDates ?? {}).map(([label, v], i) => ({
+  const importantDates = sortImportantDates(series?.importantDates).map(([label, v], i) => ({
     label,
     date: formatImportantDateEntry(v),
     tint: IMPORTANT_DATE_TINTS[i % IMPORTANT_DATE_TINTS.length],
@@ -356,9 +344,6 @@ function TestSeriesDetailPage() {
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
-                          <Badge variant="outline" className="text-[10px] mb-1.5 bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-50">
-                            {t.isPaid ? "PAID" : "FREE"}
-                          </Badge>
                           <div className="font-bold text-sm leading-snug">{t.title}</div>
                         </div>
                       </div>
@@ -404,9 +389,6 @@ function TestSeriesDetailPage() {
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
-                          <Badge variant="outline" className="text-[10px] mb-1.5 bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-50">
-                            {t.isPaid ? "PAID" : "FREE"}
-                          </Badge>
                           <div className="font-bold text-sm leading-snug">{t.title}</div>
                         </div>
                       </div>

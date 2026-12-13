@@ -220,11 +220,11 @@ function AdminPdfsPage() {
       return editing ? pdfService.updatePdf(editing._id, payload) : pdfService.createPdf(payload);
     },
     onSuccess: () => {
-      toast.success(editing ? "PDF updated" : "PDF uploaded");
+      toast.success(editing ? "Study material updated" : "Study material uploaded");
       invalidate();
       setOpen(false);
     },
-    onError: (err) => toast.error(errorMessage(err, "Could not save PDF")),
+    onError: (err) => toast.error(errorMessage(err, "Could not save study material")),
   });
 
   const submit = () => {
@@ -238,36 +238,36 @@ function AdminPdfsPage() {
     mutationFn: ({ id, patch }: { id: string; patch: pdfService.PdfAdminInput }) =>
       pdfService.updatePdf(id, patch),
     onSuccess: invalidate,
-    onError: (err) => toast.error(errorMessage(err, "Could not update PDF")),
+    onError: (err) => toast.error(errorMessage(err, "Could not update study material")),
   });
 
   const deleteMut = useMutation({
     mutationFn: (id: string) => pdfService.deletePdf(id),
     onSuccess: () => {
-      toast.success("PDF deleted");
+      toast.success("Study material deleted");
       invalidate();
       setDeleteTarget(null);
     },
-    onError: (err) => toast.error(errorMessage(err, "Could not delete PDF")),
+    onError: (err) => toast.error(errorMessage(err, "Could not delete study material")),
   });
 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-gradient-primary text-lg font-semibold">PDFs</h2>
+          <h2 className="text-gradient-primary text-lg font-semibold">Study Material</h2>
           <p className="text-xs text-muted-foreground">
             Study materials shown on the public /pdfs page{data ? ` · ${data.total} total` : ""}
           </p>
         </div>
         <Button size="sm" onClick={openCreate}>
-          <Upload className="mr-1.5 h-4 w-4" /> Upload PDF
+          <Upload className="mr-1.5 h-4 w-4" /> Upload Study Material
         </Button>
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Input
-          placeholder="Search PDFs…"
+          placeholder="Search study material…"
           value={qInput}
           onChange={(e) => {
             setQInput(e.target.value);
@@ -333,7 +333,7 @@ function AdminPdfsPage() {
           ) : items.length === 0 ? (
             <TableRow>
               <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
-                No PDFs yet. Click “Upload PDF” to add one.
+                No study material yet. Click “Upload Study Material” to add one.
               </TableCell>
             </TableRow>
           ) : (
@@ -436,7 +436,7 @@ function AdminPdfsPage() {
       <FormDrawer
         open={open}
         onOpenChange={setOpen}
-        title={editing ? "Edit PDF" : "Upload PDF"}
+        title={editing ? "Edit Study Material" : "Upload Study Material"}
         description={
           editing
             ? "Update details or replace the file."

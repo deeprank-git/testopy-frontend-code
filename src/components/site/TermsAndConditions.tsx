@@ -1,3 +1,5 @@
+import { SupportEmail } from "./SupportEmail";
+
 const SECTIONS = [
   {
     title: "Acceptance of Terms",
@@ -34,7 +36,7 @@ const SECTIONS = [
         <ul className="space-y-2">
           <li>Maintaining the confidentiality of your login credentials.</li>
           <li>All activity that occurs under your account.</li>
-          <li>Notifying us immediately at <span className="font-medium text-foreground">support@testopy.in</span> if you suspect unauthorised access.</li>
+          <li>Notifying us immediately at <SupportEmail /> if you suspect unauthorised access.</li>
           <li>Keeping your profile information accurate and up to date.</li>
         </ul>
         <p className="mt-3">
@@ -140,7 +142,7 @@ const SECTIONS = [
         </p>
         <p>
           You may delete your account at any time by contacting us at{" "}
-          <span className="font-medium text-foreground">support@testopy.in</span>. Upon termination, your
+          <SupportEmail />. Upon termination, your
           right to use the Platform ceases immediately.
         </p>
       </>
@@ -209,12 +211,7 @@ export function TermsAndConditions() {
           If you have any questions about these Terms and Conditions, please contact us:
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
-          <a
-            href="mailto:support@testopy.in"
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-          >
-            support@testopy.in
-          </a>
+          <SupportEmail className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline" />
           <span className="hidden sm:inline text-muted-foreground">·</span>
         </div>
       </div>

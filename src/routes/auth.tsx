@@ -22,6 +22,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import authImg from "@/assets/auth-illustration.png";
+import { useSiteStats } from "@/hooks/use-site-stats";
+import { formatCount } from "@/lib/stats";
+import { normalizeMobile } from "@/lib/mobile";
 
 const search = z.object({
   mode: z.enum(["login", "signup"]).optional(),
@@ -48,10 +51,15 @@ function AuthPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: (redirect as never) ?? "/dashboard/overview" });
+    // Admins sign in here too; without a redirect they land on their dashboard.
+    if (!loading && user)
+      navigate({
+        to: (redirect as never) ?? (user.role === "admin" ? "/admin-dashboard" : "/dashboard"),
+      });
   }, [user, loading, redirect, navigate]);
 
   const isLogin = mode === "login";
+  const { data: stats } = useSiteStats();
 
   return (
     <div className="min-h-screen bg-hero-radial flex flex-col">
@@ -68,13 +76,15 @@ function AuthPage() {
               <p className="mt-2 text-muted-foreground">
                 {isLogin
                   ? "Login to continue your preparation and track your progress."
-                  : "Join millions of aspirants preparing for a better future."}
+                  : stats && stats.students > 0
+                    ? `Join ${formatCount(stats.students)} aspirants preparing for a better future.`
+                    : "Start preparing for a better future."}
               </p>
               <ul className="mt-6 space-y-3 text-sm">
                 {[
                   ["📝 Mock Tests", "Practice with exam-level mock tests."],
                   ["🗞 Current Affairs", "Stay updated with the latest current affairs."],
-                  ["📚 Exam Info", "Get detailed information about all government exams."],
+                  ["📚 Exam Alerts", "Dates, admit cards and results for upcoming exams."],
                 ].map(([t, d]) => (
                   <li key={t} className="flex gap-3">
                     <span className="text-xl">{t.split(" ")[0]}</span>
@@ -175,7 +185,11 @@ function LoginForm() {
       </form>
       <p className="text-sm text-center mt-5 text-muted-foreground">
         Don't have an account?{" "}
-        <Link to="/auth" search={{ mode: "signup" } as never} className="text-primary font-medium">
+        <Link
+          to="/auth"
+          search={((prev: Record<string, unknown>) => ({ ...prev, mode: "signup" })) as never}
+          className="text-primary font-medium"
+        >
           Sign Up
         </Link>
       </p>
@@ -371,17 +385,21 @@ function SignupForm() {
   const [accept, setAccept] = useState(true);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { redirect } = Route.useSearch();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const mobileNumber = normalizeMobile(mobile);
+    if (!mobile.trim()) return toast.error("Please enter your mobile number");
+    if (!mobileNumber) return toast.error("Please enter a valid 10-digit mobile number");
     if (password !== confirm) return toast.error("Passwords don't match");
     if (!accept) return toast.error("Please accept the Terms");
     setLoading(true);
     try {
-      const res = await authService.register({ name: fullName, email, mobile: mobile || undefined, password });
+      const res = await authService.register({ name: fullName, email, mobile: mobileNumber, password });
       setAuth(res.token, res.user);
       toast.success("Account created");
-      navigate({ to: "/dashboard/overview" });
+      navigate({ to: (redirect as never) ?? "/dashboard" });
     } catch (err: any) {
       toast.error(err?.response?.data?.message ?? "Could not create account");
     } finally {
@@ -417,13 +435,17 @@ function SignupForm() {
           />
         </div>
         <div>
-          <Label htmlFor="mobile">Mobile Number (optional)</Label>
+          <Label htmlFor="mobile">Mobile Number</Label>
           <Input
             id="mobile"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            required
+            maxLength={16}
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
-            placeholder="Enter your mobile number"
+            placeholder="10-digit mobile number"
           />
         </div>
         <div>
@@ -465,7 +487,11 @@ function SignupForm() {
       </form>
       <p className="text-sm text-center mt-5 text-muted-foreground">
         Already have an account?{" "}
-        <Link to="/auth" search={{ mode: "login" } as never} className="text-primary font-medium">
+        <Link
+          to="/auth"
+          search={((prev: Record<string, unknown>) => ({ ...prev, mode: "login" })) as never}
+          className="text-primary font-medium"
+        >
           Login
         </Link>
       </p>

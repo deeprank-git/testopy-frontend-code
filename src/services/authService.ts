@@ -5,8 +5,7 @@ export type RegisterInput = {
   name: string;
   email: string;
   password: string;
-  mobile?: string;
-  role?: string;
+  mobile: string;
 };
 
 export type LoginInput = {

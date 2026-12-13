@@ -8,6 +8,8 @@ module.exports = {
       env: {
         PORT: 5005,
         NODE_ENV: "production",
+        // Public address used in /sitemap.xml and /robots.txt.
+        SITE_URL: "https://testopy.com",
       },
     },
   ],

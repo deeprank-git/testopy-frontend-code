@@ -7,7 +7,6 @@ import {
   Landmark, Clock,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -23,6 +22,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import {
   formatImportantDateEntry,
+  sortImportantDates,
   IMPORTANT_DATE_TINTS,
   ImportantDateIcon,
   type ImportantDates,
@@ -129,7 +129,7 @@ function TestSeriesDetailPage() {
   const links = examPageLinks(series, notificationPdfUrl);
   const quickLinks = QUICK_LINKS_CONFIG.filter(({ key }) => links[key]);
   // Exact dates, free text ("December 2026", "TBA"), or both — see lib/important-dates.ts.
-  const importantDates = Object.entries(series?.importantDates ?? {}).map(([label, v], i) => ({
+  const importantDates = sortImportantDates(series?.importantDates).map(([label, v], i) => ({
     label,
     date: formatImportantDateEntry(v),
     tint: IMPORTANT_DATE_TINTS[i % IMPORTANT_DATE_TINTS.length],
@@ -254,6 +254,8 @@ function TestSeriesDetailPage() {
               </div>
             </Card>
 
+            {/* Important Dates belong to the Overview tab only. */}
+            {activeSection === "overview" && (
             <Card className="p-5 lg:p-6">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="font-display font-bold text-lg">Important Dates</h2>
@@ -277,6 +279,7 @@ function TestSeriesDetailPage() {
                 </div>
               )}
             </Card>
+            )}
 
             {activeSection === "overview" && (
               <Card className="p-5 lg:p-6">
@@ -327,9 +330,6 @@ function TestSeriesDetailPage() {
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <Badge variant="outline" className="text-[10px] mb-1.5 bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-50">
-                              {t.isPaid ? "PAID" : "FREE"}
-                            </Badge>
                             <div className="font-bold text-sm leading-snug">{t.title}</div>
                           </div>
                         </div>
@@ -375,9 +375,6 @@ function TestSeriesDetailPage() {
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <Badge variant="outline" className="text-[10px] mb-1.5 bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-50">
-                              {t.isPaid ? "PAID" : "FREE"}
-                            </Badge>
                             <div className="font-bold text-sm leading-snug">{t.title}</div>
                           </div>
                         </div>

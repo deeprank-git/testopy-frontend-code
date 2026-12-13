@@ -132,7 +132,7 @@ export function PdfFilters({
           <div>
             <div className="text-sm font-semibold">Filters</div>
             {total !== undefined && (
-              <div className="text-xs text-muted-foreground">{total} PDFs available</div>
+              <div className="text-xs text-muted-foreground">{total} study materials available</div>
             )}
           </div>
         </div>

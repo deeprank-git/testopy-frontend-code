@@ -88,6 +88,7 @@ module.exports = {
       env: {
         PORT: <PORT>,
         NODE_ENV: "production",
+        SITE_URL: "https://testopy.com",
       },
     },
   ],
@@ -179,6 +180,7 @@ pm2 restart govt-frontend
 
 - **Cloudflare preset vs node-server**: The default build (`npm run build` without `NITRO_PRESET`) targets Cloudflare Workers and produces an incompatible bundle. Always set `NITRO_PRESET=node-server` on the VPS. You can also export it for the session (`export NITRO_PRESET=node-server`) to avoid repeating it.
 - **`VITE_API_BASE_URL` must be set before building** — Vite bakes it into the client bundle at build time. If the backend URL ever changes, update `.env` and rebuild.
+- **`SITE_URL`** (PM2 env, read at runtime): the public address used in `/sitemap.xml` and `/robots.txt`. Without it, they use the address the visitor came in on, which could be `www.testopy.com`. Submit `https://testopy.com/sitemap.xml` in Google Search Console after deploying.
 - **Static assets**: Nitro's `node-server` serves `.output/public/` directly — no separate static file location needed in Nginx.
 - **PM2 `interpreter: "node"`**: Runs the `.mjs` output with the system Node binary directly.
 - **`.cjs` ecosystem file**: Required because `package.json` sets `"type": "module"` — a `.js` file would be treated as ESM and break PM2's require-based loader.
