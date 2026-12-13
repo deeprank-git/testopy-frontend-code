@@ -7,7 +7,7 @@ export type RegisterInput = {
   password: string;
   mobile: string;
   /** Picks the illustrated avatar assigned at sign-up. */
-  gender?: "male" | "female" | "unspecified";
+  gender: "male" | "female";
 };
 
 export type LoginInput = {

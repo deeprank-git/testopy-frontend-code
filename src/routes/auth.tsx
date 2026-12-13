@@ -29,7 +29,6 @@ import {
 } from "@/components/site/auth/AuthParts";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { normalizeMobile } from "@/lib/mobile";
-import type { Gender } from "@/lib/avatars";
 
 const search = z.object({
   mode: z.enum(["login", "signup"]).optional(),
@@ -425,7 +424,7 @@ function SignupForm() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [accept, setAccept] = useState(true);
-  const [gender, setGender] = useState<Gender | "">("");
+  const [gender, setGender] = useState<"male" | "female" | "">("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { redirect } = Route.useSearch();
@@ -435,7 +434,7 @@ function SignupForm() {
     const mobileNumber = normalizeMobile(mobile);
     if (!mobile.trim()) return toast.error("Please enter your mobile number");
     if (!mobileNumber) return toast.error("Please enter a valid 10-digit mobile number");
-    if (!gender) return toast.error("Please choose a gender option");
+    if (!gender) return toast.error("Please select your gender");
     if (password !== confirm) return toast.error("Passwords don't match");
     if (!accept) return toast.error("Please accept the Terms");
     setLoading(true);

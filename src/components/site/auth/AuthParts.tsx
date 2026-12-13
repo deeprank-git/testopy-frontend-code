@@ -8,7 +8,7 @@ import {
   PiNewspaperClippingDuotone,
 } from "react-icons/pi";
 import { cn } from "@/lib/utils";
-import { GENDER_OPTIONS, avatarUrl, type Gender } from "@/lib/avatars";
+import { avatarUrl, type Gender } from "@/lib/avatars";
 
 // Building blocks shared by the login and sign-up forms on /auth: a labelled
 // field with a leading icon, a password field with show/hide, the visual
@@ -87,25 +87,30 @@ export function PasswordField(props: Omit<FieldProps, "type" | "trailing">) {
 // ─── Gender ─────────────────────────────────────────────────────────────────
 
 /**
- * Three-way choice that sets which illustrated avatar collection the new
- * account starts with. A radio group under the hood, so it's keyboard- and
+ * Required Male / Female choice that sets the new account's starting avatar. A radio group under the hood, so it's keyboard- and
  * screen-reader-friendly; each option previews an avatar from its collection.
  */
+// Sign-up asks only male/female; each starts with its signature avatar.
+export type SignupGender = Exclude<Gender, "unspecified">;
+const SIGNUP_GENDERS: { value: SignupGender; label: string; avatar: string }[] = [
+  { value: "male", label: "Male", avatar: "m00" },
+  { value: "female", label: "Female", avatar: "f00" },
+];
+
 export function GenderChoice({
   value,
   onChange,
 }: {
-  value: Gender | "";
-  onChange: (g: Gender) => void;
+  value: SignupGender | "";
+  onChange: (g: SignupGender) => void;
 }) {
-  const preview: Record<Gender, string> = { male: "m00", female: "f00", unspecified: "n01" };
   return (
-    <fieldset className="@container space-y-1.5">
+    <fieldset className="space-y-1.5">
       <legend className="mb-1.5 text-[13px] font-medium text-[#11152e]">
         Gender <span className="font-normal text-[#9aa1b5]">· sets your starting avatar</span>
       </legend>
-      <div role="radiogroup" className="grid grid-cols-[1fr_1fr_1.55fr] gap-2">
-        {GENDER_OPTIONS.map((o) => {
+      <div role="radiogroup" className="grid grid-cols-2 gap-2">
+        {SIGNUP_GENDERS.map((o) => {
           const active = value === o.value;
           return (
             <label
@@ -127,11 +132,11 @@ export function GenderChoice({
                 required
               />
               <img
-                src={avatarUrl(preview[o.value])}
+                src={avatarUrl(o.avatar)}
                 alt=""
-                width={24}
-                height={24}
-                className="hidden h-6 w-6 shrink-0 rounded-full bg-[#efe9ff] @[400px]:block"
+                width={28}
+                height={28}
+                className="h-7 w-7 shrink-0 rounded-full bg-[#efe9ff]"
               />
               <span className="truncate">{o.label}</span>
             </label>
