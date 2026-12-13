@@ -28,7 +28,7 @@ import { isConvertedLayout } from "@/lib/typing/engine";
 import { LANGUAGE_LABELS, LAYOUT_LABELS, formatDuration } from "@/lib/typing/types";
 import { typingRules } from "@/lib/typing/rules";
 import { formatCount, type ApiError } from "@/lib/pdfs";
-import { getTypingTest } from "@/services/typingService";
+import { typingTestQuery } from "@/lib/typing/queries";
 
 /**
  * A typing test's details page: overview, passage preview, rules and
@@ -49,8 +49,7 @@ export function TypingDetails({
     error,
     refetch,
   } = useQuery({
-    queryKey: ["typing-test", slug],
-    queryFn: () => getTypingTest(slug),
+    ...typingTestQuery(slug),
     retry: (n, err) => (err as ApiError)?.response?.status !== 404 && n < 2,
   });
   const notFound = (error as ApiError | null)?.response?.status === 404;

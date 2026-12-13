@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Keyboard, Search } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -20,31 +20,45 @@ import {
 } from "@/lib/typing/types";
 import { listTypingTests } from "@/services/typingService";
 import { cn } from "@/lib/utils";
+import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
 
 const PAGE_SIZE = 12;
 
 type Search = TypingSearch & { page?: number };
+
+// Loaded by the route loader too, so the server sends the page filled in
+// (lib/page-meta.ts).
+const typingListQuery = (search: Search) =>
+  queryOptions({
+    queryKey: ["public-typing-tests", search],
+    queryFn: () => listTypingTests({ ...search, limit: PAGE_SIZE }),
+    staleTime: DETAIL_STALE_MS,
+  });
 
 export const Route = createFileRoute("/typing")({
   validateSearch: (search: Record<string, unknown>): Search => {
     const page = Number(search.page);
     return { ...parseTypingSearch(search), ...(page > 1 ? { page: Math.floor(page) } : {}) };
   },
-  head: () => ({
-    meta: [
-      { title: "Typing Test — English, Hindi (Remington / Inscript) & Bengali | Testopy" },
-      {
-        name: "description",
-        content:
-          "Free online typing tests for SSC, court, police and WB exams: English, Hindi Remington GAIL and Inscript, and Bengali Inscript, with exam-style scoring and leaderboards.",
-      },
-      { property: "og:title", content: "Typing Test — Testopy" },
-      {
-        property: "og:description",
-        content: "Practise typing at exam speed in English, Hindi and Bengali.",
-      },
-    ],
-  }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps, context: { queryClient } }) =>
+    prefetchPageData(queryClient, [typingListQuery(deps)]),
+  head: () =>
+    withCanonical("/typing", {
+      meta: [
+        { title: "Typing Test — English, Hindi (Remington / Inscript) & Bengali | Testopy" },
+        {
+          name: "description",
+          content:
+            "Free online typing tests for SSC, court, police and WB exams: English, Hindi Remington GAIL and Inscript, and Bengali Inscript, with exam-style scoring and leaderboards.",
+        },
+        { property: "og:title", content: "Typing Test — Testopy" },
+        {
+          property: "og:description",
+          content: "Practise typing at exam speed in English, Hindi and Bengali.",
+        },
+      ],
+    }),
   component: TypingListPage,
 });
 
@@ -66,8 +80,7 @@ function TypingListPage() {
   }, [search.q]);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["public-typing-tests", search],
-    queryFn: () => listTypingTests({ ...search, limit: PAGE_SIZE }),
+    ...typingListQuery(search),
     placeholderData: keepPreviousData,
   });
   const items = data?.data ?? [];

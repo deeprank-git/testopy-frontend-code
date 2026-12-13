@@ -64,6 +64,12 @@ describe("collectSitemapEntries", () => {
         "/pdfs": { data: [{ slug: "cgl-paper" }], pages: 1 },
         "/typing-tests": { data: [{ slug: "ssc-english" }], pages: 1 },
         "/current-affairs": { data: [{ _id: "a1", date: "2026-12-10" }] },
+        "/exam-alerts": {
+          data: [
+            { _id: "6a87506728f2f81710d4187b", title: "SSC CGL Result", date: "2099-01-01" },
+            { _id: "6a87506728f2f81710d4187c", title: "Old Result", date: "2020-01-01" },
+          ],
+        },
       }),
     );
     const paths = entries.map((e) => e.path);
@@ -76,9 +82,11 @@ describe("collectSitemapEntries", () => {
         "/pdfs/cgl-paper",
         "/typing/ssc-english",
         "/current-affairs/a1",
+        "/exam-info/ssc-cgl-result-6a87506728f2f81710d4187b",
       ]),
     );
     expect(paths).not.toContain("/exams/s2");
+    expect(paths).not.toContain("/exam-info/old-result-6a87506728f2f81710d4187c");
     expect(paths).not.toContain("/auth");
     expect(new Set(paths).size).toBe(paths.length);
   });
@@ -98,6 +106,16 @@ describe("collectSitemapEntries", () => {
       "/pdfs/p2",
       "/pdfs/p3",
     ]);
+  });
+
+  it("asks for article summaries only, not each article's full text", async () => {
+    const seen: string[] = [];
+    await collectSitemapEntries(async (path) => {
+      seen.push(path);
+      return { data: [] };
+    });
+    const articles = seen.find((p) => p.startsWith("/current-affairs"));
+    expect(new URLSearchParams(articles?.split("?")[1]).get("fields")).toBe("summary");
   });
 
   it("still lists the fixed pages when the API is down", async () => {

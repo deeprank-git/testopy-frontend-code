@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
@@ -35,11 +35,56 @@ import {
   TypingHomeCard,
 } from "@/components/site/home/HomeCards";
 import { toast } from "sonner";
+import {
+  ORGANIZATION_JSON_LD,
+  DETAIL_STALE_MS,
+  WEBSITE_JSON_LD,
+  jsonLdScripts,
+  prefetchPageData,
+  withCanonical,
+} from "@/lib/page-meta";
+
+// Every section's data; public endpoints, no token needed. The loader fetches
+// them on the server so the page arrives filled in (lib/page-meta.ts).
+const HOME_QUERIES = {
+  categories: queryOptions({
+    queryKey: ["home-categories"],
+    queryFn: () => categoryService.getCategories(),
+    staleTime: DETAIL_STALE_MS,
+  }),
+  series: queryOptions({
+    queryKey: ["home-series"],
+    queryFn: () => testSeriesService.getTestSeries({ isPublished: true, isActive: true }),
+    staleTime: DETAIL_STALE_MS,
+  }),
+  currentAffairs: queryOptions({
+    queryKey: ["home-current-affairs"],
+    queryFn: () =>
+      currentAffairsService.getCurrentAffairs({ limit: HOME_ROW_CARDS, fields: "summary" }),
+    staleTime: DETAIL_STALE_MS,
+  }),
+  typing: queryOptions({
+    queryKey: ["home-typing-tests"],
+    queryFn: () => typingService.listTypingTests({ limit: 20 }),
+    staleTime: DETAIL_STALE_MS,
+  }),
+  pdfs: queryOptions({
+    queryKey: ["home-pdfs"],
+    queryFn: () => pdfService.listPdfs({}),
+    staleTime: DETAIL_STALE_MS,
+  }),
+  freeTests: queryOptions({
+    queryKey: ["home-free-tests"],
+    queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
+    staleTime: DETAIL_STALE_MS,
+  }),
+};
 
 export const Route = createFileRoute("/")({
-  // localStorage isn't available during SSR, so this check only runs
-  // client-side — same reasoning as _authenticated/route.tsx's ssr:false.
-  ssr: false,
+  // Logged-in visitors go to their dashboard. The session lives in
+  // localStorage, so on the server this never redirects (the page is
+  // server-rendered for search engines); a fresh page load in the browser is
+  // redirected by HomePage's effect instead.
   beforeLoad: () => {
     const token = getToken();
     const user = getUser();
@@ -47,21 +92,25 @@ export const Route = createFileRoute("/")({
       throw redirect({ to: "/dashboard" });
     }
   },
-  head: () => ({
-    meta: [
-      { title: "Testopy — Your Journey to a Government Job Starts Here" },
-      {
-        name: "description",
-        content:
-          "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
-      },
-      { property: "og:title", content: "Testopy — Prepare. Practice. Succeed." },
-      {
-        property: "og:description",
-        content: "Prepare with mock tests, previous year papers, current affairs and analytics.",
-      },
-    ],
-  }),
+  loader: ({ context: { queryClient } }) =>
+    prefetchPageData(queryClient, Object.values(HOME_QUERIES)),
+  head: () =>
+    withCanonical("/", {
+      meta: [
+        { title: "Testopy — Your Journey to a Government Job Starts Here" },
+        {
+          name: "description",
+          content:
+            "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
+        },
+        { property: "og:title", content: "Testopy — Prepare. Practice. Succeed." },
+        {
+          property: "og:description",
+          content: "Prepare with mock tests, previous year papers, current affairs and analytics.",
+        },
+      ],
+      scripts: jsonLdScripts([ORGANIZATION_JSON_LD, WEBSITE_JSON_LD]),
+    }),
   component: HomePage,
 });
 
@@ -127,23 +176,22 @@ const HOME_ROW_CARDS = 3;
 function HomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  // See beforeLoad: the server can't see the session, so redirect here.
+  useEffect(() => {
+    if (getToken() && getUser()) navigate({ to: "/dashboard", replace: true });
+  }, [navigate]);
   const [activeCat, setActiveCat] = useState<string | null>(null);
 
   // Both endpoints are public — no token sent, works for anonymous visitors.
-  const { data: categoriesRes } = useQuery({
-    queryKey: ["home-categories"],
-    queryFn: () => categoryService.getCategories(),
-  });
+  const { data: categoriesRes } = useQuery(HOME_QUERIES.categories);
   const allCategories = [...unwrapList<any>(categoriesRes)].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   // The backend already excludes inactive categories from this endpoint, so
   // membership in this set is also how unpublished categories cascade to
   // hide their test series below, with no extra category-level flag needed.
   const activeCategoryIds = new Set(allCategories.map((c) => c._id));
 
-  const { data: seriesRes } = useQuery({
-    queryKey: ["home-series"],
-    queryFn: () => testSeriesService.getTestSeries({ isPublished: true, isActive: true }),
-  });
+  const { data: seriesRes } = useQuery(HOME_QUERIES.series);
   const series = unwrapList<any>(seriesRes)
     .filter((s) => isPublishedVisible(s) && activeCategoryIds.has(s.category?._id ?? s.category))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -152,35 +200,23 @@ function HomePage() {
 
   const resolvedCat = activeCat ?? categories[0]?._id ?? null;
 
-  const { data: caRes } = useQuery({
-    queryKey: ["home-current-affairs"],
-    queryFn: () => currentAffairsService.getCurrentAffairs({ limit: HOME_ROW_CARDS }),
-  });
+  const { data: caRes } = useQuery(HOME_QUERIES.currentAffairs);
   const currentAffairs = unwrapList<any>(caRes).slice(0, HOME_ROW_CARDS);
 
   // The API lists featured tests first; the home row wants the newest.
-  const { data: typingRes } = useQuery({
-    queryKey: ["home-typing-tests"],
-    queryFn: () => typingService.listTypingTests({ limit: 20 }),
-  });
+  const { data: typingRes } = useQuery(HOME_QUERIES.typing);
   const latestTyping = [...(typingRes?.data ?? [])]
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, HOME_ROW_CARDS);
 
   // Default sort is newest first.
-  const { data: pdfRes } = useQuery({
-    queryKey: ["home-pdfs"],
-    queryFn: () => pdfService.listPdfs({}),
-  });
+  const { data: pdfRes } = useQuery(HOME_QUERIES.pdfs);
   const latestPdfs = (pdfRes?.data ?? []).slice(0, HOME_ROW_CARDS);
 
   // GET /api/tests is public. Every test is free for now (no payments), so
   // none are filtered out as paid; sorted by attempts to surface the most
   // popular ones as "Popular Mock Tests".
-  const { data: freeTestsRes } = useQuery({
-    queryKey: ["home-free-tests"],
-    queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
-  });
+  const { data: freeTestsRes } = useQuery(HOME_QUERIES.freeTests);
   const visibleSeriesIds = new Set(series.map((s) => s._id));
   const seriesById = new Map(series.map((s) => [s._id, s]));
   const freeTests = unwrapList<any>(freeTestsRes)

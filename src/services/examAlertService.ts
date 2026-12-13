@@ -18,6 +18,7 @@ export async function getExamAlerts(params?: {
   monthOfYear?: string; // MM, any year
   status?: AlertStatus;
   today?: string; // YYYY-MM-DD, the viewer's day; used with status
+  testSeries?: string; // one exam's alerts
   page?: number;
   limit?: number;
 }) {
@@ -29,6 +30,12 @@ export async function getExamAlerts(params?: {
     page?: number;
     totalPages?: number;
   };
+}
+
+/** One active alert, for its public page (404 if archived or unknown). */
+export async function getExamAlert(id: string) {
+  const res = await axiosClient.get(`/exam-alerts/${id}`);
+  return res.data as { success: boolean; data: ExamAlert };
 }
 
 export type ExamAlertSummary = {

@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   alertDay,
+  alertIdFromSlug,
+  alertSlug,
+  isOldAlert,
   alertStatus,
   alertListParams,
   formatAlertDate,
@@ -84,5 +87,31 @@ describe("alertListParams", () => {
     expect(
       alertListParams({ ...ALL, category: "c1", month: "12", status: "upcoming" }, TODAY),
     ).toEqual({ category: "c1", monthOfYear: "12", status: "upcoming", today: TODAY });
+  });
+});
+
+describe("alert page URLs", () => {
+  const id = "6a87506728f2f81710d4187b";
+  it("slug is the title in URL form plus the id", () => {
+    expect(alertSlug({ _id: id, title: "SSC CGL 2026: Admit Card (Tier-I)" })).toBe(
+      `ssc-cgl-2026-admit-card-tier-i-${id}`,
+    );
+  });
+  it("falls back to 'alert' when the title has no Latin letters or digits", () => {
+    expect(alertSlug({ _id: id, title: "পরীক্ষা" })).toBe(`alert-${id}`);
+  });
+  it("reads the id back from a slug, even an outdated one", () => {
+    expect(alertIdFromSlug(`old-title-${id}`)).toBe(id);
+    expect(alertIdFromSlug(id)).toBe(id);
+    expect(alertIdFromSlug("no-id-here")).toBeNull();
+  });
+});
+
+describe("isOldAlert", () => {
+  const now = new Date("2026-12-13T10:00:00.000Z");
+  it("is true only more than 180 days after the alert's day", () => {
+    expect(isOldAlert({ date: "2026-06-15T00:00:00.000Z" }, now)).toBe(true);
+    expect(isOldAlert({ date: "2026-06-20T00:00:00.000Z" }, now)).toBe(false);
+    expect(isOldAlert({ date: "2027-01-01T00:00:00.000Z" }, now)).toBe(false);
   });
 });

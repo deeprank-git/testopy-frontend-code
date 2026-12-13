@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import {
   LayoutGrid, ClipboardList, FileText,
   ExternalLink, Globe, Download, ArrowLeft,
@@ -28,6 +28,7 @@ import {
   type ImportantDates,
 } from "@/lib/important-dates";
 import { isPublishedVisible } from "@/lib/publish";
+import { DETAIL_STALE_MS, examSeo, loadHeadData, pageHead } from "@/lib/page-meta";
 import { examPageLinks } from "@/lib/exam-links";
 import type { ExamDetails } from "@/lib/exam-details";
 import { ExamDetailSections } from "@/components/site/ExamDetailSections";
@@ -46,6 +47,38 @@ type SeriesApiData = {
   category?: { _id?: string } | string;
 };
 
+const seriesQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["exam-series-detail", id],
+    queryFn: () => testSeriesService.getTestSeriesById(id),
+    staleTime: DETAIL_STALE_MS,
+  });
+const categoriesQuery = queryOptions({
+  queryKey: ["exam-categories-visibility"],
+  queryFn: () => categoryService.getCategories(),
+  staleTime: DETAIL_STALE_MS,
+});
+// GET /api/tests?testSeries= is public as of the latest backend change —
+// confirmed to return 200 without a token, so this list renders for
+// anonymous visitors too. Only actually starting a test is gated.
+const seriesTestsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["exam-series-tests", id],
+    queryFn: () => testService.getTests({ testSeries: id, isPublished: true, isActive: true }),
+    staleTime: DETAIL_STALE_MS,
+  });
+
+// Backend documents that non-admin callers should already be forced to
+// isActive:true/isPublished:true here, but that hasn't held up in practice, so
+// the series' own flags are re-checked, plus its category's active status — a
+// direct link to an unpublished series or one under an unpublished category
+// must not work.
+function isSeriesVisible(series: SeriesApiData | null, categoriesRes: unknown) {
+  const activeCategoryIds = new Set(unwrapList<{ _id: string }>(categoriesRes).map((c) => c._id));
+  const categoryId = typeof series?.category === "object" ? series.category?._id : series?.category;
+  return isPublishedVisible(series) && !!categoryId && activeCategoryIds.has(categoryId);
+}
+
 type SeriesSearch = { name?: string; category?: string; image?: string; description?: string };
 
 export const Route = createFileRoute("/exams_/$id")({
@@ -57,6 +90,27 @@ export const Route = createFileRoute("/exams_/$id")({
     if (typeof search.description === "string") result.description = search.description;
     return result;
   },
+  // Loads the series (and, if visible, its tests) into the query cache for the
+  // page below, and builds the page title from it (lib/page-meta.ts).
+  loader: ({ params, context: { queryClient } }) =>
+    loadHeadData(async () => {
+      const [seriesRes, categoriesRes] = await Promise.all([
+        queryClient.ensureQueryData({ ...seriesQuery(params.id), revalidateIfStale: true }),
+        queryClient.ensureQueryData({ ...categoriesQuery, revalidateIfStale: true }),
+      ]);
+      const series = unwrapItem<SeriesApiData>(seriesRes);
+      if (!series || !isSeriesVisible(series, categoriesRes)) return null;
+      await queryClient
+        .ensureQueryData({ ...seriesTestsQuery(params.id), revalidateIfStale: true })
+        .catch(() => undefined); // the page retries the list itself
+      return examSeo(series, `/exams/${params.id}`);
+    }),
+  head: ({ loaderData, params }) =>
+    pageHead({
+      ...(loaderData?.item ?? { title: "Government Exams" }),
+      path: `/exams/${params.id}`,
+      noindex: loaderData?.notFound,
+    }),
   component: TestSeriesDetailPage,
 });
 
@@ -87,31 +141,15 @@ function TestSeriesDetailPage() {
   const { user } = useAuth();
   const [activeSection, setActiveSection] = useState<(typeof NAV_ITEMS)[number]["id"]>("overview");
 
-  const { data: seriesRes, isLoading: seriesLoading } = useQuery({
-    queryKey: ["exam-series-detail", id],
-    queryFn: () => testSeriesService.getTestSeriesById(id),
-  });
+  const { data: seriesRes, isLoading: seriesLoading } = useQuery(seriesQuery(id));
   const series = unwrapItem<SeriesApiData>(seriesRes);
 
-  // Backend documents that non-admin callers should already be forced to
-  // isActive:true/isPublished:true here, but that hasn't held up in
-  // practice, so this page re-checks the series' own flags, plus its
-  // category's active status, before rendering anything — a direct link to
-  // an unpublished series or one under an unpublished category must not work.
-  const { data: categoriesRes } = useQuery({
-    queryKey: ["exam-categories-visibility"],
-    queryFn: () => categoryService.getCategories(),
-  });
-  const activeCategoryIds = new Set(unwrapList<any>(categoriesRes).map((c: any) => c._id));
-  const seriesVisible = isPublishedVisible(series)
-    && activeCategoryIds.has(typeof series?.category === "object" ? series.category?._id : series?.category);
+  // Nothing renders until the series and its category check out (isSeriesVisible).
+  const { data: categoriesRes } = useQuery(categoriesQuery);
+  const seriesVisible = isSeriesVisible(series, categoriesRes);
 
-  // GET /api/tests?testSeries= is public as of the latest backend change —
-  // confirmed to return 200 without a token, so this list renders for
-  // anonymous visitors too. Only actually starting a test (below) is gated.
   const { data: testsRes, isLoading: testsLoading } = useQuery({
-    queryKey: ["exam-series-tests", id],
-    queryFn: () => testService.getTests({ testSeries: id, isPublished: true, isActive: true }),
+    ...seriesTestsQuery(id),
     enabled: seriesVisible,
   });
   const tests = unwrapList<any>(testsRes).filter(isPublishedVisible);

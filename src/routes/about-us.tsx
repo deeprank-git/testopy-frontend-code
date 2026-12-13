@@ -7,16 +7,25 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import aboutImg from "@/assets/about-hero.png";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { formatCount } from "@/lib/stats";
+import { withCanonical } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/about-us")({
-  head: () => ({
-    meta: [
-      { title: "About Us — Testopy" },
-      { name: "description", content: "Testopy is an online platform for government exam preparation: mock tests, previous year papers, current affairs and exam alerts." },
-      { property: "og:title", content: "About Testopy" },
-      { property: "og:description", content: "Empowering aspirants, building futures with quality test prep." },
-    ],
-  }),
+  head: () =>
+    withCanonical("/about-us", {
+      meta: [
+        { title: "About Us — Testopy" },
+        {
+          name: "description",
+          content:
+            "Testopy is an online platform for government exam preparation: mock tests, previous year papers, current affairs and exam alerts.",
+        },
+        { property: "og:title", content: "About Testopy" },
+        {
+          property: "og:description",
+          content: "Empowering aspirants, building futures with quality test prep.",
+        },
+      ],
+    }),
   component: AboutPage,
 });
 

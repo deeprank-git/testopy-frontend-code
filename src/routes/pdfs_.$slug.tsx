@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { ArrowLeft, CalendarDays, Download, Eye, FileText, Share2 } from "lucide-react";
@@ -13,6 +12,7 @@ import { PdfThumbnail } from "@/components/site/pdfs/PdfThumbnail";
 import { PdfCard } from "@/components/site/pdfs/PdfCard";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { unwrapItem } from "@/lib/api-unwrap";
+import { useCountView } from "@/hooks/use-count-view";
 import {
   contentTypeLabel,
   formatBytes,
@@ -22,18 +22,37 @@ import {
   type PdfItem,
 } from "@/lib/pdfs";
 import * as pdfService from "@/services/pdfService";
+import { DETAIL_STALE_MS, loadHeadData, pageHead, pdfSeo } from "@/lib/page-meta";
 import { resolveMediaUrl } from "@/services/mediaService";
 
+// Fetched without counting a view; the page counts one view once it's open
+// (useCountView below).
+const pdfQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["public-pdf", slug],
+    queryFn: () => pdfService.getPdf(slug, { countView: false }),
+    staleTime: DETAIL_STALE_MS,
+  });
+
 export const Route = createFileRoute("/pdfs_/$slug")({
-  head: () => ({
-    meta: [
-      { title: "Study Material | Testopy" },
-      {
-        name: "description",
-        content: "Download free study material for government exams on Testopy.",
-      },
-    ],
-  }),
+  // Loads the PDF into the query cache for the page below, and builds the
+  // page title from it (lib/page-meta.ts).
+  loader: ({ params, context: { queryClient } }) =>
+    loadHeadData(async () => {
+      const pdf = unwrapItem<PdfItem>(
+        await queryClient.ensureQueryData({ ...pdfQuery(params.slug), revalidateIfStale: true }),
+      );
+      return pdf ? pdfSeo(pdf, `/pdfs/${params.slug}`) : null;
+    }),
+  head: ({ loaderData, params }) =>
+    pageHead({
+      ...(loaderData?.item ?? {
+        title: "Study Material",
+        description: "Download free study material for government exams on Testopy.",
+      }),
+      path: `/pdfs/${params.slug}`,
+      noindex: loaderData?.notFound,
+    }),
   component: PdfDetailPage,
 });
 
@@ -47,19 +66,14 @@ function PdfDetailPage() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["public-pdf", slug],
-    queryFn: () => pdfService.getPdf(slug),
-    // The backend counts a view per fetch — don't re-fetch just because the tab regained focus.
+    ...pdfQuery(slug),
     refetchOnWindowFocus: false,
     retry: (failureCount, err) => (err as ApiError)?.response?.status !== 404 && failureCount < 2,
   });
   const pdf = unwrapItem<PdfItem>(res);
+  useCountView(slug, !!pdf, pdfService.countPdfView);
   const related: PdfItem[] = Array.isArray(res?.related) ? res.related : [];
   const notFound = (error as ApiError | null)?.response?.status === 404;
-
-  useEffect(() => {
-    if (pdf?.title) document.title = `${pdf.title} | Testopy`;
-  }, [pdf?.title]);
 
   const share = async () => {
     const url = window.location.href;

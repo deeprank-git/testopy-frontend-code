@@ -19,24 +19,26 @@ import {
   type ContactErrors,
   type ContactForm,
 } from "@/lib/contact";
+import { withCanonical } from "@/lib/page-meta";
 
 type ApiError = { response?: { data?: { message?: string } } };
 
 export const Route = createFileRoute("/contact-us")({
-  head: () => ({
-    meta: [
-      { title: "Contact Us — Testopy" },
-      {
-        name: "description",
-        content: "Questions about Testopy? Send us a message and our team will get back to you.",
-      },
-      { property: "og:title", content: "Contact Testopy" },
-      {
-        property: "og:description",
-        content: "Send us a message and our team will get back to you.",
-      },
-    ],
-  }),
+  head: () =>
+    withCanonical("/contact-us", {
+      meta: [
+        { title: "Contact Us — Testopy" },
+        {
+          name: "description",
+          content: "Questions about Testopy? Send us a message and our team will get back to you.",
+        },
+        { property: "og:title", content: "Contact Testopy" },
+        {
+          property: "og:description",
+          content: "Send us a message and our team will get back to you.",
+        },
+      ],
+    }),
   component: ContactPage,
 });
 

@@ -13,6 +13,8 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MaintenanceGate } from "../components/site/MaintenanceGate";
+import { NavigationProgress } from "../components/site/NavigationProgress";
+import { DEFAULT_OG_IMAGE } from "../lib/page-meta";
 
 
 function NotFoundComponent() {
@@ -75,10 +77,6 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-// Social preview image (public/og-image.png, 1200×630). Crawlers need an
-// absolute URL, and head() also runs in the browser, so the domain is fixed.
-const OG_IMAGE = "https://testopy.com/og-image.png";
-
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -98,17 +96,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Your one-stop platform for government job exam preparation.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: OG_IMAGE },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Testopy" },
+      // Default preview (public/og-image.png); detail pages may set their own.
+      { property: "og:image", content: DEFAULT_OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Testopy — Government Exam Preparation Platform" },
       {
         name: "twitter:description",
         content: "Your one-stop platform for government job exam preparation.",
       },
-      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:image", content: DEFAULT_OG_IMAGE },
     ],
     links: [
       { rel: "icon", href: "/docs/testopy-favico.png", type: "image/png" },
@@ -146,6 +142,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <NavigationProgress />
       <MaintenanceGate>
         <Outlet />
       </MaintenanceGate>

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, AlertTriangle, FileQuestion, RotateCcw } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,31 +9,57 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ArticleDetail } from "@/components/site/ArticleDetail";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
+import { useCountView } from "@/hooks/use-count-view";
+import { DETAIL_STALE_MS, articleSeo, loadHeadData, pageHead } from "@/lib/page-meta";
+
+// Public endpoint as of 2026-07-28 — no auth needed. Fetched without counting a
+// view; the page counts one view once it's open (useCountView below).
+const articleQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["public-current-affair", id],
+    queryFn: () => currentAffairsService.getCurrentAffairById(id, { countView: false }),
+    staleTime: DETAIL_STALE_MS,
+  });
 
 export const Route = createFileRoute("/current-affairs_/$id")({
+  // Loads the article into the query cache for the page below, and builds the
+  // page title and structured data from it (lib/page-meta.ts).
+  loader: ({ params, context: { queryClient } }) =>
+    loadHeadData(async () => {
+      const article = unwrapItem<Record<string, unknown>>(
+        await queryClient.ensureQueryData({ ...articleQuery(params.id), revalidateIfStale: true }),
+      );
+      return article ? articleSeo(article, `/current-affairs/${params.id}`) : null;
+    }),
+  head: ({ loaderData, params }) =>
+    pageHead({
+      ...(loaderData?.item ?? { title: "Current Affairs" }),
+      path: `/current-affairs/${params.id}`,
+      noindex: loaderData?.notFound,
+    }),
   component: CurrentAffairDetailPage,
 });
 
 function CurrentAffairDetailPage() {
   const { id } = Route.useParams();
 
-  // Public endpoint as of 2026-07-28 — no auth needed, fetched for every visitor.
   const { data: res, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["public-current-affair", id],
-    queryFn: () => currentAffairsService.getCurrentAffairById(id),
-    // The backend increments the article's view count on every successful
-    // fetch — a genuine navigation to this page is a real "view" and should
-    // still fetch fresh, but merely refocusing the browser tab shouldn't
-    // silently re-fetch (and re-increment) in the background.
+    ...articleQuery(id),
     refetchOnWindowFocus: false,
     retry: (failureCount, err: any) => err?.response?.status !== 404 && failureCount < 2,
   });
   const article = unwrapItem<any>(res);
+  useCountView(id, !!article, currentAffairsService.countCurrentAffairView);
   const notFound = (error as any)?.response?.status === 404;
 
   const { data: moreRes } = useQuery({
     queryKey: ["public-current-affair-more", article?.category, id],
-    queryFn: () => currentAffairsService.getCurrentAffairs({ category: article.category, limit: 6 }),
+    queryFn: () =>
+      currentAffairsService.getCurrentAffairs({
+        category: article.category,
+        limit: 6,
+        fields: "summary",
+      }),
     enabled: !!article?.category,
   });
   const more = unwrapList<any>(moreRes).filter((a) => a._id !== id).slice(0, 4);
