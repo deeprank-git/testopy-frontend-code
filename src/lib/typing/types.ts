@@ -110,6 +110,8 @@ export type LeaderboardRow = {
   userId: string;
   name: string;
   profilePicture?: string;
+  /** Illustrated avatar id, resolved by the API. */
+  avatar?: string;
   netWpm: number;
   accuracy: number;
   submittedAt: string;

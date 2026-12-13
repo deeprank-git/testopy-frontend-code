@@ -339,8 +339,8 @@ function TestSeriesDetailPage() {
                         {logoUrl ? (
                           <img src={logoUrl} alt="" className="h-10 w-10 rounded-lg object-cover shrink-0" />
                         ) : (
-                          <div className="h-10 w-10 rounded-lg bg-blue-50 grid place-items-center shrink-0">
-                            <ClipboardList className="h-5 w-5 text-blue-600" />
+                          <div className="h-10 w-10 rounded-xl bg-primary-soft grid place-items-center shrink-0">
+                            <ClipboardList className="h-5 w-5 text-primary" />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
@@ -384,8 +384,8 @@ function TestSeriesDetailPage() {
                         {logoUrl ? (
                           <img src={logoUrl} alt="" className="h-10 w-10 rounded-lg object-cover shrink-0" />
                         ) : (
-                          <div className="h-10 w-10 rounded-lg bg-blue-50 grid place-items-center shrink-0">
-                            <FileText className="h-5 w-5 text-blue-600" />
+                          <div className="h-10 w-10 rounded-xl bg-primary-soft grid place-items-center shrink-0">
+                            <FileText className="h-5 w-5 text-primary" />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
@@ -458,8 +458,8 @@ function TestSeriesDetailPage() {
                       {logoUrl ? (
                         <img src={logoUrl} alt="" className="h-8 w-8 rounded-md object-cover shrink-0" />
                       ) : (
-                        <div className="h-8 w-8 rounded-md bg-blue-50 grid place-items-center shrink-0">
-                          <ClipboardList className="h-4 w-4 text-blue-600" />
+                        <div className="h-8 w-8 rounded-lg bg-primary-soft grid place-items-center shrink-0">
+                          <ClipboardList className="h-4 w-4 text-primary" />
                         </div>
                       )}
                       <div className="min-w-0">

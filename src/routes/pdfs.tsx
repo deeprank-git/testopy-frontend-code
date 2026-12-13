@@ -23,12 +23,14 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   PDF_PAGE_SIZE,
   PDF_SORTS,
+  PDF_CONTENT_TYPES,
   parsePdfSearch,
   withPdfFilter,
   type PdfFilterKey,
   type PdfSearch,
   type PdfSort,
 } from "@/lib/pdfs";
+import { cn } from "@/lib/utils";
 import * as pdfService from "@/services/pdfService";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
 
@@ -112,68 +114,129 @@ function PdfsPage() {
       <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
         <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Study Material" }]} />
 
-        <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-2xl font-extrabold md:text-3xl">Study Material</h1>
-              <FileText className="h-5 w-5 text-primary" />
+        {/* Library header */}
+        <section className="relative mt-6 overflow-hidden rounded-[32px] border border-border bg-card px-6 py-10 md:px-10 md:py-12">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-dots opacity-50 mask-fade-radial"
+          />
+          <div
+            aria-hidden
+            className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-green/15 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="absolute -bottom-24 right-40 h-64 w-64 rounded-full bg-brand-violet/10 blur-3xl"
+          />
+          <div className="relative grid items-end gap-8 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <div className="eyebrow text-brand-green">Digital library</div>
+              <h1 className="type-display-lg mt-3">Study material, beautifully organised.</h1>
+              <p className="mt-3 max-w-lg text-muted-foreground">
+                Previous year papers, practice sets, notes and syllabus PDFs in English, Hindi and
+                Bengali — preview online or download free.
+              </p>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Free study material for competitive exams
-            </p>
+            <div className="flex flex-col gap-2.5">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={qInput}
+                  onChange={(e) => setQInput(e.target.value)}
+                  placeholder="Search by title, subject, exam…"
+                  className="h-12 rounded-2xl bg-background pl-11"
+                  aria-label="Search study material"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Select
+                  value={search.sort ?? "latest"}
+                  onValueChange={(v) =>
+                    setSearch({
+                      ...search,
+                      sort: v === "latest" ? undefined : (v as PdfSort),
+                      page: undefined,
+                    })
+                  }
+                >
+                  <SelectTrigger
+                    className="h-10 flex-1 rounded-xl bg-background"
+                    aria-label="Sort study material"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PDF_SORTS.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Sheet>
+                  <SheetTrigger asChild>
+                    <Button variant="outline" className="h-10 rounded-xl lg:hidden">
+                      <SlidersHorizontal className="mr-1.5 h-4 w-4" /> Filters
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="left" className="w-80 overflow-y-auto">
+                    <SheetHeader>
+                      <SheetTitle className="sr-only">Filters</SheetTitle>
+                    </SheetHeader>
+                    <div className="px-4 pb-6">{filters}</div>
+                  </SheetContent>
+                </Sheet>
+              </div>
+            </div>
           </div>
 
-          <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
-            <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={qInput}
-                onChange={(e) => setQInput(e.target.value)}
-                placeholder="Search by title, subject, exam…"
-                className="pl-9"
-                aria-label="Search study material"
-              />
-            </div>
-            <Select
-              value={search.sort ?? "latest"}
-              onValueChange={(v) =>
-                setSearch({
-                  ...search,
-                  sort: v === "latest" ? undefined : (v as PdfSort),
-                  page: undefined,
-                })
-              }
+          {/* Content-type shelves (same filter as the sidebar's "type") */}
+          <div className="no-scrollbar relative -mx-6 mt-8 flex gap-2 overflow-x-auto px-6 md:mx-0 md:px-0">
+            <button
+              onClick={() => setSearch({ ...search, contentType: undefined, page: undefined })}
+              className={cn(
+                "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
+                !search.contentType
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-background hover:bg-muted",
+              )}
             >
-              <SelectTrigger className="w-44 flex-1 sm:flex-none" aria-label="Sort study material">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PDF_SORTS.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" className="lg:hidden">
-                  <SlidersHorizontal className="mr-1.5 h-4 w-4" /> Filters
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-80 overflow-y-auto">
-                <SheetHeader>
-                  <SheetTitle className="sr-only">Filters</SheetTitle>
-                </SheetHeader>
-                <div className="px-4 pb-6">{filters}</div>
-              </SheetContent>
-            </Sheet>
+              Everything
+            </button>
+            {PDF_CONTENT_TYPES.map((t) => {
+              const n = data?.facets?.contentType?.find((f) => f.value === t.value)?.count;
+              const active = search.contentType === t.value;
+              return (
+                <button
+                  key={t.value}
+                  onClick={() => onSelect("contentType", t.value)}
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition",
+                    active
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border bg-background hover:bg-muted",
+                  )}
+                >
+                  {t.label}
+                  {n ? (
+                    <span
+                      className={cn(
+                        "rounded-full px-1.5 text-[11px] tabular",
+                        active ? "bg-background/20" : "bg-muted",
+                      )}
+                    >
+                      {n}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
           <aside className="hidden lg:block">
-            <Card className="sticky top-24 p-4">{filters}</Card>
+            <Card className="sticky top-24 rounded-3xl p-5">{filters}</Card>
           </aside>
 
           <main className="min-w-0">

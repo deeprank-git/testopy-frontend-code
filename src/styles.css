@@ -5,14 +5,27 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-violet: var(--brand-violet);
+  --color-brand-lilac: var(--brand-lilac);
+  --color-brand-green: var(--brand-green);
+  --color-brand-lime: var(--brand-lime);
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-coral: var(--brand-coral);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
+  /* Cards top out at 22px — rounded-3xl matches rounded-2xl. */
+  --radius-3xl: calc(var(--radius) + 8px);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -61,148 +74,266 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.875rem;
 
-  --background: oklch(0.99 0.005 250);
-  --foreground: oklch(0.18 0.04 260);
+  /* ── Testopy brand palette ─────────────────────────────────────────────
+     Blue is the anchor; violet is its gradient partner (the logo fades
+     blue → violet). Green/lime are success + "energy" accents, used in small
+     doses. Ink is the deep surface for analytics/dark showcase sections. */
+  --brand-blue: #2563eb;
+  --brand-violet: #7047f5;
+  --brand-lilac: #8b5cf6;
+  --brand-green: #16a36a;
+  --brand-lime: #ddd3ff;
+  --brand-amber: #f59e0b;
+  --brand-coral: #f43f5e;
+  --ink: #111827;
+  --ink-2: #171a26;
+  --ink-3: #20243a;
 
-  --surface: oklch(1 0 0);
-  --surface-muted: oklch(0.97 0.01 250);
+  --background: #f5f6fc;
+  --foreground: #111827;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.04 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.04 260);
+  --surface: #ffffff;
+  --surface-muted: #f5f6fc;
 
-  /* Primary: Testopy blue ~ #2563EB */
-  --primary: oklch(0.55 0.22 260);
-  --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.96 0.03 260);
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
 
-  /* One shade lighter than --primary, same hue — for large solid-fill sections
-     (footer, CTA banners) only. Never use for buttons/links/accents; those stay --primary
-     so the brand blue doesn't get diluted site-wide. Chosen so the Testopy logo's
-     blue/purple icon and dark wordmark stay legible directly on it, no backing panel needed. */
-  --footer-bg: oklch(0.62 0.16 260);
+  --primary: #7047f5;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f2eeff;
 
-  /* Minor accent: the violet the Testopy logo's gradient fades into (~#621BE4) —
-     used sparingly (gradient highlights, active-nav indicator), never as the dominant color. */
-  --accent-purple: oklch(0.55 0.22 290);
-  --accent-purple-foreground: oklch(0.99 0 0);
+  /* Kept for components that still reference it (solid brand panels). */
+  --footer-bg: #111827;
 
-  --secondary: oklch(0.96 0.01 250);
-  --secondary-foreground: oklch(0.22 0.04 260);
+  --accent-purple: #8b5cf6;
+  --accent-purple-foreground: #ffffff;
 
-  --muted: oklch(0.965 0.008 250);
-  --muted-foreground: oklch(0.5 0.02 260);
+  --secondary: #f3f4fa;
+  --secondary-foreground: #1f2937;
 
-  --accent: oklch(0.96 0.03 260);
-  --accent-foreground: oklch(0.35 0.18 260);
+  --muted: #f3f4fa;
+  --muted-foreground: #64748b;
 
-  --destructive: oklch(0.6 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --accent: #f2eeff;
+  --accent-foreground: #5a32e0;
 
-  --success: oklch(0.7 0.16 150);
-  --success-foreground: oklch(0.16 0.05 150);
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
 
-  --warning: oklch(0.78 0.16 80);
-  --warning-foreground: oklch(0.22 0.06 80);
+  --success: #16a36a;
+  --success-foreground: #0a3d24;
 
-  --info: oklch(0.78 0.1 230);
-  --info-foreground: oklch(0.25 0.08 230);
+  --warning: #f59e0b;
+  --warning-foreground: #3d2c04;
 
-  --border: oklch(0.92 0.01 250);
-  --input: oklch(0.93 0.01 250);
-  --ring: oklch(0.55 0.22 260);
+  --info: #38bdf8;
+  --info-foreground: #0b2f47;
 
-  --chart-1: oklch(0.55 0.22 260);
-  --chart-2: oklch(0.7 0.16 150);
-  --chart-3: oklch(0.78 0.16 80);
-  --chart-4: oklch(0.65 0.2 25);
-  --chart-5: oklch(0.6 0.18 310);
+  --border: #e5e7eb;
+  --input: #e2e4ec;
+  --ring: #7047f5;
 
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.22 0.04 260);
-  --sidebar-primary: oklch(0.55 0.22 260);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.96 0.03 260);
-  --sidebar-accent-foreground: oklch(0.35 0.18 260);
-  --sidebar-border: oklch(0.93 0.01 250);
-  --sidebar-ring: oklch(0.55 0.22 260);
+  --chart-1: #7047f5;
+  --chart-2: #2563eb;
+  --chart-3: #16a36a;
+  --chart-4: #f59e0b;
+  --chart-5: #8b5cf6;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1f2937;
+  --sidebar-primary: #7047f5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f2eeff;
+  --sidebar-accent-foreground: #5a32e0;
+  --sidebar-border: #e5e7eb;
+  --sidebar-ring: #7047f5;
+
+  --shadow-color: 221 39% 11%;
 }
 
 .dark {
-  --background: oklch(0.16 0.03 260);
-  --foreground: oklch(0.97 0.01 250);
-  --surface: oklch(0.2 0.03 260);
-  --surface-muted: oklch(0.23 0.03 260);
-  --card: oklch(0.2 0.03 260);
-  --card-foreground: oklch(0.97 0.01 250);
-  --popover: oklch(0.2 0.03 260);
-  --popover-foreground: oklch(0.97 0.01 250);
-  --primary: oklch(0.7 0.18 260);
-  --primary-foreground: oklch(0.16 0.03 260);
-  --primary-soft: oklch(0.28 0.06 260);
-  --footer-bg: oklch(0.4 0.14 260);
-  --accent-purple: oklch(0.72 0.18 290);
-  --accent-purple-foreground: oklch(0.16 0.03 260);
-  --secondary: oklch(0.26 0.03 260);
-  --secondary-foreground: oklch(0.97 0.01 250);
-  --muted: oklch(0.26 0.03 260);
-  --muted-foreground: oklch(0.7 0.02 260);
-  --accent: oklch(0.28 0.06 260);
-  --accent-foreground: oklch(0.85 0.1 260);
-  --destructive: oklch(0.65 0.2 25);
-  --destructive-foreground: oklch(0.97 0 0);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.18 260);
-  --sidebar: oklch(0.2 0.03 260);
-  --sidebar-foreground: oklch(0.97 0.01 250);
-  --sidebar-primary: oklch(0.7 0.18 260);
-  --sidebar-primary-foreground: oklch(0.16 0.03 260);
-  --sidebar-accent: oklch(0.28 0.06 260);
-  --sidebar-accent-foreground: oklch(0.97 0.01 250);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.7 0.18 260);
+  --background: #10121a;
+  --foreground: #eef0f6;
+  --surface: #171a26;
+  --surface-muted: #1d2131;
+  --card: #171a26;
+  --card-foreground: #eef0f6;
+  --popover: #171a26;
+  --popover-foreground: #eef0f6;
+  --primary: #9b80ff;
+  --primary-foreground: #0b0d14;
+  --primary-soft: #241c47;
+  --footer-bg: #0b0d14;
+  --accent-purple: #a78bfa;
+  --accent-purple-foreground: #0b0d14;
+  --secondary: #1f2333;
+  --secondary-foreground: #eef0f6;
+  --muted: #1f2333;
+  --muted-foreground: #959db3;
+  --accent: #241c47;
+  --accent-foreground: #ddd3ff;
+  --destructive: #f2555a;
+  --destructive-foreground: #0b0d14;
+  --success: #2fd08f;
+  --warning: #fbbf24;
+  --border: rgb(255 255 255 / 0.09);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: #9b80ff;
+  --sidebar: #131622;
+  --sidebar-foreground: #eef0f6;
+  --sidebar-primary: #9b80ff;
+  --sidebar-primary-foreground: #0b0d14;
+  --sidebar-accent: #241c47;
+  --sidebar-accent-foreground: #eef0f6;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: #9b80ff;
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
-  h1, h2, h3, h4 {
+  h1, h2, h3, h4, h5 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.022em;
+    font-optical-sizing: auto;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand-violet) 20%, transparent);
+  }
+  :focus-visible {
+    outline-color: var(--ring);
   }
 }
 
 @layer utilities {
   .font-display { font-family: var(--font-display); }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* ── Type scale (editorial headlines) ── */
+  .type-display-xl { font-family: var(--font-display); font-weight: 750; letter-spacing: -0.04em; line-height: 1.02; font-size: clamp(2.5rem, 5vw, 4.5rem); }
+  .type-display-lg { font-family: var(--font-display); font-weight: 720; letter-spacing: -0.035em; line-height: 1.06; font-size: clamp(2rem, 4.2vw, 3.5rem); }
+  .type-display-md { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; font-size: clamp(1.6rem, 2.8vw, 2.4rem); }
+  .eyebrow { font-family: var(--font-sans); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+
+  /* ── Gradients ── */
   .text-gradient-primary {
-    background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+    background: linear-gradient(110deg, var(--brand-violet) 5%, var(--brand-lilac) 50%, var(--brand-blue) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
+  .text-gradient-lime {
+    background: linear-gradient(110deg, var(--brand-lime), var(--brand-green));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-brand-gradient { background: linear-gradient(120deg, var(--brand-violet), var(--brand-lilac) 55%, var(--brand-blue)); }
   .bg-hero-radial {
     background:
-      radial-gradient(1200px 600px at 80% -10%, oklch(0.96 0.03 260) 0%, transparent 60%),
-      radial-gradient(800px 400px at 10% 10%, oklch(0.97 0.02 230) 0%, transparent 60%),
+      radial-gradient(900px 520px at 85% -5%, color-mix(in srgb, var(--brand-violet) 14%, transparent), transparent 65%),
+      radial-gradient(760px 460px at 5% 0%, color-mix(in srgb, var(--brand-blue) 12%, transparent), transparent 60%),
       var(--background);
   }
+  /* Soft dotted grid for "technical" surfaces. */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .bg-dots {
+    background-image: radial-gradient(color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .mask-fade-b { mask-image: linear-gradient(to bottom, #000 40%, transparent); }
+  .mask-fade-radial { mask-image: radial-gradient(ellipse at center, #000 30%, transparent 72%); }
+  .mask-fade-x { mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+
+  /* Ink (dark) showcase surface used for analytics + CTA sections. */
+  /* The one "statement" surface: Testopy's purple deepening into blue, with
+     a soft highlight. Used sparingly (page heroes, the dashboard welcome,
+     the result score). White text on it passes WCAG AA. */
+  .surface-ink {
+    background:
+      radial-gradient(620px 340px at 12% -10%, rgb(255 255 255 / 0.18), transparent 65%),
+      radial-gradient(560px 360px at 105% 110%, color-mix(in srgb, var(--brand-blue) 55%, transparent), transparent 70%),
+      linear-gradient(135deg, #7047f5 0%, #6237ec 55%, #4f46e5 100%);
+    color: #ffffff;
+    box-shadow: 0 24px 48px -28px rgb(112 71 245 / 0.65);
+  }
+  /* Secondary white text was tuned for a navy panel; on the purple statement
+     surface it needs more opacity to stay legible (AA). */
+  .surface-ink :is(.text-white\/40, .text-white\/45, .text-white\/50) { color: rgb(255 255 255 / 0.74); }
+  .surface-ink :is(.text-white\/60, .text-white\/65, .text-white\/70) { color: rgb(255 255 255 / 0.84); }
+  .surface-ink .placeholder\:text-white\/40::placeholder { color: rgb(255 255 255 / 0.7); }
+  .surface-ink :is(.bg-white\/5, .bg-white\/\[0\.03\]) { background-color: rgb(255 255 255 / 0.1); }
+  .surface-ink .border-white\/10 { border-color: rgb(255 255 255 / 0.2); }
+  .glass {
+    background: color-mix(in srgb, var(--card) 72%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  }
+  .glass-ink {
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* ── Elevation ── */
   .shadow-card {
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+    box-shadow: 0 1px 2px hsl(var(--shadow-color) / 0.03), 0 4px 14px -6px hsl(var(--shadow-color) / 0.06);
   }
   .shadow-elevate {
-    box-shadow: 0 10px 30px -12px oklch(0.55 0.22 260 / 0.25);
+    box-shadow: 0 1px 2px hsl(var(--shadow-color) / 0.04), 0 18px 40px -20px color-mix(in srgb, var(--brand-violet) 34%, transparent);
   }
+  .shadow-float {
+    box-shadow: 0 2px 4px hsl(var(--shadow-color) / 0.04), 0 24px 60px -20px hsl(var(--shadow-color) / 0.25);
+  }
+  .ring-hairline { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 7%, transparent); }
+
+  /* Card that lifts on hover — the one shared hover pattern for clickable tiles. */
+  .lift {
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s, border-color 0.35s;
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 2px 4px hsl(var(--shadow-color) / 0.04), 0 22px 44px -22px color-mix(in srgb, var(--brand-violet) 40%, transparent);
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, var(--muted) 0%, color-mix(in srgb, var(--muted) 45%, white) 50%, var(--muted) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  .animate-float-slow { animation: float-y 7s ease-in-out infinite; }
+  .auth-drift { animation: drift 18s ease-in-out infinite; }
+  .auth-drift-reverse { animation: drift 22s ease-in-out infinite reverse; }
+  .animate-float-slower { animation: float-y 9s ease-in-out infinite reverse; }
+  .animate-marquee { animation: marquee 48s linear infinite; }
+  .animate-gradient-pan { background-size: 220% 220%; animation: gradient-pan 12s ease infinite; }
+  .animate-caret { animation: caret 1.05s steps(1) infinite; }
 }
 
 /* NavigationProgress: the bar slides across while a page loads. */
@@ -212,5 +343,42 @@
   }
   to {
     transform: translateX(300%);
+  }
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-28px, 22px) scale(1.06); }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@keyframes gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes keypress {
+  0%, 8%, 100% { transform: translateY(0); filter: none; }
+  4% { transform: translateY(1.5px); filter: brightness(1.15); }
+}
+@keyframes caret {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

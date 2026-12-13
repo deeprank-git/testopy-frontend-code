@@ -9,10 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { TypingTestCard } from "@/components/site/typing/TypingTestCard";
+import { MiniKeyboard } from "@/components/brand/MiniKeyboard";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   LANGUAGES,
+  LANGUAGE_GLYPHS,
   LANGUAGE_LABELS,
   parseTypingSearch,
   type Language,
@@ -87,8 +89,19 @@ function TypingListPage() {
   const page = data?.page ?? 1;
   const pages = data?.pages ?? 1;
 
+  // Per-language counts for the language cards (the whole catalogue is small).
+  const { data: allRes } = useQuery({
+    queryKey: ["home-typing-tests"],
+    queryFn: () => listTypingTests({ limit: 50 }),
+    staleTime: DETAIL_STALE_MS,
+  });
+  const allTests = allRes?.data ?? [];
+  const langCounts = Object.fromEntries(
+    LANGUAGES.map((l) => [l, allTests.filter((t) => t.language === l).length]),
+  );
+
   const tabs: { value?: Language; label: string }[] = [
-    { label: "All" },
+    { label: "All languages" },
     ...LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_LABELS[l] })),
   ];
 
@@ -97,52 +110,84 @@ function TypingListPage() {
       <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
         <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Typing Test" }]} />
 
-        <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-2xl font-extrabold md:text-3xl">Typing Test</h1>
-              <Keyboard className="h-5 w-5 text-primary" />
+        {/* Typing lab header: the language cards double as the language filter. */}
+        <section className="surface-ink relative mt-6 overflow-hidden rounded-[32px] px-6 py-10 md:px-10 md:py-12">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-grid opacity-[0.07] invert mask-fade-radial"
+          />
+          <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+            <div>
+              <div className="eyebrow text-brand-lime">Typing lab</div>
+              <h1 className="type-display-lg mt-3 text-white">
+                Practise at exam speed<span className="animate-caret text-brand-lime">_</span>
+              </h1>
+              <p className="mt-4 max-w-md text-white/60">
+                Real exam passages with live WPM, accuracy and a full error review — in English,{" "}
+                <span lang="hi">हिन्दी</span> and <span lang="bn">বাংলা</span>.
+              </p>
+              <div className="relative mt-7 max-w-md">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
+                <input
+                  value={qInput}
+                  onChange={(e) => setQInput(e.target.value)}
+                  placeholder="Search by title or exam…"
+                  aria-label="Search typing tests"
+                  className="h-12 w-full rounded-2xl border border-white/10 bg-white/5 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/40 focus:border-brand-lime/50 focus:ring-4 focus:ring-brand-lime/10"
+                />
+              </div>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Practise at exam speed — English, <span lang="hi">हिन्दी</span> and{" "}
-              <span lang="bn">বাংলা</span>
-            </p>
-          </div>
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={qInput}
-              onChange={(e) => setQInput(e.target.value)}
-              placeholder="Search by title or exam…"
-              className="pl-9"
-              aria-label="Search typing tests"
+            <MiniKeyboard
+              language={search.language ?? "en"}
+              layout={search.language === "hi" ? "remington_gail" : undefined}
+              tone="dark"
+              accent="#ffffff"
+              className="hidden p-4 lg:block"
             />
           </div>
-        </div>
 
-        <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Language">
-          {tabs.map((t) => {
-            const active = search.language === t.value;
-            return (
-              <button
-                key={t.label}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                lang={t.value}
-                onClick={() => setSearch({ ...search, language: t.value, page: undefined })}
-                className={cn(
-                  "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "bg-card hover:bg-muted",
-                )}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
+          <div
+            className="relative mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4"
+            role="tablist"
+            aria-label="Language"
+          >
+            {tabs.map((t) => {
+              const active = search.language === t.value;
+              const n = t.value ? langCounts[t.value] : allTests.length;
+              return (
+                <button
+                  key={t.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSearch({ ...search, language: t.value, page: undefined })}
+                  className={cn(
+                    "group rounded-2xl border p-4 text-left transition",
+                    active
+                      ? "border-brand-lime/60 bg-white/10"
+                      : "border-white/10 bg-white/[0.03] hover:bg-white/[0.07]",
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="font-display text-2xl font-extrabold text-white"
+                      lang={t.value}
+                    >
+                      {t.value ? LANGUAGE_GLYPHS[t.value] : "All"}
+                    </span>
+                    {active && <span className="h-2 w-2 rounded-full bg-brand-lime" />}
+                  </div>
+                  <div className="mt-2 text-sm font-medium text-white" lang={t.value}>
+                    {t.label}
+                  </div>
+                  <div className="text-xs text-white/50">
+                    {allTests.length ? `${n ?? 0} tests` : " "}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         <div className="mt-6">
           {isLoading ? (

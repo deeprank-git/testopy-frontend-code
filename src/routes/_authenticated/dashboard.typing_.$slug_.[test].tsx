@@ -348,7 +348,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
           />
 
           {phase === "ready" && (
-            <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white shadow">
+            <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white shadow">
               Start typing to begin
             </span>
           )}

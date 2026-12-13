@@ -408,8 +408,8 @@ export function TestBrowser({ paperType }: { paperType: PaperType }) {
                             className="h-10 w-10 rounded-lg object-cover shrink-0"
                           />
                         ) : (
-                          <div className="h-10 w-10 rounded-lg bg-blue-50 grid place-items-center shrink-0">
-                            <TitleIcon className="h-5 w-5 text-blue-600" />
+                          <div className="h-10 w-10 rounded-xl bg-primary-soft grid place-items-center shrink-0">
+                            <TitleIcon className="h-5 w-5 text-primary" />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">

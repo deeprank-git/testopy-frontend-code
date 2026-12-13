@@ -210,7 +210,7 @@ function PdfDetailPage() {
                   <Button
                     asChild
                     size="lg"
-                    className="mt-4 w-full bg-emerald-600 text-white hover:bg-emerald-700"
+                    className="mt-4 w-full"
                   >
                     <a href={pdfService.pdfDownloadUrl(pdf.slug)}>
                       <Download className="mr-2 h-5 w-5" /> Download

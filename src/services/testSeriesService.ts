@@ -6,6 +6,8 @@ export async function getTestSeries(params?: {
   category?: string;
   isActive?: boolean;
   isPublished?: boolean;
+  /** "summary": list fields only (much smaller; ignored by older API versions). */
+  fields?: "summary";
 }) {
   const res = await axiosClient.get("/test-series", { params });
   return res.data;

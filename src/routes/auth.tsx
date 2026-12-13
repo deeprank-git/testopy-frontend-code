@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
-import { Eye, EyeOff } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { ArrowLeft, ArrowRight, Loader2, Lock, Mail, Phone, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -21,10 +20,16 @@ import { Logo } from "@/components/site/Logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import authImg from "@/assets/auth-illustration.png";
+import {
+  AuthCommunity,
+  AuthField,
+  AuthVisual,
+  GenderChoice,
+  PasswordField,
+} from "@/components/site/auth/AuthParts";
 import { useSiteStats } from "@/hooks/use-site-stats";
-import { formatCount } from "@/lib/stats";
 import { normalizeMobile } from "@/lib/mobile";
+import type { Gender } from "@/lib/avatars";
 
 const search = z.object({
   mode: z.enum(["login", "signup"]).optional(),
@@ -62,60 +67,106 @@ function AuthPage() {
   const { data: stats } = useSiteStats();
 
   return (
-    <div className="min-h-screen bg-hero-radial flex flex-col">
-      <div className="container mx-auto px-4 py-6">
-        <Logo />
+    <div className="relative min-h-screen overflow-hidden bg-[#fafaff] px-3 py-3 sm:px-6 sm:py-6 lg:grid lg:place-items-center lg:py-8">
+      {/* Quiet page backdrop: two soft lavender lights. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="auth-drift absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-[#ece6ff] blur-3xl" />
+        <div className="auth-drift-reverse absolute -bottom-48 -right-40 h-[34rem] w-[34rem] rounded-full bg-[#e6ecff] blur-3xl" />
       </div>
-      <div className="flex-1 grid place-items-center px-4 pb-10">
-        <Card className="w-full max-w-5xl grid md:grid-cols-[1fr_1.1fr] overflow-hidden">
-          <aside className="hidden md:flex flex-col justify-between p-8 bg-gradient-to-br from-primary/10 via-primary/5 to-background">
-            <div>
-              <h2 className="text-2xl font-display font-extrabold">
-                {isLogin ? "Welcome Back!" : "Create Your Account"}
-              </h2>
-              <p className="mt-2 text-muted-foreground">
-                {isLogin
-                  ? "Login to continue your preparation and track your progress."
-                  : stats && stats.students > 0
-                    ? `Join ${formatCount(stats.students)} aspirants preparing for a better future.`
-                    : "Start preparing for a better future."}
-              </p>
-              <ul className="mt-6 space-y-3 text-sm">
-                {[
-                  ["📝 Mock Tests", "Practice with exam-level mock tests."],
-                  ["🗞 Current Affairs", "Stay updated with the latest current affairs."],
-                  ["📚 Exam Alerts", "Dates, admit cards and results for upcoming exams."],
-                ].map(([t, d]) => (
-                  <li key={t} className="flex gap-3">
-                    <span className="text-xl">{t.split(" ")[0]}</span>
-                    <div>
-                      <div className="font-semibold">{t.split(" ").slice(1).join(" ")}</div>
-                      <div className="text-xs text-muted-foreground">{d}</div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <img
-              src={authImg}
-              alt=""
-              width={400}
-              height={400}
-              loading="lazy"
-              className="mx-auto h-44 w-auto"
-            />
-          </aside>
-          <section className="p-8">{isLogin ? <LoginForm /> : <SignupForm />}</section>
-        </Card>
-      </div>
+
+      <main className="relative mx-auto grid w-full max-w-[1240px] overflow-hidden rounded-[32px] border border-[#e9e7f2] bg-white p-2.5 shadow-[0_1px_2px_rgb(17_21_46/0.04),0_40px_80px_-40px_rgb(76_45_180/0.35)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-[0.98] motion-safe:duration-500 lg:grid-cols-[46fr_54fr]">
+        <section className="flex flex-col px-5 pb-6 pt-5 sm:px-10 sm:pb-8 sm:pt-8 lg:px-14 lg:py-10">
+          <div className="mx-auto flex w-full max-w-[420px] items-center justify-between">
+            <Logo />
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-[#727b91] transition-colors hover:bg-[#f0ecff] hover:text-primary"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Home
+            </Link>
+          </div>
+
+          {/* Keyed so switching login ⇄ sign-up fades the form in. */}
+          <div
+            key={mode}
+            className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 lg:py-10"
+          >
+            {isLogin ? <LoginForm /> : <SignupForm />}
+          </div>
+
+          <div className="mx-auto w-full max-w-[420px]">
+            <AuthCommunity students={stats?.students} />
+          </div>
+        </section>
+
+        <aside className="order-last lg:order-none">
+          <AuthVisual />
+        </aside>
+      </main>
     </div>
+  );
+}
+
+/** Headline + supporting line above each form. */
+function FormHeading({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <header>
+      <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-[#11152e] sm:text-[2rem]">
+        {title}
+      </h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#727b91]">{subtitle}</p>
+    </header>
+  );
+}
+
+function SubmitButton({
+  busy,
+  busyLabel,
+  children,
+}: {
+  busy: boolean;
+  busyLabel: string;
+  children: string;
+}) {
+  return (
+    <Button
+      type="submit"
+      disabled={busy}
+      aria-busy={busy}
+      className="group h-12 w-full rounded-xl bg-linear-to-r from-[#713cf5] to-[#6a42f0] text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgb(113_60_245/0.9)] hover:from-[#6532ea] hover:to-[#5f37e6]"
+    >
+      {busy ? (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" /> {busyLabel}
+        </>
+      ) : (
+        <>
+          {children}
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </>
+      )}
+    </Button>
+  );
+}
+
+function SwitchMode({ to }: { to: "login" | "signup" }) {
+  return (
+    <p className="mt-6 text-center text-sm text-[#727b91]">
+      {to === "signup" ? "Don't have an account?" : "Already have an account?"}{" "}
+      <Link
+        to="/auth"
+        search={((prev: Record<string, unknown>) => ({ ...prev, mode: to })) as never}
+        className="font-semibold text-primary underline-offset-4 hover:underline"
+      >
+        {to === "signup" ? "Sign Up" : "Log In"}
+      </Link>
+    </p>
   );
 }
 
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
   const navigate = useNavigate();
@@ -135,71 +186,62 @@ function LoginForm() {
 
   return (
     <div>
-      <h1 className="text-2xl font-display font-extrabold">Login to Your Account</h1>
-      <p className="text-sm text-muted-foreground mt-1">Enter your credentials to access your account</p>
+      <FormHeading
+        title="Welcome to Testopy"
+        subtitle="Continue your preparation and stay on track towards your goals."
+      />
 
-      <form onSubmit={submit} className="space-y-4 mt-6">
-        <div>
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-          />
-        </div>
-        <div>
-          <Label htmlFor="password">Password</Label>
-          <div className="relative">
-            <Input
-              id="password"
-              type={show ? "text" : "password"}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-            />
+      <form onSubmit={submit} className="mt-8 space-y-5">
+        <AuthField
+          id="email"
+          label="Email Address"
+          icon={Mail}
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
+        <PasswordField
+          id="password"
+          label="Password"
+          icon={Lock}
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Enter your password"
+          aside={
             <button
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-              onClick={() => setShow((v) => !v)}
-            >
-              {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-          <div className="text-right mt-1.5">
-            <button
-              type="button"
-              className="text-xs text-primary hover:underline"
+              className="text-[13px] font-medium text-primary underline-offset-4 hover:underline"
               onClick={() => setForgotOpen(true)}
             >
               Forgot Password?
             </button>
-          </div>
+          }
+        />
+        <div className="pt-1">
+          <SubmitButton busy={loading} busyLabel="Signing in…">
+            Log In
+          </SubmitButton>
         </div>
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Signing in…" : "Login"}
-        </Button>
       </form>
-      <p className="text-sm text-center mt-5 text-muted-foreground">
-        Don't have an account?{" "}
-        <Link
-          to="/auth"
-          search={((prev: Record<string, unknown>) => ({ ...prev, mode: "signup" })) as never}
-          className="text-primary font-medium"
-        >
-          Sign Up
-        </Link>
-      </p>
+      <SwitchMode to="signup" />
 
       <ForgotPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
     </div>
   );
 }
 
-function ForgotPasswordDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function ForgotPasswordDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [step, setStep] = useState<"email" | "otp" | "done">("email");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -263,8 +305,8 @@ function ForgotPasswordDialog({ open, onOpenChange }: { open: boolean; onOpenCha
             <DialogHeader>
               <DialogTitle>Reset your password</DialogTitle>
               <DialogDescription>
-                Enter the email address associated with your account and we'll send you a one-time code
-                to reset your password.
+                Enter the email address associated with your account and we'll send you a one-time
+                code to reset your password.
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={requestOtp} className="space-y-4">
@@ -383,6 +425,7 @@ function SignupForm() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [accept, setAccept] = useState(true);
+  const [gender, setGender] = useState<Gender | "">("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { redirect } = Route.useSearch();
@@ -392,11 +435,18 @@ function SignupForm() {
     const mobileNumber = normalizeMobile(mobile);
     if (!mobile.trim()) return toast.error("Please enter your mobile number");
     if (!mobileNumber) return toast.error("Please enter a valid 10-digit mobile number");
+    if (!gender) return toast.error("Please choose a gender option");
     if (password !== confirm) return toast.error("Passwords don't match");
     if (!accept) return toast.error("Please accept the Terms");
     setLoading(true);
     try {
-      const res = await authService.register({ name: fullName, email, mobile: mobileNumber, password });
+      const res = await authService.register({
+        name: fullName,
+        email,
+        mobile: mobileNumber,
+        password,
+        gender,
+      });
       setAuth(res.token, res.user);
       toast.success("Account created");
       navigate({ to: (redirect as never) ?? "/dashboard" });
@@ -409,35 +459,39 @@ function SignupForm() {
 
   return (
     <div>
-      <h1 className="text-2xl font-display font-extrabold">Sign Up</h1>
-      <p className="text-sm text-muted-foreground mt-1">Create an account to get started</p>
+      <FormHeading
+        title="Create Your Testopy Account"
+        subtitle="Join fellow aspirants preparing for a better future."
+      />
 
-      <form onSubmit={submit} className="space-y-3 mt-6">
-        {/* <div>
-          <Label htmlFor="fn">Full Name</Label>
-          <Input
-            id="fn"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Enter your full name"
-          />
-        </div> */}
-        <div>
-          <Label htmlFor="em">Email Address</Label>
-          <Input
+      <form onSubmit={submit} className="mt-7 space-y-4">
+        <AuthField
+          id="fn"
+          label="Full Name"
+          icon={User}
+          autoComplete="name"
+          required
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Enter your full name"
+        />
+        <GenderChoice value={gender} onChange={setGender} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <AuthField
             id="em"
+            label="Email Address"
+            icon={Mail}
             type="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email address"
+            placeholder="you@example.com"
           />
-        </div>
-        <div>
-          <Label htmlFor="mobile">Mobile Number</Label>
-          <Input
+          <AuthField
             id="mobile"
+            label="Mobile Number"
+            icon={Phone}
             type="tel"
             inputMode="tel"
             autoComplete="tel"
@@ -445,56 +499,65 @@ function SignupForm() {
             maxLength={16}
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
-            placeholder="10-digit mobile number"
+            placeholder="10-digit number"
           />
         </div>
-        <div>
-          <Label htmlFor="pw">Password</Label>
-          <Input
+        <div className="grid gap-4 sm:grid-cols-2">
+          <PasswordField
             id="pw"
-            type="password"
+            label="Password"
+            icon={Lock}
+            autoComplete="new-password"
             required
+            minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Create a password"
+            placeholder="6+ characters"
           />
-        </div>
-        <div>
-          <Label htmlFor="cpw">Confirm Password</Label>
-          <Input
+          <PasswordField
             id="cpw"
-            type="password"
+            label="Confirm Password"
+            icon={Lock}
+            autoComplete="new-password"
             required
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            placeholder="Confirm your password"
+            placeholder="Repeat it"
           />
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={accept} onCheckedChange={(v) => setAccept(!!v)} />I agree to the{" "}
-          <a href="/pages/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-            Terms & Conditions
-          </a>{" "}
-          and{" "}
-          <a href="/pages/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-            Privacy Policy
-          </a>
-          .
+        <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-relaxed text-[#727b91]">
+          <Checkbox
+            checked={accept}
+            onCheckedChange={(v) => setAccept(!!v)}
+            className="mt-0.5 rounded-[5px] border-[#cfc8e6] data-[state=checked]:border-primary"
+          />
+          <span>
+            I agree to the{" "}
+            <a
+              href="/pages/terms-and-conditions"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Terms & Conditions
+            </a>{" "}
+            and{" "}
+            <a
+              href="/pages/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Privacy Policy
+            </a>
+            .
+          </span>
         </label>
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Creating…" : "Sign Up"}
-        </Button>
+        <SubmitButton busy={loading} busyLabel="Creating account…">
+          Create Account
+        </SubmitButton>
       </form>
-      <p className="text-sm text-center mt-5 text-muted-foreground">
-        Already have an account?{" "}
-        <Link
-          to="/auth"
-          search={((prev: Record<string, unknown>) => ({ ...prev, mode: "login" })) as never}
-          className="text-primary font-medium"
-        >
-          Login
-        </Link>
-      </p>
+      <SwitchMode to="login" />
     </div>
   );
 }

@@ -1,15 +1,28 @@
-import { useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Search, Menu, X, LogOut, LayoutDashboard, User as UserIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  FileText,
+  Home,
+  Info,
+  Keyboard,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Newspaper,
+  Search,
+  User as UserIcon,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Logo } from "./Logo";
 import { NotificationBell } from "./NotificationBell";
+import { CommandSearch, useSearchHotkey } from "./CommandSearch";
 import { useAuth } from "@/hooks/use-auth";
 import * as authService from "@/services/authService";
-import * as searchService from "@/services/searchService";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,286 +31,284 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/brand/UserAvatar";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { to: "/" as const, label: "Home" },
-  { to: "/exams" as const, label: "Exams" },
-  { to: "/current-affairs" as const, label: "Current Affairs" },
-  { to: "/pdfs" as const, label: "Study Material" },
-  { to: "/typing" as const, label: "Typing Test" },
-  // { to: "/exam-info" as const, label: "Exam Info" },
-  { to: "/about-us" as const, label: "About Us" },
+const NAV: {
+  to: "/" | "/exams" | "/current-affairs" | "/pdfs" | "/typing" | "/about-us";
+  label: string;
+  icon: LucideIcon;
+  hint: string;
+}[] = [
+  { to: "/", label: "Home", icon: Home, hint: "Start here" },
+  { to: "/exams", label: "Exams", icon: Layers, hint: "Every exam, by category" },
+  {
+    to: "/current-affairs",
+    label: "Current Affairs",
+    icon: Newspaper,
+    hint: "Daily exam-ready news",
+  },
+  { to: "/pdfs", label: "Study Material", icon: FileText, hint: "Papers, notes & PDFs" },
+  { to: "/typing", label: "Typing Test", icon: Keyboard, hint: "English · Hindi · Bengali" },
+  { to: "/about-us", label: "About Us", icon: Info, hint: "Our story" },
 ];
+
+function isActive(pathname: string, to: string) {
+  return to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/");
+}
 
 export function Navbar() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [searchFocused, setSearchFocused] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-  const [dropdownRect, setDropdownRect] = useState<{ top: number; left: number; width: number } | null>(null);
-
-  useEffect(() => { setMounted(true); }, []);
-
-  const onSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (query.trim()) navigate({ to: "/exams", search: { q: query } as never });
-  };
-
-  const showSearchResults = searchFocused && query.trim().length > 1;
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [isMac, setIsMac] = useState(true);
+  useSearchHotkey(setSearchOpen);
 
   useEffect(() => {
-    if (showSearchResults && formRef.current) {
-      const r = formRef.current.getBoundingClientRect();
-      setDropdownRect({ top: r.bottom + 4, left: r.left, width: r.width });
-    } else {
-      setDropdownRect(null);
-    }
-  }, [showSearchResults]);
-  const { data: searchRes, isLoading: searchLoading } = useQuery({
-    queryKey: ["nav-search", query],
-    queryFn: () => searchService.search(query.trim()),
-    enabled: showSearchResults,
-  });
-  const searchData = searchRes?.data as
-    | { categories: any[]; tests: any[]; testSeries: any[]; currentAffairs: any[] }
-    | undefined;
-  const mockTests = searchData?.tests?.filter((t: any) => t.paperType !== "previous_year") ?? [];
-  const pypTests = searchData?.tests?.filter((t: any) => t.paperType === "previous_year") ?? [];
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  const namePart = user?.name?.trim();
-  const initials = namePart
-    ? namePart.split(/\s+/)[0].slice(0, 2).toUpperCase()
-    : (user?.email?.[0] ?? "U").toUpperCase();
+  // Close the mobile menu on navigation and lock body scroll while it's open.
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-      <div className="container mx-auto px-4 lg:px-6 h-16 flex items-center gap-4">
-        <Logo size="h-12" />
+    <>
+      <header
+        className={cn(
+          "sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300",
+          scrolled || open
+            ? "border-b border-border/70 bg-background/80 shadow-[0_8px_30px_-18px_rgb(16_18_26/0.25)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
+            : "border-b border-transparent bg-transparent",
+        )}
+      >
+        <div className="container mx-auto flex h-16 items-center gap-3 px-4 lg:h-[72px] lg:px-6">
+          <Logo size="h-9 lg:h-10" />
 
-        {/* flex-1 + justify-center so the links sit centered in the remaining
-            space between the logo and the right-side actions, instead of
-            hugging the logo (there's no search form left to eat that space —
-            see below). */}
-        <nav className="hidden lg:flex flex-1 items-center justify-center gap-1">
-          {NAV.map((item) => {
-            const active = pathname === item.to || pathname.startsWith(item.to + "/");
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={cn(
-                  "relative px-3 py-2 text-sm font-medium rounded-md transition",
-                  active
-                    ? "text-primary after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-linear-to-r after:from-primary after:to-accent-purple"
-                    : "text-foreground/75 hover:text-foreground hover:bg-muted",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <form ref={formRef} onSubmit={onSearch} className="hidden md:flex flex-1 max-w-md ml-auto relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => setSearchFocused(true)}
-            onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
-            placeholder="Search exams, mock tests…"
-            className="pl-9 h-10 bg-muted/40 border-transparent focus-visible:bg-background"
-          />
-        </form>
-
-        <div className="ml-auto md:ml-0 flex items-center gap-2">
-          {user ? (
-            <>
-              <NotificationBell />
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 hover:bg-muted transition">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="hidden sm:inline text-sm font-medium">
-                      {user.name?.split(" ")[0] ?? "Aspirant"}
-                    </span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="font-normal">
-                    <p className="text-sm font-medium">{user.name ?? "Aspirant"}</p>
-                    <p className="text-xs text-muted-foreground">{user.email}</p>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => navigate({ to: "/dashboard" })}>
-                    <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => navigate({ to: "/dashboard/profile" })}>
-                    <UserIcon className="mr-2 h-4 w-4" /> Profile
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      authService.logout();
-                      navigate({ to: "/" });
-                    }}
+          <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
+            <div className="flex items-center gap-0.5 rounded-full border border-border/70 bg-card/70 p-1 shadow-card backdrop-blur">
+              {NAV.map((item) => {
+                const active = isActive(pathname, item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors",
+                      active
+                        ? "text-primary-foreground"
+                        : "text-foreground/70 hover:text-foreground",
+                    )}
                   >
-                    <LogOut className="mr-2 h-4 w-4" /> Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
-          ) : (
-            <div className="hidden sm:flex items-center gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => navigate({ to: "/auth", search: { mode: "login" } as never })}
-              >
-                Login
-              </Button>
-              <Button
-                onClick={() => navigate({ to: "/auth", search: { mode: "signup" } as never })}
-              >
-                Sign Up
-              </Button>
+                    {active && (
+                      <motion.span
+                        layoutId={reduce ? undefined : "nav-pill"}
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-brand-gradient shadow-[0_6px_16px_-6px_rgb(56_103_245/0.7)]"
+                      />
+                    )}
+                    <span className="relative">{item.label}</span>
+                  </Link>
+                );
+              })}
             </div>
-          )}
+          </nav>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle menu"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
-        </div>
-      </div>
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search"
+              className="group hidden h-10 items-center gap-2 rounded-full border border-border bg-card/70 pl-3.5 pr-2 text-sm text-muted-foreground shadow-card backdrop-blur transition hover:border-primary/40 hover:text-foreground md:flex"
+            >
+              <Search className="h-4 w-4" />
+              <span className="pr-6">Search</span>
+              <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+                {isMac ? "⌘K" : "Ctrl K"}
+              </kbd>
+            </button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full md:hidden"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search"
+            >
+              <Search className="h-5 w-5" />
+            </Button>
 
-      {mounted && dropdownRect && createPortal(
-        <div
-          style={{ position: "fixed", top: dropdownRect.top, left: dropdownRect.left, width: dropdownRect.width, zIndex: 9999 }}
-          className="bg-background border border-border rounded-md shadow-lg max-h-96 overflow-y-auto text-sm"
-        >
-          {searchLoading ? (
-            <p className="p-4 text-muted-foreground text-xs">Searching…</p>
-          ) : !searchData || (
-            (searchData.testSeries?.length ?? 0) === 0 &&
-            mockTests.length === 0 &&
-            pypTests.length === 0
-          ) ? (
-            <p className="p-4 text-muted-foreground text-xs">No results for "{query}".</p>
-          ) : (
-            <>
-              {(searchData.testSeries?.length ?? 0) > 0 && (
-                <div className="p-2 border-b border-border">
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground px-2 py-1">Exams</div>
-                  {searchData.testSeries!.map((r: any) => (
-                    <button
-                      key={r._id}
-                      type="button"
-                      onMouseDown={() => navigate({
-                        to: "/exams/$id",
-                        params: { id: r._id },
-                        search: { name: r.name, description: r.description } as never,
-                      })}
-                      className="w-full text-left px-2 py-1.5 rounded hover:bg-muted/60 block"
-                    >
-                      <div className="font-medium truncate">{r.name}</div>
-                      {r.description && <div className="text-xs text-muted-foreground truncate">{r.description}</div>}
+            {user ? (
+              <>
+                <NotificationBell />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition hover:bg-muted sm:pr-3">
+                      <UserAvatar user={user} className="h-8 w-8" eager />
+                      <span className="hidden text-sm font-medium sm:inline">
+                        {user.name?.split(" ")[0] ?? "Aspirant"}
+                      </span>
                     </button>
-                  ))}
-                </div>
-              )}
-              {mockTests.length > 0 && (
-                <div className="p-2 border-b border-border">
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground px-2 py-1">Mock Tests</div>
-                  {mockTests.map((r: any) => (
-                    <button
-                      key={r._id}
-                      type="button"
-                      onMouseDown={() => navigate({ to: "/test/$testId/instructions", params: { testId: r._id } })}
-                      className="w-full text-left px-2 py-1.5 rounded hover:bg-muted/60 block"
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56 rounded-xl">
+                    <DropdownMenuLabel className="flex items-center gap-3 font-normal">
+                      <UserAvatar user={user} className="h-10 w-10" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium">
+                          {user.name || "Aspirant"}
+                        </span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {user.email}
+                        </span>
+                      </span>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => navigate({ to: "/dashboard" })}>
+                      <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => navigate({ to: "/dashboard/profile" })}>
+                      <UserIcon className="mr-2 h-4 w-4" /> Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        authService.logout();
+                        navigate({ to: "/" });
+                      }}
                     >
-                      <div className="font-medium truncate">{r.title ?? r.name}</div>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {pypTests.length > 0 && (
-                <div className="p-2 border-b border-border">
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground px-2 py-1">Previous Year Papers</div>
-                  {pypTests.map((r: any) => (
-                    <button
-                      key={r._id}
-                      type="button"
-                      onMouseDown={() => navigate({ to: "/test/$testId/instructions", params: { testId: r._id } })}
-                      className="w-full text-left px-2 py-1.5 rounded hover:bg-muted/60 block"
-                    >
-                      <div className="font-medium truncate">{r.title ?? r.name}</div>
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="p-2 border-t border-border">
-                <button
-                  type="button"
-                  onMouseDown={() => navigate({ to: "/exams", search: { q: query } as never })}
-                  className="text-xs text-primary hover:underline w-full text-left px-2"
-                >
-                  See all results for "{query}" →
-                </button>
-              </div>
-            </>
-          )}
-        </div>,
-        document.body
-      )}
-
-      {open && (
-        <div className="lg:hidden border-t border-border bg-background">
-          <div className="container mx-auto px-4 py-3 flex flex-col gap-1">
-            {NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="px-3 py-2 rounded-md text-sm font-medium hover:bg-muted"
-              >
-                {item.label}
-              </Link>
-            ))}
-            {!user && (
-              <div className="flex gap-2 pt-2">
+                      <LogOut className="mr-2 h-4 w-4" /> Sign out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <div className="hidden items-center gap-1.5 sm:flex">
                 <Button
-                  variant="outline"
-                  className="flex-1"
+                  variant="ghost"
+                  className="rounded-full px-4"
                   onClick={() => navigate({ to: "/auth", search: { mode: "login" } as never })}
                 >
-                  Login
+                  Log in
                 </Button>
                 <Button
-                  className="flex-1"
+                  className="group rounded-full px-4"
                   onClick={() => navigate({ to: "/auth", search: { mode: "signup" } as never })}
                 >
-                  Sign Up
+                  Sign up free
+                  <ArrowRight className="ml-0.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Button>
               </div>
             )}
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full lg:hidden"
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </Button>
           </div>
         </div>
-      )}
-    </header>
+
+        {/* Mobile / tablet menu */}
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              key="mobile-nav"
+              initial={reduce ? false : { opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.22 }}
+              className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background lg:hidden"
+            >
+              <div className="container mx-auto flex flex-col gap-1.5 px-4 py-4">
+                {NAV.map(({ to, label, icon: Icon, hint }) => {
+                  const active = isActive(pathname, to);
+                  return (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={cn(
+                        "flex items-center gap-4 rounded-2xl border p-3.5 transition",
+                        active
+                          ? "border-primary/30 bg-primary-soft"
+                          : "border-transparent hover:bg-muted",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "grid h-11 w-11 place-items-center rounded-xl",
+                          active ? "bg-brand-gradient text-white" : "bg-muted text-foreground/70",
+                        )}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="flex-1">
+                        <span className="block font-display text-base font-semibold">{label}</span>
+                        <span className="block text-xs text-muted-foreground">{hint}</span>
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  );
+                })}
+                {user && (
+                  <Link
+                    to="/dashboard/profile"
+                    className="mt-3 flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 transition hover:border-primary/30"
+                  >
+                    <UserAvatar user={user} className="h-11 w-11" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-base font-semibold">
+                        {user.name || "Aspirant"}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        Profile &amp; settings
+                      </span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                  </Link>
+                )}
+                {!user && (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      className="h-12 rounded-xl"
+                      onClick={() => navigate({ to: "/auth", search: { mode: "login" } as never })}
+                    >
+                      Log in
+                    </Button>
+                    <Button
+                      className="h-12 rounded-xl bg-brand-gradient text-white"
+                      onClick={() => navigate({ to: "/auth", search: { mode: "signup" } as never })}
+                    >
+                      Sign up free
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+      <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} />
+    </>
   );
 }

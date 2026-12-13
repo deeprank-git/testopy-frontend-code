@@ -5,11 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ProfileAvatar } from "@/components/site/profile/AvatarPicker";
 import { toast } from "sonner";
 import { unwrapItem } from "@/lib/api-unwrap";
 import * as userService from "@/services/userService";
-import * as mediaService from "@/services/mediaService";
 import { getToken, getUser, setAuth } from "@/lib/auth-store";
 
 export const Route = createFileRoute("/admin-dashboard/profile")({
@@ -25,6 +24,9 @@ type FormState = {
   city: string;
   country: string;
   profilePicture: string;
+  _id?: string;
+  gender?: string;
+  avatar?: string;
 };
 
 const emptyForm: FormState = {
@@ -61,6 +63,9 @@ function AdminProfilePage() {
             city: data.city ?? "",
             country: data.country ?? "",
             profilePicture: data.profilePicture ?? "",
+            _id: data._id,
+            gender: data.gender,
+            avatar: data.avatar,
           }));
         }
       })
@@ -69,12 +74,6 @@ function AdminProfilePage() {
   };
 
   useEffect(load, []);
-
-  const avatarSrc = pictureFile
-    ? URL.createObjectURL(pictureFile)
-    : form.profilePicture
-      ? mediaService.resolveMediaUrl(form.profilePicture)
-      : undefined;
 
   const onFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -97,7 +96,11 @@ function AdminProfilePage() {
     onSuccess: (res) => {
       const updated = unwrapItem<any>(res);
       if (updated) {
-        setForm((f) => ({ ...f, ...updated, profilePicture: updated.profilePicture ?? f.profilePicture }));
+        setForm((f) => ({
+          ...f,
+          ...updated,
+          profilePicture: updated.profilePicture ?? f.profilePicture,
+        }));
         setPictureFile(null);
         const token = getToken();
         const current = getUser();
@@ -109,6 +112,7 @@ function AdminProfilePage() {
             mobile: updated.mobile ?? current.mobile,
             username: updated.username ?? current.username,
             profilePicture: updated.profilePicture ?? current.profilePicture,
+            avatar: updated.avatar ?? current.avatar,
           });
         }
       }
@@ -134,15 +138,29 @@ function AdminProfilePage() {
   return (
     <div className="max-w-2xl">
       <h2 className="text-lg font-semibold mb-1 text-gradient-primary">Profile Settings</h2>
-      <p className="text-sm text-muted-foreground mb-4">Manage your personal admin account details.</p>
+      <p className="text-sm text-muted-foreground mb-4">
+        Manage your personal admin account details.
+      </p>
 
       <div className="flex items-center gap-4 mb-6">
-        <Avatar className="h-16 w-16">
-          {avatarSrc && <AvatarImage src={avatarSrc} alt={form.name} />}
-          <AvatarFallback className="text-lg">{(form.name || form.email || "A").slice(0, 2).toUpperCase()}</AvatarFallback>
-        </Avatar>
+        <ProfileAvatar
+          size="md"
+          user={form}
+          pendingPhoto={pictureFile}
+          onPhotoSelected={setPictureFile}
+          onSaved={(updated) => {
+            setPictureFile(null);
+            setForm((f) => ({ ...f, ...(updated as Partial<FormState>) }));
+          }}
+        />
         <div>
-          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={onFileSelected} />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={onFileSelected}
+          />
           <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
             Change Picture
           </Button>
@@ -151,21 +169,64 @@ function AdminProfilePage() {
 
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-          <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+          <div>
+            <Label>Name</Label>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </div>
+          <div>
+            <Label>Email</Label>
+            <Input
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div><Label>Username</Label><Input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="e.g. admin_jane" /></div>
-          <div><Label>Mobile Number</Label><Input value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} placeholder="e.g. +91 98765 43210" /></div>
+          <div>
+            <Label>Username</Label>
+            <Input
+              value={form.username}
+              onChange={(e) => setForm({ ...form, username: e.target.value })}
+              placeholder="e.g. admin_jane"
+            />
+          </div>
+          <div>
+            <Label>Mobile Number</Label>
+            <Input
+              value={form.mobile}
+              onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+              placeholder="e.g. +91 98765 43210"
+            />
+          </div>
         </div>
-        <div><Label>Address</Label><Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
+        <div>
+          <Label>Address</Label>
+          <Input
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+          />
+        </div>
         <div className="grid grid-cols-2 gap-3">
-          <div><Label>City</Label><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
-          <div><Label>Country</Label><Input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} /></div>
+          <div>
+            <Label>City</Label>
+            <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+          </div>
+          <div>
+            <Label>Country</Label>
+            <Input
+              value={form.country}
+              onChange={(e) => setForm({ ...form, country: e.target.value })}
+            />
+          </div>
         </div>
         <div className="flex gap-2 pt-2">
-          <Button onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>{saveMut.isPending ? "Saving…" : "Save Changes"}</Button>
-          <Button variant="outline" onClick={load}>Reset</Button>
+          <Button onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
+            {saveMut.isPending ? "Saving…" : "Save Changes"}
+          </Button>
+          <Button variant="outline" onClick={load}>
+            Reset
+          </Button>
         </div>
       </div>
     </div>

@@ -19,6 +19,9 @@ export async function updateMe(data: {
   password?: string;
   currentPassword?: string;
   profilePicture?: File;
+  gender?: string;
+  /** Illustrated avatar id; choosing one replaces an uploaded photo. */
+  avatar?: string;
 }) {
   const form = new FormData();
   Object.entries(data).forEach(([key, value]) => {
@@ -60,7 +63,10 @@ export async function getUserById(id: string) {
   return res.data;
 }
 
-export async function updateUserByAdmin(id: string, data: Partial<{ role: string; isActive: boolean; name: string; email: string; mobile: string }>) {
+export async function updateUserByAdmin(
+  id: string,
+  data: Partial<{ role: string; isActive: boolean; name: string; email: string; mobile: string }>,
+) {
   const res = await axiosClient.patch(`/admin/users/${id}`, data);
   return res.data;
 }

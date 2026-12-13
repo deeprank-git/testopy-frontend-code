@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
@@ -9,7 +9,15 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { SupportEmail } from "@/components/site/SupportEmail";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ProfileAvatar } from "@/components/site/profile/AvatarPicker";
+import { GENDER_OPTIONS, isGender } from "@/lib/avatars";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +27,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import * as userService from "@/services/userService";
-import * as mediaService from "@/services/mediaService";
 import { unwrapItem } from "@/lib/api-unwrap";
 import { setAuth, getToken, getUser } from "@/lib/auth-store";
 import * as authService from "@/services/authService";
@@ -31,7 +38,6 @@ import {
   KeyRound,
   Trash2,
   ChevronRight,
-  Camera,
   Headphones,
 } from "lucide-react";
 
@@ -39,7 +45,12 @@ export const Route = createFileRoute("/_authenticated/dashboard/profile")({
   component: ProfilePage,
 });
 
-const TABS = ["Profile Information", "Notification Settings", "Privacy & Security", "Account Settings"] as const;
+const TABS = [
+  "Profile Information",
+  "Notification Settings",
+  "Privacy & Security",
+  "Account Settings",
+] as const;
 
 type ProfileState = {
   name?: string;
@@ -50,6 +61,9 @@ type ProfileState = {
   country?: string;
   city?: string;
   profilePicture?: string;
+  _id?: string;
+  gender?: string;
+  avatar?: string;
   notificationPrefs?: userService.NotificationPrefs;
 };
 
@@ -63,7 +77,6 @@ function ProfilePage() {
   const [pwdOpen, setPwdOpen] = useState(false);
   const [delOpen, setDelOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const [savingPrefs, setSavingPrefs] = useState(false);
   const examAlertsOn = profile.notificationPrefs?.examAlerts !== false;
@@ -77,10 +90,13 @@ function ProfilePage() {
       await userService.updateNotificationPrefs({ examAlerts: on });
       // The bell and the notifications page now include or skip exam alerts.
       queryClient.invalidateQueries({ queryKey: ["my-notifications"] });
-      toast.success(on ? "Exam alert notifications turned on" : "Exam alert notifications turned off");
+      toast.success(
+        on ? "Exam alert notifications turned on" : "Exam alert notifications turned off",
+      );
     } catch (err) {
       setProfile((p) => ({ ...p, notificationPrefs: before }));
-      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data
+        ?.message;
       toast.error(message ?? "Could not save notification settings");
     } finally {
       setSavingPrefs(false);
@@ -95,20 +111,16 @@ function ProfilePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const FIELDS: (keyof ProfileState)[] = ["name", "email", "mobile", "username", "address", "country", "city"];
+  const FIELDS: (keyof ProfileState)[] = [
+    "name",
+    "email",
+    "mobile",
+    "username",
+    "address",
+    "country",
+    "city",
+  ];
   const completion = Math.round((FIELDS.filter((f) => profile[f]).length / FIELDS.length) * 100);
-
-  const avatarSrc = pictureFile
-    ? URL.createObjectURL(pictureFile)
-    : profile.profilePicture
-      ? mediaService.resolveMediaUrl(profile.profilePicture)
-      : undefined;
-
-  const onPictureSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (file) setPictureFile(file);
-  };
 
   const save = async () => {
     setSaving(true);
@@ -121,6 +133,7 @@ function ProfilePage() {
         address: profile.address,
         country: profile.country,
         city: profile.city,
+        gender: isGender(profile.gender) ? profile.gender : undefined,
         profilePicture: pictureFile ?? undefined,
       });
       const updated = unwrapItem<any>(res);
@@ -137,6 +150,8 @@ function ProfilePage() {
             mobile: updated.mobile ?? current.mobile,
             username: updated.username ?? current.username,
             profilePicture: updated.profilePicture ?? current.profilePicture,
+            gender: updated.gender ?? current.gender,
+            avatar: updated.avatar ?? current.avatar,
           });
         }
       }
@@ -158,7 +173,9 @@ function ProfilePage() {
       <div className="space-y-6">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-display font-extrabold tracking-tight text-gradient-primary">Profile Settings</h1>
+            <h1 className="text-2xl font-display font-extrabold tracking-tight text-gradient-primary">
+              Profile Settings
+            </h1>
             <Settings className="h-5 w-5 text-muted-foreground" />
           </div>
           <p className="text-sm text-muted-foreground mt-1">
@@ -198,23 +215,19 @@ function ProfilePage() {
 
               <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6">
                 <div className="flex md:block justify-center">
-                  <div className="relative h-28 w-28">
-                    <Avatar className="h-28 w-28 ring-1 ring-border">
-                      {avatarSrc && <AvatarImage src={avatarSrc} alt={profile.name ?? "Profile"} />}
-                      <AvatarFallback className="bg-muted text-foreground text-xl font-display font-bold">
-                        {(profile.name ?? profile.email ?? "U").slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={onPictureSelected} />
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="absolute bottom-0 right-0 h-8 w-8 rounded-full bg-primary text-primary-foreground grid place-items-center ring-2 ring-background"
-                      aria-label="Change profile picture"
-                    >
-                      <Camera className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  {loading ? (
+                    <div className="h-28 w-28 rounded-full skeleton-shimmer" aria-hidden />
+                  ) : (
+                    <ProfileAvatar
+                      user={profile}
+                      pendingPhoto={pictureFile}
+                      onPhotoSelected={setPictureFile}
+                      onSaved={(updated) => {
+                        setPictureFile(null);
+                        setProfile((p) => ({ ...p, ...updated }));
+                      }}
+                    />
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -228,7 +241,9 @@ function ProfilePage() {
                     />
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">Email Address</Label>
+                    <Label className="text-xs text-muted-foreground mb-1.5 block">
+                      Email Address
+                    </Label>
                     <div className="relative">
                       <Input
                         value={profile.email ?? ""}
@@ -251,7 +266,33 @@ function ProfilePage() {
                     />
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">Mobile Number</Label>
+                    <Label
+                      htmlFor="profile-gender"
+                      className="text-xs text-muted-foreground mb-1.5 block"
+                    >
+                      Gender
+                    </Label>
+                    <Select
+                      value={isGender(profile.gender) ? profile.gender : undefined}
+                      onValueChange={(v) => setProfile({ ...profile, gender: v })}
+                      disabled={loading}
+                    >
+                      <SelectTrigger id="profile-gender">
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {GENDER_OPTIONS.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground mb-1.5 block">
+                      Mobile Number
+                    </Label>
                     <Input
                       value={profile.mobile ?? ""}
                       onChange={(e) => setProfile({ ...profile, mobile: e.target.value })}
@@ -379,7 +420,8 @@ function ProfilePage() {
             {getUser()?.role === "admin" ? (
               // The server refuses this for admins too (see DELETE /users/me).
               <p className="text-sm text-muted-foreground">
-                Admin accounts can't be deleted here. Another admin can deactivate this account from Users.
+                Admin accounts can't be deleted here. Another admin can deactivate this account from
+                Users.
               </p>
             ) : (
               <Button variant="destructive" onClick={() => setDelOpen(true)}>
@@ -440,8 +482,8 @@ function ProfilePage() {
           <DialogHeader>
             <DialogTitle>Delete Account</DialogTitle>
             <DialogDescription>
-              This permanently deletes your account, your test results and your reading streak. This action cannot be
-              undone.
+              This permanently deletes your account, your test results and your reading streak. This
+              action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           {delOpen && (
@@ -544,7 +586,8 @@ function DeleteAccountForm({ onClose, onDeleted }: { onClose: () => void; onDele
       toast.success("Your account has been deleted");
       onDeleted();
     } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data
+        ?.message;
       toast.error(message ?? "Could not delete your account");
       setBusy(false);
     }
@@ -595,7 +638,9 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
         <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </div>
       <DialogFooter>
-        <Button variant="outline" onClick={onClose}>Cancel</Button>
+        <Button variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
         <Button
           disabled={!canSubmit}
           onClick={async () => {
@@ -621,7 +666,9 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
 function SupportForm({ onClose }: { onClose: () => void }) {
   return (
     <div className="space-y-3 text-sm">
-      <p className="text-muted-foreground">Please reach out to us here and we'll get back to you:</p>
+      <p className="text-muted-foreground">
+        Please reach out to us here and we'll get back to you:
+      </p>
       <p>
         <SupportEmail className="font-semibold text-primary hover:underline" />
       </p>

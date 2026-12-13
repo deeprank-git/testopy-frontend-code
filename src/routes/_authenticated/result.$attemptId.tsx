@@ -98,7 +98,7 @@ function ResultPage() {
     onError: (err: any) => toast.error(err?.response?.data?.message ?? "Could not submit report"),
   });
 
-  if (isLoading) return <div className="p-8 text-sm text-muted-foreground">Loading result…</div>;
+  if (isLoading) return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Loading result…</div>;
   if (!result) return <div className="p-8 text-sm text-muted-foreground">Could not load this result.</div>;
 
   const totalMarks = Number(result.totalMarks ?? 1);
@@ -148,14 +148,14 @@ function ResultPage() {
   const current = breakdown[selected];
 
   const statusClass: Record<string, string> = {
-    correct: "bg-success text-white",
-    incorrect: "bg-destructive text-white",
+    correct: "bg-brand-green text-white",
+    incorrect: "bg-brand-coral text-white",
     skipped: "bg-muted text-foreground",
   };
 
   return (
-    <div className="min-h-screen bg-surface-muted">
-      <header className="bg-background border-b border-border flex items-center px-4 lg:px-6 py-3 flex-wrap gap-3">
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-30 bg-card/90 backdrop-blur border-b border-border flex items-center px-4 lg:px-6 py-3 flex-wrap gap-3">
         <Button variant="ghost" size="sm" asChild>
           <Link to="/dashboard"><ArrowLeft className="h-4 w-4 mr-1" />Back to Dashboard</Link>
         </Button>
@@ -174,73 +174,96 @@ function ResultPage() {
             <Download className="h-4 w-4 mr-1" /> Download Report
           </Button>
           */}
-          <Button size="sm" asChild>
+          <Button size="sm" className="rounded-full" asChild>
             <Link to="/test/$testId/instructions" params={{ testId: String(testId) }}><RotateCcw className="h-4 w-4 mr-1" />Retake Test</Link>
           </Button>
         </div>
       </header>
 
-      <div className="p-4 lg:p-6 space-y-5">
-        {/* Stats row */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <StatCard icon={Trophy} tone="primary" label="Score" value={`${score}/${totalMarks}`} sub={`${result.percentage ?? 0}%`} />
-          <StatCard
-            icon={Award}
-            tone="success"
-            label="Rank"
-            value={myRank ? `${myRank.rank}/${rankCount}` : "—"}
-            sub={myRank ? "Ranked Attempt" : "Not in top 100"}
-          />
-          <StatCard icon={Percent} tone="info" label="Percentile" value={percentile !== null ? `${percentile}%` : "—"} sub={percentile !== null ? `Better than ${percentile}% Aspirants` : "Unavailable"} />
-          <StatCard icon={Target} tone="warning" label="Accuracy" value={`${accuracy}%`} sub={accuracy >= 70 ? "Good Accuracy" : "Keep practicing"} />
-          <StatCard icon={Clock} tone="primary" label="Time Taken" value={timeTakenMs !== null ? formatDuration(timeTakenMs) : "—"} sub={`${result.test?.duration ?? "—"}m Allotted`} />
-        </div>
+      <div className="mx-auto max-w-7xl p-4 lg:p-8 space-y-5">
+        {/* Score hero — every value comes from the attempt result / leaderboard */}
+        <section className="surface-ink relative overflow-hidden rounded-[28px] p-6 md:p-8">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid opacity-[0.06] invert mask-fade-radial" />
+          <div className="relative grid gap-8 lg:grid-cols-[auto_1fr_auto] lg:items-center">
+            <ScoreRing percent={Number(result.percentage ?? 0)} score={score} total={totalMarks} />
 
-        <div className="grid lg:grid-cols-[1fr_1.3fr] gap-4">
-          {/* Circular breakdown */}
-          <div className="grid grid-cols-2 gap-3">
-            <DonutCard value={correctCount} total={totalQuestions} color="stroke-success" label="Correct" />
-            <DonutCard value={wrongCount} total={totalQuestions} color="stroke-destructive" label="Incorrect" />
-            <DonutCard value={unattempted} total={totalQuestions} color="stroke-muted-foreground" label="Unattempted" />
-            <DonutCard value={reviewedCount} total={totalQuestions} color="stroke-purple-500" label="Marked for Review" />
-          </div>
-
-          {/* Section wise performance */}
-          <Card className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-display font-bold text-sm">Section Wise Performance</h3>
-            </div>
-            {sectionRanges.length === 0 ? (
-              <p className="text-xs text-muted-foreground py-6 text-center">This test has no sections configured.</p>
-            ) : (
-              <div className="space-y-3">
-                {sectionRanges.map((r) => {
-                  const slice = breakdown.slice(r.start, r.end + 1);
-                  const correct = slice.filter((q) => q.attempted && q.isCorrect).length;
-                  const attempted = slice.filter((q) => q.attempted).length;
-                  const acc = attempted ? Math.round((correct / attempted) * 100) : 0;
-                  const sectionScore = Math.round(correct * avgMarksPerQuestion);
-                  const sectionMax = Math.round(slice.length * avgMarksPerQuestion);
-                  return (
-                    <div key={r.section._id ?? r.section.name} className="text-sm">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-medium truncate min-w-0">{r.section.name}</span>
-                        <span className="text-xs text-muted-foreground shrink-0">{sectionScore}/{sectionMax} · {acc}% · {attempted}/{slice.length}</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                        <span className={cn("block h-full", acc >= 70 ? "bg-success" : acc >= 40 ? "bg-warning" : "bg-destructive")} style={{ width: `${acc}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
+            <div className="min-w-0">
+              <div className="text-sm font-semibold uppercase tracking-wider text-white/50">Your result</div>
+              <div className="mt-1 font-display text-2xl font-extrabold text-white md:text-3xl">
+                {score}
+                <span className="text-white/40"> / {totalMarks} marks</span>
               </div>
-            )}
-          </Card>
-        </div>
+              <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${correctCount} correct, ${wrongCount} incorrect, ${unattempted} unattempted`}>
+                {[
+                  { v: correctCount, c: "bg-brand-green" },
+                  { v: wrongCount, c: "bg-brand-coral" },
+                  { v: unattempted, c: "bg-white/25" },
+                ].map((seg, i) => (
+                  <span key={i} className={seg.c} style={{ width: `${totalQuestions ? (seg.v / totalQuestions) * 100 : 0}%` }} />
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+                <Dot className="bg-brand-green" label="Correct" value={correctCount} />
+                <Dot className="bg-brand-coral" label="Incorrect" value={wrongCount} />
+                <Dot className="bg-white/40" label="Unattempted" value={unattempted} />
+                <Dot className="bg-brand-lilac" label="Marked for review" value={reviewedCount} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:w-[420px] lg:grid-cols-2">
+              <HeroStat icon={Award} label="Rank" value={myRank ? `${myRank.rank}/${rankCount}` : "—"} sub={myRank ? "Ranked attempt" : "Not in top 100"} />
+              <HeroStat icon={Percent} label="Percentile" value={percentile !== null ? `${percentile}%` : "—"} sub={percentile !== null ? `Better than ${percentile}%` : "Unavailable"} />
+              <HeroStat icon={Target} label="Accuracy" value={`${accuracy}%`} sub={accuracy >= 70 ? "Good accuracy" : "Keep practising"} />
+              <HeroStat icon={Clock} label="Time taken" value={timeTakenMs !== null ? formatDuration(timeTakenMs) : "—"} sub={`${result.test?.duration ?? "—"}m allotted`} />
+            </div>
+          </div>
+        </section>
+
+        {/* Section wise performance */}
+        <Card className="rounded-3xl p-5 md:p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h3 className="flex items-center gap-2 font-display font-bold">
+              <Trophy className="h-4 w-4 text-primary" /> Section-wise performance
+            </h3>
+            <div className="hidden items-center gap-3 text-[11px] text-muted-foreground sm:flex">
+              <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-brand-green" />≥70%</span>
+              <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-brand-amber" />40–69%</span>
+              <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-brand-coral" />&lt;40%</span>
+            </div>
+          </div>
+          {sectionRanges.length === 0 ? (
+            <p className="py-6 text-center text-xs text-muted-foreground">This test has no sections configured.</p>
+          ) : (
+            <div className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+              {sectionRanges.map((r) => {
+                const slice = breakdown.slice(r.start, r.end + 1);
+                const correct = slice.filter((q) => q.attempted && q.isCorrect).length;
+                const attempted = slice.filter((q) => q.attempted).length;
+                const acc = attempted ? Math.round((correct / attempted) * 100) : 0;
+                const sectionScore = Math.round(correct * avgMarksPerQuestion);
+                const sectionMax = Math.round(slice.length * avgMarksPerQuestion);
+                return (
+                  <div key={r.section._id ?? r.section.name} className="text-sm">
+                    <div className="mb-2 flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate font-semibold">{r.section.name}</span>
+                      <span className="shrink-0 font-display font-bold tabular-nums">{acc}%</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <span className={cn("block h-full rounded-full", acc >= 70 ? "bg-brand-green" : acc >= 40 ? "bg-brand-amber" : "bg-brand-coral")} style={{ width: `${acc}%` }} />
+                    </div>
+                    <div className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                      Score {sectionScore}/{sectionMax} · Attempted {attempted}/{slice.length}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
 
         {/* Question review */}
         <div className="grid lg:grid-cols-[1fr_280px] gap-4 items-start">
-          <Card className="p-5">
+          <Card className="rounded-3xl p-5 md:p-6">
             <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as any); }}>
               <TabsList className="bg-transparent p-0 h-auto flex flex-wrap gap-1 justify-start border-b border-border w-full rounded-none mb-4">
                 <TabsTrigger value="all" className="rounded-none border-b-2 border-transparent px-3 py-2 text-xs data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none">All Questions ({totalQuestions})</TabsTrigger>
@@ -313,7 +336,7 @@ function ResultPage() {
           </Card>
 
           {/* Question palette */}
-          <Card className="p-4 h-fit">
+          <Card className="rounded-3xl p-4 h-fit lg:sticky lg:top-24">
             <h4 className="font-display font-bold text-sm mb-3">Question Palette</h4>
             <div className="grid grid-cols-5 gap-2">
               {breakdown.map((_, i) => {
@@ -360,50 +383,53 @@ function ResultPage() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, sub, tone = "primary" }: { icon: any; label: string; value: string; sub?: string; tone?: string }) {
-  const toneMap: Record<string, string> = {
-    primary: "bg-primary/10 text-primary",
-    success: "bg-success/10 text-success",
-    warning: "bg-warning/10 text-warning",
-    info: "bg-info/10 text-info",
-  };
+function ScoreRing({ percent, score, total }: { percent: number; score: number; total: number }) {
+  const r = 54;
+  const c = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(100, percent));
   return (
-    <Card className="p-3">
-      <div className="flex items-center gap-2">
-        <span className={cn("h-8 w-8 rounded-lg grid place-items-center shrink-0", toneMap[tone])}>
-          <Icon className="h-4 w-4" />
-        </span>
-        <span className="text-xs text-muted-foreground truncate min-w-0">{label}</span>
+    <div className="relative mx-auto h-40 w-40 shrink-0" role="img" aria-label={`Scored ${score} of ${total} (${p}%)`}>
+      <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
+        <defs>
+          <linearGradient id="score-ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--brand-lime)" />
+            <stop offset="100%" stopColor="var(--brand-green)" />
+          </linearGradient>
+        </defs>
+        <circle cx="64" cy="64" r={r} fill="none" stroke="rgb(255 255 255 / .1)" strokeWidth="10" />
+        <circle cx="64" cy="64" r={r} fill="none" stroke="url(#score-ring)" strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (p / 100) * c} />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">
+        <div>
+          <div className="font-display text-4xl font-extrabold text-white tabular-nums">
+            {p}
+            <span className="text-xl text-white/50">%</span>
+          </div>
+          <div className="text-[11px] font-medium uppercase tracking-wider text-white/50">Score</div>
+        </div>
       </div>
-      <div className="text-xl font-display font-bold mt-2">{value}</div>
-      {sub && <div className="text-[11px] text-muted-foreground truncate">{sub}</div>}
-    </Card>
+    </div>
   );
 }
 
-function DonutCard({ value, total, color, label }: { value: number; total: number; color: string; label: string }) {
-  const r = 26;
-  const c = 2 * Math.PI * r;
-  const pct = total ? value / total : 0;
-  const offset = c - pct * c;
+function Dot({ className, label, value }: { className: string; label: string; value: number }) {
   return (
-    <Card className="p-4 text-center">
-      <div className="relative h-16 w-16 mx-auto">
-        <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
-          <circle cx="32" cy="32" r={r} className="stroke-muted" strokeWidth="6" fill="none" />
-          <circle
-            cx="32" cy="32" r={r}
-            className={color}
-            strokeWidth="6"
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={c}
-            strokeDashoffset={offset}
-          />
-        </svg>
-        <div className="absolute inset-0 grid place-items-center font-display font-bold text-sm">{value}</div>
+    <span className="flex items-center gap-2 text-white/60">
+      <i className={cn("h-2.5 w-2.5 rounded-full", className)} />
+      {label}
+      <b className="font-display text-white tabular-nums">{value}</b>
+    </span>
+  );
+}
+
+function HeroStat({ icon: Icon, label, value, sub }: { icon: any; label: string; value: string; sub: string }) {
+  return (
+    <div className="glass-ink rounded-2xl p-3.5">
+      <div className="flex items-center gap-1.5 text-xs text-white/50">
+        <Icon className="h-3.5 w-3.5" /> {label}
       </div>
-      <div className="text-xs text-muted-foreground mt-2">{label}</div>
-    </Card>
+      <div className="mt-1.5 font-display text-xl font-extrabold text-white tabular-nums">{value}</div>
+      <div className="truncate text-[11px] text-white/45">{sub}</div>
+    </div>
   );
 }

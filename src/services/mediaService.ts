@@ -26,10 +26,17 @@ export async function deleteMedia(id: string) {
 // Uploaded files are served at GET /uploads/<filename>, a top-level static
 // path (NOT under /api) — strip the /api suffix from the API base URL to
 // get the origin the "url" field (a bare relative path) resolves against.
+//
+// VITE_MEDIA_BASE_URL (optional) overrides that origin for uploaded files
+// only. Local development shares the production database, but the uploaded
+// files themselves live on the production server's disk, so a local API has
+// none of them; set VITE_MEDIA_BASE_URL="https://api.testopy.com" to see
+// them locally. Leave it unset in production.
 export function resolveMediaUrl(url: string): string {
   if (!url) return url;
   const base = (import.meta.env.VITE_API_BASE_URL as string) ?? "";
-  const origin = base.replace(/\/api\/?$/, "");
+  const mediaBase = (import.meta.env.VITE_MEDIA_BASE_URL as string | undefined)?.trim();
+  const origin = (mediaBase || base).replace(/\/api\/?$/, "").replace(/\/$/, "");
   // If the stored URL is already absolute, strip its origin and re-resolve
   // against the configured base so local dev always hits localhost instead of
   // whatever host was set when the file was uploaded.

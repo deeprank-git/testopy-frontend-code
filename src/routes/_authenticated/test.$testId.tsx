@@ -359,7 +359,7 @@ function TestEngine() {
     }
   };
 
-  if (starting) return <div className="p-8">Starting attempt…</div>;
+  if (starting) return <ExamStatus text="Preparing your test…" />;
   if (testNotVisible) {
     return (
       <div className="min-h-screen grid place-items-center p-8">
@@ -370,10 +370,10 @@ function TestEngine() {
       </div>
     );
   }
-  if (!attemptId) return <div className="p-8">Could not start this test.</div>;
+  if (!attemptId) return <ExamStatus text="Could not start this test." error />;
   const paused = status === "paused";
-  if (!paused && loadingQuestion && !question) return <div className="p-8">Loading question…</div>;
-  if (!paused && !question) return <div className="p-8">No questions in this test.</div>;
+  if (!paused && loadingQuestion && !question) return <ExamStatus text="Loading question…" />;
+  if (!paused && !question) return <ExamStatus text="No questions in this test." error />;
 
   const mins = time !== null ? Math.floor(time / 60) : 0;
   const secs = time !== null ? time % 60 : 0;
@@ -431,40 +431,55 @@ function TestEngine() {
   const statusCounts = { "not-vis": 0, "not-ans": 0, ans: 0, mark: 0, "ans-mark": 0 };
   for (let i = 0; i < totalQuestions; i++) statusCounts[cellStatus(i)]++;
   const cellClass: Record<string, string> = {
-    ans: "bg-success text-white",
-    "not-ans": "bg-orange-500 text-white",
-    mark: "bg-purple-500 text-white",
-    "ans-mark": "bg-purple-500 text-white ring-2 ring-success",
+    ans: "bg-brand-green text-white",
+    "not-ans": "bg-brand-coral text-white",
+    mark: "bg-brand-violet text-white",
+    "ans-mark": "bg-brand-violet text-white ring-2 ring-brand-green",
     "not-vis": "bg-muted text-foreground",
   };
 
+  // Calm by default; the timer only turns red in the final five minutes.
+  const lowTime = time !== null && time <= 300;
+  const progressPct = totalQuestions ? (answeredCount / totalQuestions) * 100 : 0;
+
   return (
-    <div className="min-h-screen bg-surface-muted">
-      <header className="h-14 bg-background border-b border-border flex items-center px-4 lg:px-6 gap-4">
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-30 h-14 bg-card/90 backdrop-blur border-b border-border flex items-center px-4 lg:px-6 gap-3">
         <Logo size="h-7" />
         <div className="ml-auto flex items-center gap-2">
           <Button
             size="sm"
             variant="outline"
+            className="rounded-full"
             disabled={pausing || resuming}
             onClick={pause}
           >
-            {pausing ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Pause className="h-4 w-4 mr-1.5" />}
-            Pause Test
+            {pausing ? <Loader2 className="h-4 w-4 sm:mr-1.5 animate-spin" /> : <Pause className="h-4 w-4 sm:mr-1.5" />}
+            <span className="hidden sm:inline">Pause</span>
           </Button>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md font-display font-bold tabular-nums bg-destructive/10 text-destructive">
+          <div
+            role="timer"
+            aria-label="Time left"
+            className={cn(
+              "flex items-center gap-2 rounded-full px-3.5 py-1.5 font-display font-bold tabular-nums",
+              lowTime ? "bg-destructive/10 text-destructive" : "bg-ink text-white",
+            )}
+          >
             <Clock className="h-4 w-4" />
             {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
-            <span className="text-[10px] font-normal ml-1 text-destructive/70">Time Left</span>
+            <span className={cn("ml-0.5 hidden text-[10px] font-medium sm:inline", lowTime ? "text-destructive/70" : "text-white/60")}>left</span>
           </div>
-          <Button size="sm" onClick={() => setConfirmOpen(true)}>
-            Submit Test
+          <Button size="sm" className="rounded-full" onClick={() => setConfirmOpen(true)}>
+            Submit
           </Button>
         </div>
       </header>
 
       {/* Test summary bar — title/stats come from the real Test doc */}
-      <div className="bg-background border-b border-border px-4 lg:px-6 py-3 flex items-center flex-wrap gap-4">
+      <div className="relative bg-card border-b border-border px-4 lg:px-6 py-3 flex items-center flex-wrap gap-4">
+        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-muted" aria-hidden>
+          <div className="h-full bg-brand-green transition-[width] duration-300" style={{ width: `${progressPct}%` }} />
+        </div>
         <div className="flex items-center gap-2 min-w-0">
           {seriesLogoUrl ? (
             <img src={seriesLogoUrl} alt="" className="h-8 w-8 rounded-md object-cover shrink-0" />
@@ -474,6 +489,9 @@ function TestEngine() {
             </span>
           )}
           <span className="font-display font-bold text-sm truncate min-w-0">{test?.title ?? "Mock Test"}</span>
+          <span className="hidden md:inline shrink-0 rounded-full bg-brand-green/10 px-2 py-0.5 text-[11px] font-semibold text-[#0f8f5c] tabular-nums">
+            {answeredCount}/{totalQuestions} answered
+          </span>
         </div>
         <div className="flex items-center gap-4 text-xs text-muted-foreground ml-auto flex-wrap">
           <span className="flex items-center gap-1.5"><FileText className="h-3.5 w-3.5" /> {test?.totalQuestions ?? totalQuestions} Questions</span>
@@ -488,7 +506,7 @@ function TestEngine() {
       <div className="relative">
       <div className={cn("grid gap-4 p-4 lg:p-6", sections.length > 0 ? "lg:grid-cols-[220px_1fr_320px]" : "lg:grid-cols-[1fr_320px]")}>
         {sections.length > 0 && (
-          <Card className="p-4 h-fit lg:order-first">
+          <Card className="p-4 h-fit rounded-2xl lg:order-first lg:sticky lg:top-20">
             <h4 className="font-display font-bold text-sm mb-3">Sections</h4>
             <div className="space-y-1">
               {sectionBuckets.map((b, i) => {
@@ -501,7 +519,7 @@ function TestEngine() {
                     onClick={() => gotoSection(i)}
                     className={cn(
                       "w-full flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm text-left transition-colors",
-                      active ? "bg-primary/10 text-primary font-semibold" : "hover:bg-muted",
+                      active ? "bg-primary-soft text-primary font-semibold" : "hover:bg-muted",
                     )}
                   >
                     <span className="truncate min-w-0">{b.section.name}</span>
@@ -512,8 +530,8 @@ function TestEngine() {
             </div>
           </Card>
         )}
-        <Card className="p-5">
-          <div className="flex items-center justify-between mb-4">
+        <Card className="p-5 md:p-7 rounded-2xl h-fit">
+          <div className="flex items-center justify-between mb-5 pb-4 border-b border-border">
             <span className="font-display font-semibold text-sm truncate min-w-0">
               {sections.length > 0 && activeSectionIdx >= 0 ? sectionBuckets[activeSectionIdx].section.name : `Question ${index + 1} of ${totalQuestions}`}
             </span>
@@ -528,8 +546,16 @@ function TestEngine() {
               </button>
             </div>
           </div>
-          <div className="font-semibold mb-3">Q.{index + 1} <span className="text-xs text-muted-foreground font-normal">({question.marks} marks{question.negativeMarks ? `, -${question.negativeMarks} negative` : ""})</span></div>
-          <p className="text-[15px] leading-7 mb-6">{question.questionText}</p>
+          <div className="flex items-center gap-2 mb-3">
+            <span className="rounded-lg bg-ink px-2.5 py-1 font-display text-sm font-bold text-white tabular-nums">Q{index + 1}</span>
+            <span className="text-xs text-muted-foreground">
+              +{question.marks} marks{question.negativeMarks ? ` · −${question.negativeMarks} negative` : ""}
+            </span>
+            {marked.has(index) && (
+              <span className="rounded-full bg-brand-violet/10 px-2 py-0.5 text-[11px] font-semibold text-brand-violet">Marked for review</span>
+            )}
+          </div>
+          <p className="text-[17px] leading-8 mb-7 text-foreground">{question.questionText}</p>
           <RadioGroup value={selected !== null ? String(selected) : ""} onValueChange={(v) => choose(Number(v))} className="space-y-2.5">
             {question.options.map((o, i) => {
               const checked = selected === i;
@@ -537,40 +563,48 @@ function TestEngine() {
                 <Label
                   key={i}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg border border-border px-4 py-3 cursor-pointer hover:bg-muted/50",
-                    checked && "border-primary bg-primary/5"
+                    "flex items-center gap-3.5 rounded-xl border-2 border-border px-4 py-3.5 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50 text-[15px] font-normal leading-snug transition-colors hover:border-primary/40 hover:bg-primary-soft/40",
+                    checked && "border-primary bg-primary-soft"
                   )}
                 >
-                  <RadioGroupItem value={String(i)} className="border-primary" />
-                  <span className="font-medium w-6">{OPTION_LETTERS[i]}.</span>
+                  <RadioGroupItem value={String(i)} className="sr-only" />
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-sm font-bold",
+                      checked ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground",
+                    )}
+                  >
+                    {OPTION_LETTERS[i]}
+                  </span>
                   <span>{o.text}</span>
                 </Label>
               );
             })}
           </RadioGroup>
           <div className="mt-6 flex items-center justify-between flex-wrap gap-3">
-            <Button variant="outline" onClick={() => goto(index - 1)} disabled={index === 0}>
+            <Button variant="outline" className="rounded-full" onClick={() => goto(index - 1)} disabled={index === 0}>
               <ChevronLeft className="h-4 w-4 mr-1" />Previous
             </Button>
             <div className="flex items-center gap-3">
               {saving && <span className="text-xs text-muted-foreground">Saving…</span>}
-              <Button variant="outline" onClick={clearResponse} disabled={selected === null}>
+              <Button variant="ghost" className="rounded-full" onClick={clearResponse} disabled={selected === null}>
                 <RotateCcw className="h-4 w-4 mr-1.5" /> Clear Response
               </Button>
             </div>
             {index === totalQuestions - 1 ? (
-              <Button onClick={() => setConfirmOpen(true)}>
+              <Button className="rounded-full px-5" onClick={() => setConfirmOpen(true)}>
                 Submit Test
               </Button>
             ) : (
-              <Button onClick={() => goto(index + 1)}>
+              <Button className="rounded-full px-5" onClick={() => goto(index + 1)}>
                 Save & Next <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
             )}
           </div>
         </Card>
 
-        <Card className="p-4 h-fit">
+        <Card className="p-4 h-fit rounded-2xl lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
           <h4 className="font-display font-bold text-sm mb-3 text-primary border-b-2 border-primary inline-block pb-1.5">
             Questions
           </h4>
@@ -580,10 +614,10 @@ function TestEngine() {
               2 columns rather than bumping to 3 on wider viewports. */}
           <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-fr items-stretch gap-x-4 gap-y-2 text-[11px] mb-4">
             <Legend color="bg-muted text-foreground" label="Not Visited" value={statusCounts["not-vis"]} />
-            <Legend color="bg-orange-500" label="Not Answered" value={statusCounts["not-ans"]} />
-            <Legend color="bg-success" label="Answered" value={statusCounts.ans} />
-            <Legend color="bg-purple-500" label="Marked for Review" value={statusCounts.mark} />
-            <Legend color="bg-purple-500 ring-2 ring-success ring-offset-1" label="Answered & Marked for Review" value={statusCounts["ans-mark"]} />
+            <Legend color="bg-brand-coral" label="Not Answered" value={statusCounts["not-ans"]} />
+            <Legend color="bg-brand-green" label="Answered" value={statusCounts.ans} />
+            <Legend color="bg-brand-violet" label="Marked for Review" value={statusCounts.mark} />
+            <Legend color="bg-brand-violet ring-2 ring-brand-green ring-offset-1" label="Answered & Marked for Review" value={statusCounts["ans-mark"]} />
           </div>
           {sections.length > 0 && activeSectionIdx >= 0 && (
             <div className="text-xs font-semibold mb-2">{sectionBuckets[activeSectionIdx].section.name}</div>
@@ -593,10 +627,12 @@ function TestEngine() {
               <button
                 key={i}
                 onClick={() => goto(i)}
+                aria-label={`Question ${i + 1}`}
+                aria-current={i === index ? "step" : undefined}
                 className={cn(
-                  "h-9 rounded-md text-sm font-semibold",
+                  "h-9 rounded-lg text-sm font-semibold tabular-nums transition-transform hover:scale-105",
                   cellClass[cellStatus(i)],
-                  i === index && "ring-2 ring-primary ring-offset-1"
+                  i === index && "ring-2 ring-ink ring-offset-2"
                 )}
               >
                 {i + 1}
@@ -625,7 +661,7 @@ function TestEngine() {
                     <button key={b.section._id ?? i} onClick={() => gotoSection(i)} className="w-full grid grid-cols-[1fr_60px_50px] gap-2 items-center text-left">
                       <span className="text-xs truncate min-w-0">{b.section.name}</span>
                       <span className="h-1.5 rounded-full bg-muted overflow-hidden">
-                        <span className="block h-full bg-primary" style={{ width: `${pct}%` }} />
+                        <span className="block h-full bg-brand-green" style={{ width: `${pct}%` }} />
                       </span>
                       <span className="text-[11px] text-muted-foreground text-right">{b.section.duration}:00</span>
                     </button>
@@ -649,6 +685,18 @@ function TestEngine() {
               You have answered {answeredCount} of {totalQuestions} questions. Once submitted you cannot change your answers.
             </DialogDescription>
           </DialogHeader>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[
+              { v: statusCounts.ans + statusCounts["ans-mark"], l: "Answered", c: "text-[#0f8f5c] bg-brand-green/10" },
+              { v: statusCounts.mark + statusCounts["ans-mark"], l: "Marked", c: "text-brand-violet bg-brand-violet/10" },
+              { v: statusCounts["not-ans"] + statusCounts["not-vis"], l: "Unanswered", c: "text-brand-coral bg-brand-coral/10" },
+            ].map((x) => (
+              <div key={x.l} className={cn("rounded-xl py-3", x.c)}>
+                <div className="font-display text-2xl font-extrabold tabular-nums">{x.v}</div>
+                <div className="text-xs font-medium">{x.l}</div>
+              </div>
+            ))}
+          </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmOpen(false)}>
               Continue Test
@@ -691,6 +739,21 @@ function Legend({ color, label, value }: { color: string; label: string; value: 
         {value}
       </span>
       <span className="text-muted-foreground leading-tight">{label}</span>
+    </div>
+  );
+}
+
+function ExamStatus({ text, error }: { text: string; error?: boolean }) {
+  return (
+    <div className="grid min-h-screen place-items-center bg-background p-8">
+      <div className="text-center">
+        {error ? (
+          <AlertCircle className="mx-auto h-8 w-8 text-destructive" />
+        ) : (
+          <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+        )}
+        <p className="mt-3 text-sm font-medium text-muted-foreground">{text}</p>
+      </div>
     </div>
   );
 }

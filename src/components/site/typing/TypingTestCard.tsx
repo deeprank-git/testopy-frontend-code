@@ -1,17 +1,64 @@
 import { Link } from "@tanstack/react-router";
-import { Clock, FileText, Gauge, Play, Star, Users } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { ArrowRight, Clock, FileText, Gauge, Play, Star, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SmartImage } from "@/components/brand/SmartImage";
 import { TypingBadges } from "@/components/site/typing/TypingBadges";
 import { resolveMediaUrl } from "@/services/mediaService";
-import { LANGUAGE_GLYPHS, formatDuration, type TypingTest } from "@/lib/typing/types";
+import {
+  LANGUAGE_GLYPHS,
+  formatDuration,
+  type Language,
+  type TypingTest,
+} from "@/lib/typing/types";
 import { formatCount } from "@/lib/pdfs";
+import { cn } from "@/lib/utils";
 
-const TILE_GRADIENT = {
-  en: "from-sky-500 to-indigo-600",
-  hi: "from-orange-500 to-rose-600",
-  bn: "from-emerald-500 to-teal-600",
+// One visual identity per language, shared by every typing surface.
+export const LANGUAGE_THEME: Record<
+  Language,
+  { tile: string; ink: string; soft: string; accent: string }
+> = {
+  en: {
+    tile: "from-[#2563eb] to-[#4f7cf6]",
+    ink: "text-brand-blue",
+    soft: "bg-brand-blue/8",
+    accent: "#2563eb",
+  },
+  hi: {
+    tile: "from-[#7c3aed] to-[#a78bfa]",
+    ink: "text-brand-violet",
+    soft: "bg-brand-violet/8",
+    accent: "#7c3aed",
+  },
+  bn: {
+    tile: "from-[#059669] to-[#34d399]",
+    ink: "text-[#0f8f5c]",
+    soft: "bg-brand-green/8",
+    accent: "#16b978",
+  },
 };
+
+export function GlyphTile({ language, className }: { language: Language; className?: string }) {
+  const theme = LANGUAGE_THEME[language] ?? LANGUAGE_THEME.en;
+  return (
+    <div
+      className={cn(
+        "@container relative grid place-items-center overflow-hidden bg-linear-to-br text-white",
+        theme.tile,
+        className,
+      )}
+      aria-hidden
+    >
+      <div className="absolute inset-0 bg-grid opacity-[0.12] invert" />
+      <span
+        className="relative font-display text-[clamp(1.1rem,42cqw,3rem)] font-black leading-none drop-shadow-sm"
+        lang={language}
+      >
+        {LANGUAGE_GLYPHS[language]}
+      </span>
+    </div>
+  );
+}
 
 export function TypingThumb({
   test,
@@ -20,92 +67,80 @@ export function TypingThumb({
   test: Pick<TypingTest, "thumbnail" | "language" | "title">;
   className?: string;
 }) {
-  if (test.thumbnail) {
-    return (
-      <img
-        src={resolveMediaUrl(test.thumbnail)}
-        alt=""
-        loading="lazy"
-        className={`object-cover ${className ?? ""}`}
-      />
-    );
-  }
   return (
-    <div
-      className={`grid place-items-center bg-gradient-to-br text-white ${TILE_GRADIENT[test.language] ?? TILE_GRADIENT.en} ${className ?? ""}`}
-      aria-hidden
-    >
-      <span className="text-5xl font-black drop-shadow-sm" lang={test.language}>
-        {LANGUAGE_GLYPHS[test.language]}
-      </span>
-    </div>
+    <SmartImage
+      src={test.thumbnail ? resolveMediaUrl(test.thumbnail) : null}
+      alt=""
+      className={className}
+      fallback={<GlyphTile language={test.language} className="h-full w-full" />}
+    />
   );
 }
 
 export function TypingTestCard({ test }: { test: TypingTest }) {
+  const theme = LANGUAGE_THEME[test.language] ?? LANGUAGE_THEME.en;
   return (
-    <Card className="group flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-md sm:flex-row">
+    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card transition hover:border-primary/30 hover:shadow-elevate sm:flex-row">
       <Link
         to="/typing/$slug"
         params={{ slug: test.slug }}
-        className="relative block shrink-0 sm:w-44"
+        className="relative block shrink-0 sm:w-40"
       >
-        <TypingThumb
-          test={test}
-          className="aspect-[16/9] h-full w-full sm:aspect-auto sm:min-h-full"
-        />
+        <TypingThumb test={test} className="aspect-[16/8] h-full w-full sm:aspect-auto" />
         {test.isFeatured && (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-semibold text-white shadow">
-            <Star className="h-3 w-3" /> Featured
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-ink shadow">
+            <Star className="h-3 w-3 fill-brand-amber text-brand-amber" /> Featured
           </span>
         )}
       </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-4">
+      <div className="flex min-w-0 flex-1 flex-col p-5">
         <TypingBadges test={test} />
         <Link
           to="/typing/$slug"
           params={{ slug: test.slug }}
-          className="line-clamp-2 font-semibold leading-snug hover:text-primary"
+          className="mt-3 font-display text-lg font-bold leading-snug line-clamp-2 hover:text-primary"
           title={test.title}
           lang={test.language}
         >
           {test.title}
         </Link>
         {test.description && (
-          <p className="line-clamp-2 text-sm text-muted-foreground" lang={test.language}>
+          <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground" lang={test.language}>
             {test.description}
           </p>
         )}
 
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" /> {formatDuration(test.durationSeconds)}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Gauge className="h-3.5 w-3.5" /> Target {test.targetWpm} WPM
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <FileText className="h-3.5 w-3.5" /> {test.wordCount} words
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Users className="h-3.5 w-3.5" /> {formatCount(test.attemptCount)} attempts
-          </span>
-        </div>
+        <dl className="mt-4 grid grid-cols-4 gap-2">
+          {[
+            { icon: Gauge, v: test.targetWpm, l: "WPM" },
+            { icon: Clock, v: formatDuration(test.durationSeconds), l: "Time" },
+            { icon: FileText, v: test.wordCount, l: "Words" },
+            { icon: Users, v: formatCount(test.attemptCount), l: "Attempts" },
+          ].map(({ icon: Icon, v, l }) => (
+            <div key={l} className={cn("rounded-xl px-2.5 py-2", theme.soft)}>
+              <dt className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
+                <Icon className="h-3 w-3" /> {l}
+              </dt>
+              <dd className="mt-0.5 font-display text-sm font-bold tabular">{v}</dd>
+            </div>
+          ))}
+        </dl>
 
-        <div className="mt-auto flex gap-2 pt-1">
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/typing/$slug" params={{ slug: test.slug }}>
-              Details
-            </Link>
-          </Button>
-          <Button size="sm" asChild>
+        <div className="mt-auto flex items-center gap-2 pt-5">
+          <Button size="sm" className="rounded-full px-4" asChild>
             <Link to="/dashboard/typing/$slug/test" params={{ slug: test.slug }}>
               <Play className="mr-1 h-4 w-4" /> Start test
             </Link>
           </Button>
+          <Button variant="ghost" size="sm" className="group/d rounded-full" asChild>
+            <Link to="/typing/$slug" params={{ slug: test.slug }}>
+              Details{" "}
+              <ArrowRight className="ml-1 h-3.5 w-3.5 transition group-hover/d:translate-x-0.5" />
+            </Link>
+          </Button>
         </div>
       </div>
-    </Card>
+    </article>
   );
 }

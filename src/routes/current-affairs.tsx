@@ -1,24 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useMemo, useRef, useState } from "react";
+import { keepPreviousData } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Newspaper,
-  CalendarDays,
-  FolderOpen,
-  Sparkles,
+  ArrowDownUp,
+  ArrowUpRight,
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  MapPin,
+  Search,
+  X,
 } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
-import { TopStoryCard } from "@/components/site/TopStoryCard";
 import { ArticleImage } from "@/components/site/ArticleImage";
+import { useCurrentAffairsBookmarks } from "@/hooks/use-current-affairs-bookmarks";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import * as currentAffairsService from "@/services/currentAffairsService";
@@ -57,212 +57,545 @@ export const Route = createFileRoute("/current-affairs")({
   component: CADashboard,
 });
 
-const CAT_TINT: Record<string, { bg: string; text: string }> = {
-  Polity: { bg: "bg-violet-100", text: "text-violet-700" },
-  Economy: { bg: "bg-amber-100", text: "text-amber-700" },
-  "Indian Economy": { bg: "bg-orange-100", text: "text-orange-700" },
-  "International Affairs": { bg: "bg-blue-100", text: "text-blue-700" },
-  International: { bg: "bg-blue-100", text: "text-blue-700" },
-  "Science & Tech": { bg: "bg-cyan-100", text: "text-cyan-700" },
-  Environment: { bg: "bg-emerald-100", text: "text-emerald-700" },
-  Sports: { bg: "bg-rose-100", text: "text-rose-700" },
-  Awards: { bg: "bg-pink-100", text: "text-pink-700" },
-  Reports: { bg: "bg-indigo-100", text: "text-indigo-700" },
-  National: { bg: "bg-orange-100", text: "text-orange-700" },
-};
+// Category is free text on the backend. Names that are Indian states / UTs
+// are grouped as "State news"; everything else is a topic.
+const STATES = new Set(
+  [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry",
+  ].map((s) => s.toLowerCase()),
+);
+const isState = (c: string) => STATES.has((c ?? "").toLowerCase());
 
-function tintFor(cat: string) {
-  return CAT_TINT[cat] ?? { bg: "bg-primary/10", text: "text-primary" };
+const TOPIC_TONES = ["#2563eb", "#7c3aed", "#16b978", "#f59e0b", "#f43f5e", "#0ea5b7", "#4f46e5"];
+function toneFor(cat: string) {
+  let h = 0;
+  for (let i = 0; i < (cat ?? "").length; i++) h = (h * 31 + cat.charCodeAt(i)) >>> 0;
+  return TOPIC_TONES[h % TOPIC_TONES.length];
 }
+
+const PAGE = 12;
+type Article = {
+  _id: string;
+  title: string;
+  image?: string;
+  category: string;
+  date: string;
+  summary?: string;
+};
+const fmtDate = (d: string) => format(new Date(d), "d MMM yyyy");
 
 function CADashboard() {
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState<"latest" | "oldest">("latest");
-  const [topIndex, setTopIndex] = useState(0);
-  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
-  const [showAllNews, setShowAllNews] = useState(false);
+  const [query, setQuery] = useState("");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [shown, setShown] = useState(PAGE);
+  const q = useDebouncedValue(query.trim(), 300);
+  const railRef = useRef<HTMLDivElement>(null);
+  const { isBookmarked, toggleBookmark, bookmarkedIds } = useCurrentAffairsBookmarks();
 
+  // The latest 100 (server-rendered) drive the front page and topic list.
   const { data: caRes } = useQuery(articlesQuery);
-  const ca = unwrapList<any>(caRes);
-  const bookmarkSet = new Set(bookmarkedIds);
+  const ca = unwrapList<Article>(caRes);
 
-  const toggleBookmark = {
-    mutate: (id: string) => setBookmarkedIds((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id])),
-  };
+  // A topic or a search asks the server, so results aren't limited to the latest 100.
+  const filteredMode = category !== "All" || q.length > 1;
+  const { data: filteredRes, isFetching } = useQuery({
+    queryKey: ["public-current-affairs", category, q],
+    queryFn: () =>
+      currentAffairsService.getCurrentAffairs({
+        limit: 100,
+        fields: "summary",
+        ...(category !== "All" ? { category } : {}),
+        ...(q.length > 1 ? { q } : {}),
+      }),
+    enabled: filteredMode,
+    placeholderData: keepPreviousData,
+    staleTime: DETAIL_STALE_MS,
+  });
 
-  // Backend `category` is free text, no fixed enum — derive the tab list
-  // from whatever's actually in the data instead of a hardcoded list.
-  const CATEGORIES = useMemo(() => ["All", ...Array.from(new Set(ca.map((a: any) => a.category)))], [ca]);
+  // Backend `category` is free text, no fixed enum — derive the lists from the data.
+  const { topics, states } = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of ca) if (a.category) counts.set(a.category, (counts.get(a.category) ?? 0) + 1);
+    const all = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    return { topics: all.filter(([c]) => !isState(c)), states: all.filter(([c]) => isState(c)) };
+  }, [ca]);
 
-  const filtered = useMemo(() => {
-    let list = ca;
-    if (category !== "All") list = list.filter((a: any) => a.category === category);
-    list = [...list].sort((a: any, b: any) => {
+  const source = filteredMode ? unwrapList<Article>(filteredRes) : ca;
+  const list = useMemo(() => {
+    let l = savedOnly ? source.filter((a) => bookmarkedIds.includes(a._id)) : source;
+    l = [...l].sort((a, b) => {
       const diff = +new Date(b.date) - +new Date(a.date);
       return sort === "latest" ? diff : -diff;
     });
-    return list;
-  }, [ca, category, sort]);
+    return l;
+  }, [source, savedOnly, bookmarkedIds, sort]);
 
-  // No `is_featured` field on the real model — take the most recent items instead.
-  const topStories = useMemo(() => ca.slice(0, 10), [ca]);
-
-  const latest = showAllNews ? filtered : filtered.slice(0, 6);
+  // No `is_featured` field on the real model — the front page leads with the most recent items.
+  const frontPage = !filteredMode && !savedOnly && sort === "latest";
+  const lead = frontPage ? ca[0] : undefined;
+  const rail = frontPage ? ca.slice(1, 11) : [];
+  const feed = frontPage ? list.slice(11) : list;
+  const visibleFeed = feed.slice(0, shown);
 
   // Counted by the backend over every published article (GET /api/stats),
   // not just the page of articles loaded here.
   const { data: siteStats } = useSiteStats();
   const caStats = siteStats?.currentAffairs;
-  const stats = [
-    { value: formatCount(caStats?.total), label: "News Articles", icon: Newspaper, tint: "bg-blue-100 text-blue-600" },
-    { value: formatCount(caStats?.daysCovered), label: "Days Covered", icon: CalendarDays, tint: "bg-emerald-100 text-emerald-600" },
-    { value: formatCount(caStats?.topics), label: "Topics", icon: FolderOpen, tint: "bg-amber-100 text-amber-600" },
-    { value: formatCount(caStats?.addedToday), label: "Added Today", icon: Sparkles, tint: "bg-violet-100 text-violet-600" },
-  ];
 
-  // trending / streak computed here previously — unused now that the
-  // Trending Topics and Streak cards below are commented out.
-  const visibleTop = topStories.slice(topIndex, topIndex + 5);
+  const choose = (c: string) => {
+    setCategory(c);
+    setShown(PAGE);
+  };
+  const scrollRail = (dir: 1 | -1) =>
+    railRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
 
   return (
     <SiteShell>
-      <div className="container mx-auto px-4 lg:px-6 pt-6 pb-16">
+      <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
         <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Current Affairs" }]} />
 
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="mt-6 space-y-5">
-          {/* Header + Stats */}
-          <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-5">
+        {/* Masthead */}
+        <header className="mt-8 border-b-2 border-foreground pb-6">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl md:text-3xl font-display font-extrabold">Current Affairs</h1>
-                <Newspaper className="h-5 w-5 text-primary" />
-              </div>
-              <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                Stay updated with the latest current affairs for all government exams.
+              <div className="eyebrow text-primary">{format(new Date(), "EEEE, d MMMM yyyy")}</div>
+              <h1 className="type-display-xl mt-3">Current Affairs</h1>
+              <p className="mt-3 max-w-xl text-muted-foreground">
+                Exam-relevant news, organised by topic and state — updated daily for SSC, Banking,
+                Railways, UPSC and State PSC aspirants.
               </p>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 xl:max-w-3xl xl:flex-1">
-              {stats.map((s) => (
-                <motion.div key={s.label} whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
-                  <Card className="p-3 flex items-center gap-3 shadow-sm hover:shadow-md transition-shadow">
-                    <div className={cn("h-11 w-11 rounded-xl grid place-items-center", s.tint)}>
-                      <s.icon className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-display font-extrabold text-lg leading-tight">{s.value}</div>
-                      <div className="text-[11px] text-muted-foreground truncate">{s.label}</div>
-                    </div>
-                  </Card>
-                </motion.div>
+            <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border bg-border text-center">
+              {[
+                { v: caStats?.total, l: "Articles" },
+                { v: caStats?.daysCovered, l: "Days" },
+                { v: caStats?.topics, l: "Topics" },
+                { v: caStats?.addedToday, l: "Today" },
+              ].map((s) => (
+                <div key={s.l} className="bg-card px-4 py-3 md:px-6">
+                  <dd className="font-display text-xl font-extrabold tabular md:text-2xl">
+                    {formatCount(s.v)}
+                  </dd>
+                  <dt className="text-[11px] text-muted-foreground">{s.l}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </header>
+
+        {/* Toolbar: search, sort, saved */}
+        <div className="sticky top-16 z-20 -mx-4 border-b border-border bg-background/85 px-4 py-3 backdrop-blur-xl lg:top-[72px] lg:mx-0 lg:px-0">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="relative md:w-80">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setShown(PAGE);
+                }}
+                placeholder="Search news…"
+                aria-label="Search current affairs"
+                className="h-10 w-full rounded-full border border-border bg-card pl-10 pr-9 text-sm outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
+              />
+              {query && (
+                <button
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto">
+              {["All", ...topics.map(([c]) => c)].map((c) => (
+                <button
+                  key={c}
+                  onClick={() => choose(c)}
+                  className={cn(
+                    "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition",
+                    category === c
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  {c}
+                </button>
               ))}
             </div>
-          </div>
-
-          {/* Category tabs */}
-          <Card className="p-2.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {CATEGORIES.map((c) => {
-                const active = category === c;
-                return (
-                  <button
-                    key={c}
-                    onClick={() => setCategory(c)}
-                    className={cn(
-                      "px-3 py-1.5 rounded-full text-xs font-medium transition-colors",
-                      active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
-                    )}
-                  >
-                    {c}
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
-
-          {/* Main grid */}
-          <div className="space-y-5 min-w-0">
-              {/* Top Stories */}
-              <Card className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-display font-bold flex items-center gap-2">
-                    <span className="h-4 w-1 bg-primary rounded-full" /> Top Stories
-                  </h3>
-                  <div className="flex items-center gap-1">
-                    <Button size="icon" variant="outline" className="h-7 w-7" disabled={topIndex === 0} onClick={() => setTopIndex((i) => Math.max(0, i - 1))}>
-                      <ChevronLeft className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button size="icon" variant="outline" className="h-7 w-7" disabled={topIndex + 5 >= topStories.length} onClick={() => setTopIndex((i) => i + 1)}>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                  {visibleTop.map((a: any) => (
-                    <TopStoryCard
-                      key={a._id}
-                      article={a}
-                      tint={tintFor(a.category)}
-                      to="/current-affairs/$id"
-                      isBookmarked={bookmarkSet.has(a._id)}
-                      onToggleBookmark={(id) => toggleBookmark.mutate(id)}
-                    />
-                  ))}
-                  {visibleTop.length === 0 && (
-                    <div className="col-span-full text-center text-sm text-muted-foreground py-10">No stories yet.</div>
-                  )}
-                </div>
-              </Card>
-
-              {/* Latest Updates */}
-              <Card className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-display font-bold flex items-center gap-2">
-                    <span className="h-4 w-1 bg-primary rounded-full" /> Latest Updates
-                  </h3>
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="text-muted-foreground">Sort by:</span>
-                    <Select value={sort} onValueChange={(v: any) => setSort(v)}>
-                      <SelectTrigger className="h-7 w-32 text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="latest">Latest First</SelectItem>
-                        <SelectItem value="oldest">Oldest First</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="divide-y divide-border">
-                  {latest.map((a: any) => {
-                    const t = tintFor(a.category);
-                    return (
-                      <motion.div key={a._id} whileHover={{ x: 2 }} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                        <ArticleImage image={a.image} alt={a.title} className="h-14 w-20 rounded-lg" />
-                        <Link to="/current-affairs/$id" params={{ id: a._id }} className="flex-1 min-w-0">
-                          <Badge className={cn("text-[10px] border-transparent mb-1", t.bg, t.text)}>{a.category}</Badge>
-                          <h4 className="text-sm font-semibold leading-snug hover:text-primary">{a.title}</h4>
-                          {a.summary && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{a.summary}</p>}
-                        </Link>
-                        <div className="flex flex-col items-end gap-1.5 shrink-0">
-                          <span className="text-[11px] text-muted-foreground">{format(new Date(a.date), "dd MMM yyyy")}</span>
-                          <button onClick={() => toggleBookmark.mutate(a._id)} className="text-muted-foreground hover:text-primary">
-                            <Bookmark className={cn("h-4 w-4", bookmarkSet.has(a._id) && "fill-primary text-primary")} />
-                          </button>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                  {latest.length === 0 && (
-                    <div className="text-center text-sm text-muted-foreground py-10">No updates yet.</div>
-                  )}
-                </div>
-                {filtered.length > latest.length && (
-                  <div className="text-center mt-3 pt-3 border-t border-border">
-                    <button onClick={() => setShowAllNews(true)} className="text-sm text-primary font-medium hover:underline">View All News</button>
-                  </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                onClick={() => setSort((s) => (s === "latest" ? "oldest" : "latest"))}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium"
+              >
+                <ArrowDownUp className="h-3.5 w-3.5" />{" "}
+                {sort === "latest" ? "Latest first" : "Oldest first"}
+              </button>
+              <button
+                onClick={() => setSavedOnly((v) => !v)}
+                aria-pressed={savedOnly}
+                className={cn(
+                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition",
+                  savedOnly
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card",
                 )}
-              </Card>
+              >
+                <Bookmark className={cn("h-3.5 w-3.5", savedOnly && "fill-current")} /> Saved
+                {bookmarkedIds.length > 0 && (
+                  <span className="tabular">({bookmarkedIds.length})</span>
+                )}
+              </button>
+            </div>
           </div>
-        </motion.div>
+        </div>
+
+        {/* Front page: lead story + top stories rail */}
+        {lead && (
+          <section className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+            <div className="relative">
+              <Link
+                to="/current-affairs/$id"
+                params={{ id: lead._id }}
+                className="group relative block overflow-hidden rounded-3xl"
+              >
+                <ArticleImage
+                  image={lead.image}
+                  alt={lead.title}
+                  className="aspect-[16/10] w-full transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/40 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
+                  <span
+                    className="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white"
+                    style={{ background: toneFor(lead.category) }}
+                  >
+                    {lead.category}
+                  </span>
+                  <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight text-white text-balance md:text-4xl">
+                    {lead.title}
+                  </h2>
+                  <div className="mt-3 text-sm text-white/70">{fmtDate(lead.date)}</div>
+                </div>
+              </Link>
+              <BookmarkButton
+                saved={isBookmarked(lead._id)}
+                onToggle={() => toggleBookmark(lead._id)}
+                className="absolute right-4 top-4 bg-white/90 text-ink"
+              />
+            </div>
+
+            <div className="flex flex-col">
+              <div className="eyebrow mb-3 text-muted-foreground">Also making news</div>
+              <div className="flex flex-1 flex-col divide-y divide-border">
+                {rail.slice(0, 4).map((a, i) => (
+                  <Link
+                    key={a._id}
+                    to="/current-affairs/$id"
+                    params={{ id: a._id }}
+                    className="group flex gap-4 py-4 first:pt-0"
+                  >
+                    <span className="font-display text-3xl font-extrabold text-muted-foreground/30 tabular transition group-hover:text-primary">
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div
+                        className="text-[11px] font-semibold uppercase tracking-wider"
+                        style={{ color: toneFor(a.category) }}
+                      >
+                        {a.category}
+                      </div>
+                      <h3 className="mt-1 font-display font-bold leading-snug line-clamp-2 group-hover:text-primary">
+                        {a.title}
+                      </h3>
+                      <div className="mt-1 text-xs text-muted-foreground">{fmtDate(a.date)}</div>
+                    </div>
+                    <ArticleImage image={a.image} alt="" className="h-16 w-20 rounded-xl" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {rail.length > 4 && (
+          <section className="mt-12">
+            <div className="flex items-end justify-between">
+              <h2 className="font-display text-2xl font-bold">Top stories</h2>
+              <div className="flex gap-2">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-9 w-9 rounded-full"
+                  onClick={() => scrollRail(-1)}
+                  aria-label="Previous stories"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-9 w-9 rounded-full"
+                  onClick={() => scrollRail(1)}
+                  aria-label="More stories"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+            <div
+              ref={railRef}
+              className="no-scrollbar -mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 lg:mx-0 lg:scroll-px-0 lg:px-0"
+            >
+              {rail.slice(4).map((a) => (
+                <div key={a._id} className="relative w-72 shrink-0 snap-start">
+                  <BookmarkButton
+                    saved={isBookmarked(a._id)}
+                    onToggle={() => toggleBookmark(a._id)}
+                    className="absolute right-3 top-3 z-10 bg-white/90 text-ink"
+                  />
+                  <Link to="/current-affairs/$id" params={{ id: a._id }} className="group block">
+                    <div className="relative overflow-hidden rounded-2xl">
+                      <ArticleImage
+                        image={a.image}
+                        alt={a.title}
+                        className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div
+                      className="mt-3 text-[11px] font-semibold uppercase tracking-wider"
+                      style={{ color: toneFor(a.category) }}
+                    >
+                      {a.category}
+                    </div>
+                    <h3 className="mt-1 font-display font-bold leading-snug line-clamp-2 group-hover:text-primary">
+                      {a.title}
+                    </h3>
+                    <div className="mt-1 text-xs text-muted-foreground">{fmtDate(a.date)}</div>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Feed + sidebar */}
+        <section className="mt-12 grid gap-10 lg:grid-cols-[1fr_300px]">
+          <div className="min-w-0">
+            <div className="flex items-baseline justify-between border-b border-border pb-3">
+              <h2 className="font-display text-2xl font-bold">
+                {savedOnly
+                  ? "Saved stories"
+                  : q.length > 1
+                    ? `Results for “${q}”`
+                    : category !== "All"
+                      ? category
+                      : "Latest updates"}
+              </h2>
+              <span className="text-xs text-muted-foreground">
+                {isFetching && filteredMode ? "Loading…" : `${feed.length} stories`}
+              </span>
+            </div>
+
+            {isFetching && filteredMode && list.length === 0 ? (
+              <div className="mt-4 space-y-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-28 rounded-2xl" />
+                ))}
+              </div>
+            ) : visibleFeed.length === 0 ? (
+              <div className="mt-6 grid place-items-center rounded-3xl border border-dashed border-border px-6 py-16 text-center">
+                <p className="font-display text-lg font-semibold">
+                  {savedOnly ? "No saved stories yet" : "No stories found"}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {savedOnly
+                    ? "Tap the bookmark on any story to keep it here."
+                    : "Try another topic or a different search."}
+                </p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-border">
+                {visibleFeed.map((a) => (
+                  <li
+                    key={a._id}
+                    className="group relative grid grid-cols-[1fr_auto] gap-4 py-5 sm:grid-cols-[150px_1fr_auto] sm:items-center"
+                  >
+                    <ArticleImage
+                      image={a.image}
+                      alt=""
+                      className="hidden aspect-[16/10] w-full rounded-xl sm:block"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                        <span style={{ color: toneFor(a.category) }}>{a.category}</span>
+                        <span className="text-muted-foreground/60">·</span>
+                        <span className="font-medium normal-case tracking-normal text-muted-foreground">
+                          {fmtDate(a.date)}
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 font-display text-lg font-bold leading-snug">
+                        <Link
+                          to="/current-affairs/$id"
+                          params={{ id: a._id }}
+                          className="after:absolute after:inset-0 group-hover:text-primary"
+                        >
+                          {a.title}
+                        </Link>
+                      </h3>
+                      {a.summary && (
+                        <p className="mt-1.5 text-sm text-muted-foreground line-clamp-2">
+                          {a.summary}
+                        </p>
+                      )}
+                    </div>
+                    <BookmarkButton
+                      saved={isBookmarked(a._id)}
+                      onToggle={() => toggleBookmark(a._id)}
+                      className="relative z-10 self-start border border-border bg-card"
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {feed.length > shown && (
+              <div className="mt-6 text-center">
+                <Button
+                  variant="outline"
+                  className="rounded-full px-6"
+                  onClick={() => setShown((n) => n + PAGE)}
+                >
+                  Load more stories
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <aside className="space-y-6 lg:sticky lg:top-40 lg:self-start">
+            <div className="rounded-3xl border border-border bg-card p-5">
+              <h3 className="font-display font-bold">Browse by topic</h3>
+              <ul className="mt-3 space-y-0.5">
+                {topics.slice(0, 12).map(([c, n]) => (
+                  <li key={c}>
+                    <button
+                      onClick={() => choose(c)}
+                      className={cn(
+                        "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-muted",
+                        category === c && "bg-muted font-semibold",
+                      )}
+                    >
+                      <span className="h-2 w-2 rounded-full" style={{ background: toneFor(c) }} />
+                      <span className="flex-1 truncate">{c}</span>
+                      <span className="text-xs text-muted-foreground tabular">{n}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {states.length > 0 && (
+              <div className="rounded-3xl border border-border bg-card p-5">
+                <h3 className="flex items-center gap-2 font-display font-bold">
+                  <MapPin className="h-4 w-4 text-brand-coral" /> State news
+                </h3>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {states.map(([c]) => (
+                    <button
+                      key={c}
+                      onClick={() => choose(c)}
+                      className={cn(
+                        "rounded-full border px-2.5 py-1 text-xs transition",
+                        category === c
+                          ? "border-foreground bg-foreground text-background"
+                          : "border-border hover:bg-muted",
+                      )}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <Link to="/exams" className="group block rounded-3xl surface-ink p-5">
+              <div className="eyebrow text-brand-lime">Practise what you read</div>
+              <p className="mt-2 font-display text-lg font-bold text-white">
+                Take a free mock test for your exam
+              </p>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-white/80">
+                Find your exam{" "}
+                <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            </Link>
+          </aside>
+        </section>
       </div>
     </SiteShell>
+  );
+}
+
+function BookmarkButton({
+  saved,
+  onToggle,
+  className,
+}: {
+  saved: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-label={saved ? "Remove bookmark" : "Bookmark story"}
+      aria-pressed={saved}
+      className={cn(
+        "grid h-9 w-9 place-items-center rounded-full shadow-sm transition hover:scale-105",
+        className,
+      )}
+    >
+      <Bookmark className={cn("h-4 w-4", saved && "fill-primary text-primary")} />
+    </button>
   );
 }

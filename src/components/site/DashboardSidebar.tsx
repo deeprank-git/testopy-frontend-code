@@ -64,18 +64,22 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="px-4 py-3 border-b border-sidebar-border">
-        <Logo size="h-12" boxClassName="py-0.5 justify-start" to="/dashboard" />
+        <Logo size="h-9" boxClassName="py-1.5 justify-start" to="/dashboard" />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1 px-1 pt-2">
               {ITEMS.map((it) => {
                 const active = it.exact ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
                 return (
                   <SidebarMenuItem key={it.to}>
-                    <SidebarMenuButton asChild isActive={active}>
-                      <Link to={it.to} className={cn("flex items-center gap-2.5")}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={active}
+                      className="h-10 rounded-xl px-3 text-[13.5px] text-sidebar-foreground/75 transition data-[active=true]:bg-primary-soft data-[active=true]:font-semibold data-[active=true]:text-primary"
+                    >
+                      <Link to={it.to} className={cn("flex items-center gap-3")}>
                         <it.icon className="h-4 w-4" />
                         <span>{it.label}</span>
                       </Link>

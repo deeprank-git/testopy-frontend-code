@@ -9,6 +9,10 @@ export type AuthUser = {
   mobile?: string;
   username?: string;
   profilePicture?: string;
+  /** "male" | "female" | "unspecified" — "" or missing for older accounts. */
+  gender?: string;
+  /** Illustrated avatar id (see lib/avatars). */
+  avatar?: string;
 };
 
 const TOKEN_KEY = "gp_token";
@@ -63,4 +67,17 @@ export function getRole(): Role | null {
 
 export function isAdmin(): boolean {
   return getRole() === "admin";
+}
+
+/**
+ * Merges profile changes into the stored user and tells every listener
+ * (navbar, dashboard header, admin shell…) so they re-render at once.
+ * No-op when signed out.
+ */
+export function updateStoredUser(patch: Partial<AuthUser>) {
+  const token = getToken();
+  const current = getUser();
+  if (!token || !current) return;
+  const clean = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
+  setAuth(token, { ...current, ...clean });
 }

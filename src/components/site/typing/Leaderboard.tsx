@@ -3,7 +3,7 @@ import { Medal, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getTypingLeaderboard } from "@/services/typingService";
-import { resolveMediaUrl } from "@/services/mediaService";
+import { UserAvatar } from "@/components/brand/UserAvatar";
 import { cn } from "@/lib/utils";
 
 const MEDAL = ["text-amber-500", "text-slate-400", "text-orange-700"];
@@ -61,17 +61,16 @@ export function Leaderboard({
                     row.rank
                   )}
                 </span>
-                {row.profilePicture ? (
-                  <img
-                    src={resolveMediaUrl(row.profilePicture)}
-                    alt=""
-                    className="h-7 w-7 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                    {row.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
+                <UserAvatar
+                  user={{
+                    id: row.userId,
+                    name: row.name,
+                    avatar: row.avatar,
+                    profilePicture: row.profilePicture,
+                  }}
+                  className="h-7 w-7"
+                  ring={false}
+                />
                 <span className="min-w-0 flex-1 truncate">{row.name}</span>
                 <span className="text-right tabular-nums">
                   <span className="font-semibold">{row.netWpm}</span>

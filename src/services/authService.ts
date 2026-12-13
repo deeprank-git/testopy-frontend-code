@@ -6,6 +6,8 @@ export type RegisterInput = {
   email: string;
   password: string;
   mobile: string;
+  /** Picks the illustrated avatar assigned at sign-up. */
+  gender?: "male" | "female" | "unspecified";
 };
 
 export type LoginInput = {
@@ -34,7 +36,7 @@ export function logout() {
   const refreshToken = getRefreshToken();
   clearAuth();
   if (refreshToken) {
-    axiosClient.post("/auth/logout", { refreshToken }).catch(() => { });
+    axiosClient.post("/auth/logout", { refreshToken }).catch(() => {});
   }
 }
 

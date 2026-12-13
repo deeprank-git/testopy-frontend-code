@@ -36,7 +36,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/brand/UserAvatar";
+import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/site/Logo";
 import { getUser } from "@/lib/auth-store";
 import * as authService from "@/services/authService";
@@ -66,9 +67,10 @@ const NAV: NavItem[] = [
 export function AdminShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
-  const user = getUser();
+  // useAuth re-renders on "gp-auth-change", so a new avatar shows here at once.
+  const { user: liveUser } = useAuth();
+  const user = liveUser ?? getUser();
   const name = user?.name || user?.email?.split("@")[0] || "Admin";
-  const initials = name.slice(0, 2).toUpperCase();
 
   const logOut = () => {
     authService.logout();
@@ -117,18 +119,22 @@ export function AdminShell() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-muted">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
+                    <UserAvatar user={user} className="h-8 w-8" eager />
                     <span className="hidden text-sm font-medium sm:inline">
                       {name.split(" ")[0]}
                     </span>
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="truncate">{user?.email}</DropdownMenuLabel>
+                  <DropdownMenuLabel className="flex items-center gap-3 font-normal">
+                    <UserAvatar user={user} className="h-10 w-10" />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {user?.email}
+                      </span>
+                    </span>
+                  </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => navigate({ to: "/admin-dashboard/profile" })}>
                     <User className="mr-2 h-4 w-4" /> My profile
