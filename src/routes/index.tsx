@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
@@ -25,7 +25,7 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { SiteShell } from "@/components/site/SiteShell";
 import { ExamIcon } from "@/components/site/ExamIcon";
-import { categoriesWithSeries } from "@/lib/categories";
+import { categoriesWithSeries, seriesCategoryId } from "@/lib/categories";
 import { PdfCard } from "@/components/site/pdfs/PdfCard";
 import {
   CurrentAffairsHomeCard,
@@ -296,27 +296,24 @@ function HomePage() {
 
       {/* ALL EXAMS */}
       <section className="container mx-auto px-4 lg:px-6 py-14">
-        <div className="flex items-end justify-between mb-6">
+        <div className="mb-6">
           <h2 className="text-2xl md:text-3xl font-display font-bold">All Exams</h2>
-          <Link to="/exams" className="text-sm font-medium text-primary hover:underline flex items-center gap-1">
-            View All Exams <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
         {categories.length === 0 ? (
-          <Card className="p-6 text-sm text-muted-foreground">No exam categories yet.</Card>
+          <div className="flex items-center justify-between gap-3">
+            <Card className="p-6 text-sm text-muted-foreground flex-1">No exam categories yet.</Card>
+            <Button className="shrink-0 rounded-full px-5" asChild>
+              <Link to="/exams">
+                View All Exams <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
         ) : (
           <Tabs value={resolvedCat ?? undefined} onValueChange={setActiveCat} className="w-full">
-            <TabsList className="bg-transparent p-0 h-auto flex flex-wrap gap-2 mb-6 justify-start">
-              {categories.map((c) => (
-                <TabsTrigger
-                  key={c._id}
-                  value={c._id}
-                  className="rounded-full border border-border bg-background px-4 py-2 text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary"
-                >
-                  {tabLabel(c.name)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+            <CategoryPillRow
+              categories={categories}
+              popularIds={new Set(series.filter((s) => s.isPopular).map((s) => seriesCategoryId(s)))}
+            />
             {categories.map((c) => {
               const realList = series.filter((s) => (s.category?._id ?? s.category) === c._id);
               // Reserve the last grid cell for "Explore all exams" — it always follows
@@ -448,5 +445,83 @@ function HomePage() {
         </HomeCardRow>
       )}
     </SiteShell>
+  );
+}
+
+const PILL_CLASS =
+  "shrink-0 rounded-full border border-border bg-background px-4 py-2 text-sm";
+
+/**
+ * One-line category pills. Shows as many as fit next to the "View All Exams"
+ * button and drops the rest, so the button always sits right after the last pill.
+ */
+function CategoryPillRow({
+  categories,
+  popularIds,
+}: {
+  categories: { _id: string; name: string }[];
+  popularIds: Set<string | undefined>;
+}) {
+  const [count, setCount] = useState(categories.length);
+  // When not everything fits, keep categories holding popular exams first
+  // (stable, so ties keep their usual order); display order stays unchanged.
+  const ranked = [...categories].sort(
+    (a, b) => Number(popularIds.has(b._id)) - Number(popularIds.has(a._id)),
+  );
+  const kept = new Set(ranked.slice(0, count).map((c) => c._id));
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLAnchorElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    const btn = btnRef.current;
+    const measure = measureRef.current;
+    if (!wrap || !btn || !measure) return;
+    const compute = () => {
+      measure.style.right = `${btn.offsetWidth + 12}px`;
+      const items = Array.from(measure.children) as HTMLElement[];
+      if (items.length === 0) return;
+      const top = items[0].offsetTop;
+      const fit = items.filter((el) => el.offsetTop === top).length;
+      setCount(Math.max(1, fit));
+    };
+    compute();
+    const ro = new ResizeObserver(compute);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [categories, popularIds]);
+
+  return (
+    <div ref={wrapRef} className="relative flex items-center gap-3 mb-6">
+      <TabsList className="bg-transparent p-0 h-auto flex flex-nowrap gap-2 justify-start">
+        {categories.filter((c) => kept.has(c._id)).map((c) => (
+          <TabsTrigger
+            key={c._id}
+            value={c._id}
+            className={`${PILL_CLASS} data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary`}
+          >
+            {tabLabel(c.name)}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <Button className="shrink-0 rounded-full px-5" asChild>
+        <Link ref={btnRef} to="/exams">
+          View All Exams <ArrowRight className="ml-1 h-4 w-4" />
+        </Link>
+      </Button>
+      {/* Invisible duplicate used only to measure how many pills fit on one line */}
+      <div
+        ref={measureRef}
+        aria-hidden
+        className="pointer-events-none invisible absolute left-0 top-0 flex h-[2.4rem] flex-wrap gap-2 overflow-hidden"
+      >
+        {ranked.map((c) => (
+          <span key={c._id} className={`${PILL_CLASS} inline-flex whitespace-nowrap font-medium`}>
+            {tabLabel(c.name)}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
