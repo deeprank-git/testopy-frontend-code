@@ -24,6 +24,11 @@ describe("validateContact", () => {
     expect(e.phone).toMatch(/valid phone/);
   });
 
+  it("accepts a listed subject and rejects anything else", () => {
+    expect(validateContact({ ...ok, subject: "Mock Test Issues" })).toEqual({});
+    expect(validateContact({ ...ok, subject: "Refunds" }).subject).toMatch(/subject/);
+  });
+
   it("rejects an over-long message", () => {
     expect(validateContact({ ...ok, message: "x".repeat(5001) }).message).toMatch(/at most/);
   });

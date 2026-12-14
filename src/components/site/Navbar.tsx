@@ -10,6 +10,7 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   Newspaper,
   Search,
@@ -35,7 +36,7 @@ import { UserAvatar } from "@/components/brand/UserAvatar";
 import { cn } from "@/lib/utils";
 
 const NAV: {
-  to: "/" | "/exams" | "/current-affairs" | "/pdfs" | "/typing" | "/about-us";
+  to: "/" | "/exams" | "/current-affairs" | "/pdfs" | "/typing" | "/about-us" | "/contact-us";
   label: string;
   icon: LucideIcon;
   hint: string;
@@ -51,6 +52,7 @@ const NAV: {
   { to: "/pdfs", label: "Study Material", icon: FileText, hint: "Papers, notes & PDFs" },
   { to: "/typing", label: "Typing Test", icon: Keyboard, hint: "English · Hindi · Bengali" },
   { to: "/about-us", label: "About Us", icon: Info, hint: "Our story" },
+  { to: "/contact-us", label: "Contact Us", icon: Mail, hint: "Questions, feedback & support" },
 ];
 
 function isActive(pathname: string, to: string) {
@@ -98,10 +100,10 @@ export function Navbar() {
         )}
       >
         <div className="container mx-auto flex h-16 items-center gap-3 px-4 lg:h-[72px] lg:px-6">
-          <Logo size="h-9 lg:h-10" />
+          <Logo size="h-9 lg:h-10" boxClassName="shrink-0" />
 
-          <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
-            <div className="flex items-center gap-0.5 rounded-full border border-border/70 bg-card/70 p-1 shadow-card backdrop-blur">
+          <nav aria-label="Main" className="hidden min-w-0 flex-1 justify-center xl:flex">
+            <div className="flex shrink-0 flex-nowrap items-center gap-0.5 rounded-full border border-border/70 bg-card/70 p-1 shadow-card backdrop-blur">
               {NAV.map((item) => {
                 const active = isActive(pathname, item.to);
                 return (
@@ -110,10 +112,10 @@ export function Navbar() {
                     to={item.to}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors",
+                      "relative shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-medium leading-5 transition-colors duration-200",
                       active
                         ? "text-primary-foreground"
-                        : "text-foreground/70 hover:text-foreground",
+                        : "text-foreground/70 hover:bg-primary/[0.07] hover:text-primary",
                     )}
                   >
                     {active && (
@@ -130,12 +132,12 @@ export function Navbar() {
             </div>
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search"
-              className="group hidden h-10 items-center gap-2 rounded-full border border-border bg-card/70 pl-3.5 pr-2 text-sm text-muted-foreground shadow-card backdrop-blur transition hover:border-primary/40 hover:text-foreground md:flex"
+              className="group hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card/70 pl-3.5 pr-2 text-sm text-muted-foreground shadow-card backdrop-blur transition hover:border-primary/40 hover:text-foreground md:flex"
             >
               <Search className="h-4 w-4" />
               <span className="pr-6">Search</span>
@@ -160,7 +162,7 @@ export function Navbar() {
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition hover:bg-muted sm:pr-3">
                       <UserAvatar user={user} className="h-8 w-8" eager />
-                      <span className="hidden text-sm font-medium sm:inline">
+                      <span className="hidden max-w-[8rem] truncate text-sm font-medium sm:inline">
                         {user.name?.split(" ")[0] ?? "Aspirant"}
                       </span>
                     </button>
@@ -197,7 +199,7 @@ export function Navbar() {
                 </DropdownMenu>
               </>
             ) : (
-              <div className="hidden items-center gap-1.5 sm:flex">
+              <div className="hidden items-center gap-1.5 whitespace-nowrap sm:flex">
                 <Button
                   variant="ghost"
                   className="rounded-full px-4"
@@ -218,7 +220,7 @@ export function Navbar() {
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full lg:hidden"
+              className="rounded-full xl:hidden"
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -237,7 +239,7 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: 0.22 }}
-              className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background lg:hidden"
+              className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background xl:hidden"
             >
               <div className="container mx-auto flex flex-col gap-1.5 px-4 py-4">
                 {NAV.map(({ to, label, icon: Icon, hint }) => {

@@ -32,7 +32,7 @@ import {
 import { isPublishedVisible } from "@/lib/publish";
 import { DETAIL_STALE_MS, examSeo, loadHeadData, pageHead } from "@/lib/page-meta";
 import { examPageLinks } from "@/lib/exam-links";
-import { shortTestTitle, testStage } from "@/lib/exam-tests";
+import { testStage } from "@/lib/exam-tests";
 import type { ExamDetails } from "@/lib/exam-details";
 import { ExamDetailSections } from "@/components/site/ExamDetailSections";
 
@@ -647,8 +647,13 @@ function TestCard({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
-          <span className={cn("min-w-0 text-[15px] sm:truncate font-semibold leading-snug tracking-tight", !ready && "text-foreground/70")}>
-            {shortTestTitle(t.title, examName, { keepYear: kind === "pyp" })}
+          {/* The title exactly as the admin saved it — the same string the
+              homepage, dashboard and admin panel show. Never shortened or rebuilt. */}
+          <span
+            className={cn("min-w-0 text-[15px] line-clamp-2 font-semibold leading-snug tracking-tight", !ready && "text-foreground/70")}
+            title={t.title}
+          >
+            {t.title}
           </span>
           {status && (
             <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold leading-none", status.tone)}>

@@ -60,7 +60,7 @@ function MessagesPage() {
   const messages = unwrapList<ContactMessage>(data);
   const searchable = messages.map((m) => ({
     ...m,
-    _searchText: `${m.name} ${m.email} ${m.phone} ${m.message}`,
+    _searchText: `${m.name} ${m.email} ${m.phone} ${m.subject ?? ""} ${m.message}`,
   }));
   const { search, setSearch, paginated, page, setPage, totalPages } = usePaginatedSearch(
     searchable,
@@ -140,7 +140,12 @@ function MessagesPage() {
                   <div className="text-xs text-muted-foreground">{m.email}</div>
                 </TableCell>
                 <TableCell>{m.phone || "—"}</TableCell>
-                <TableCell className="max-w-xs truncate">{m.message}</TableCell>
+                <TableCell className="max-w-xs">
+                  {m.subject && (
+                    <div className="truncate text-xs font-medium text-primary">{m.subject}</div>
+                  )}
+                  <div className="truncate">{m.message}</div>
+                </TableCell>
                 <TableCell>
                   <Badge variant="outline" className={STATUS_TINT[m.status]}>
                     {m.status}
@@ -188,6 +193,12 @@ function MessagesPage() {
                       {viewing.phone}
                     </a>
                   </p>
+                </div>
+              )}
+              {viewing.subject && (
+                <div>
+                  <Label className="text-xs text-muted-foreground">Subject</Label>
+                  <p>{viewing.subject}</p>
                 </div>
               )}
               <div>

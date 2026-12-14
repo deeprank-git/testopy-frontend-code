@@ -4,6 +4,11 @@
 // admins write ("SSC CGL 2026 – Tier-II Paper-I Mock Test 10"). These helpers
 // read it from there and never invent one: a title without a recognisable
 // stage simply has none.
+//
+// The stage is only ever used as a group heading or tag NEXT TO the title.
+// A test's title is always displayed exactly as stored: do not add helpers
+// that shorten, prefix or rebuild it (a shortened "Tier-I Mock Test 1" once
+// made the public exam page disagree with the admin panel and dashboard).
 
 const ROMAN: Record<string, string> = { "1": "I", "2": "II", "3": "III", "4": "IV" };
 
@@ -28,28 +33,6 @@ export function testStage(title: string | undefined): string | undefined {
     return paper ? `${p} · Paper-${roman(paper[1])}` : p;
   }
   return paper ? `Paper-${roman(paper[1])}` : undefined;
-}
-
-/**
- * The title without the exam's own name (and, unless keepYear, the year that
- * follows it): "SSC CGL 2026 – Tier-I Mock Test 1" → "Tier-I Mock Test 1".
- * Pass keepYear for previous-year papers, where the year is the point.
- * Falls back to the full title whenever stripping would leave nothing useful.
- */
-export function shortTestTitle(
-  title: string | undefined,
-  examName: string | undefined,
-  { keepYear = false }: { keepYear?: boolean } = {},
-): string {
-  const full = (title ?? "").trim();
-  if (!full || !examName) return full;
-  const esc = examName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const short = full
-    .replace(new RegExp(`^${esc}\\b`, "i"), "")
-    .replace(keepYear ? /^(?!)/ : /^\s*(?:19|20)\d{2}\b/, "")
-    .replace(/^\s*[–—:-]\s*/, "")
-    .trim();
-  return short.length >= 4 ? short : full;
 }
 
 export type ExamTestSummary = { mock: number; pyp: number; attempts: number };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortTestTitle, summariseTestsByExam, testCountParts, testStage } from "./exam-tests";
+import { summariseTestsByExam, testCountParts, testStage } from "./exam-tests";
 
 describe("testStage", () => {
   it("reads tiers and papers from real titles", () => {
@@ -12,27 +12,6 @@ describe("testStage", () => {
   it("returns undefined when the title names no stage", () => {
     expect(testStage("SSC MTS 2023 – Previous Year Paper (Shift 1)")).toBeUndefined();
     expect(testStage(undefined)).toBeUndefined();
-  });
-});
-
-describe("shortTestTitle", () => {
-  it("drops the exam name and year prefix", () => {
-    expect(shortTestTitle("SSC CGL 2026 – Tier-I Mock Test 1", "SSC CGL")).toBe(
-      "Tier-I Mock Test 1",
-    );
-    expect(shortTestTitle("SSC CGL 2026 – Tier-II Paper-I Mock Test 10", "SSC CGL")).toBe(
-      "Tier-II Paper-I Mock Test 10",
-    );
-  });
-  it("keeps the year for previous-year papers", () => {
-    expect(
-      shortTestTitle("SSC MTS 2023 – Previous Year Paper (Shift 1)", "SSC MTS", { keepYear: true }),
-    ).toBe("2023 – Previous Year Paper (Shift 1)");
-  });
-  it("keeps the full title when the exam name is not a prefix", () => {
-    expect(shortTestTitle("RRB PO 2024 August 03 Prelims", "IBPS RRB PO")).toBe(
-      "RRB PO 2024 August 03 Prelims",
-    );
   });
 });
 

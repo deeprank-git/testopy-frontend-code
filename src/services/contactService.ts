@@ -7,6 +7,8 @@ export type ContactMessage = {
   name: string;
   email: string;
   phone: string;
+  /** "" for messages sent without one (and for all messages before 2026-12). */
+  subject?: string;
   message: string;
   status: ContactStatus;
   createdAt: string;
@@ -16,6 +18,7 @@ export async function submitContactMessage(data: {
   name: string;
   email: string;
   phone?: string;
+  subject?: string;
   message: string;
   website?: string;
 }) {
