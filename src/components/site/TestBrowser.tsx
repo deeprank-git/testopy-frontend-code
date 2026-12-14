@@ -31,6 +31,7 @@ import * as testSeriesService from "@/services/testSeriesService";
 import * as mediaService from "@/services/mediaService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
+import { CategoryGlyph } from "@/components/brand/category-visuals";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries, seriesWithTests, testSeriesIdOf } from "@/lib/categories";
 
@@ -298,11 +299,12 @@ export function TestBrowser({ paperType }: { paperType: PaperType }) {
                   key={c._id}
                   onClick={() => selectCategory(c._id)}
                   className={cn(
-                    "w-full text-left px-3 py-2 rounded-md text-sm flex items-center justify-between mt-0.5",
+                    "w-full text-left px-3 py-2 rounded-md text-sm flex items-center gap-2.5 mt-0.5 transition-colors",
                     active ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted",
                   )}
                 >
-                  {c.name}
+                  <CategoryGlyph name={String(c.name ?? "")} className="h-6 w-6 rounded-full" iconClassName="h-[60%] w-[60%]" />
+                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   <span className="text-xs text-muted-foreground">{count}</span>
                 </button>
               );

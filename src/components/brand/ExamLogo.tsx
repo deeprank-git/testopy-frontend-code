@@ -32,12 +32,15 @@ export function ExamLogo({
   image,
   className,
   rounded = "rounded-xl",
+  fallbackClassName,
 }: {
   name: string;
   image?: string | null;
   /** Size classes, e.g. "h-12 w-12". */
   className?: string;
   rounded?: string;
+  /** Extra classes for the monogram fallback only (e.g. a brand tint). */
+  fallbackClassName?: string;
 }) {
   const src = image ? resolveMediaUrl(image) : undefined;
   const [failed, setFailed] = useState(false);
@@ -64,6 +67,7 @@ export function ExamLogo({
           text.length > 2 ? "text-[10px]" : "text-xs",
           rounded,
           className,
+          fallbackClassName,
         )}
       >
         {text}

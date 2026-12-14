@@ -15,7 +15,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import * as authService from "@/services/authService";
-import { setAuth } from "@/lib/auth-store";
 import { Logo } from "@/components/site/Logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
@@ -29,6 +28,9 @@ import {
 } from "@/components/site/auth/AuthParts";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { normalizeMobile } from "@/lib/mobile";
+import { showSessionToast } from "@/components/site/SessionToast";
+import { EmailOtpStep } from "@/components/site/auth/EmailOtpStep";
+import type { SignupOtpSession } from "@/services/authService";
 
 const search = z.object({
   mode: z.enum(["login", "signup"]).optional(),
@@ -175,7 +177,7 @@ function LoginForm() {
     setLoading(true);
     try {
       await authService.login({ email, password });
-      toast.success("Signed in");
+      showSessionToast("Welcome back!");
     } catch (err: any) {
       toast.error(err?.response?.data?.message ?? "Invalid email or password");
     } finally {
@@ -417,7 +419,13 @@ function ForgotPasswordDialog({
   );
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Sign-up is two steps: the form, then the emailed 6-digit code. The account
+// is only created (server-side) once the code checks out; the form keeps
+// its values so "Change Email" returns to it as it was.
 function SignupForm() {
+  const [session, setSession] = useState<SignupOtpSession | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [mobile, setMobile] = useState("");
@@ -426,38 +434,66 @@ function SignupForm() {
   const [accept, setAccept] = useState(true);
   const [gender, setGender] = useState<"male" | "female" | "">("");
   const [loading, setLoading] = useState(false);
+  const [emailTaken, setEmailTaken] = useState(false);
   const navigate = useNavigate();
   const { redirect } = Route.useSearch();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setEmailTaken(false);
     const mobileNumber = normalizeMobile(mobile);
+    if (!fullName.trim()) return toast.error("Please enter your full name");
+    if (!gender) return toast.error("Please select your gender");
+    if (!EMAIL_RE.test(email.trim())) return toast.error("Please enter a valid email address");
     if (!mobile.trim()) return toast.error("Please enter your mobile number");
     if (!mobileNumber) return toast.error("Please enter a valid 10-digit mobile number");
-    if (!gender) return toast.error("Please select your gender");
+    if (password.length < 6) return toast.error("Password must be at least 6 characters");
     if (password !== confirm) return toast.error("Passwords don't match");
-    if (!accept) return toast.error("Please accept the Terms");
+    if (!accept) return toast.error("Please accept the Terms & Conditions");
     setLoading(true);
     try {
-      const res = await authService.register({
-        name: fullName,
-        email,
+      const res = await authService.sendSignupOtp({
+        name: fullName.trim(),
+        email: email.trim(),
         mobile: mobileNumber,
         password,
+        confirmPassword: confirm,
         gender,
+        acceptTerms: accept,
       });
-      setAuth(res.token, res.user);
-      toast.success("Account created");
-      navigate({ to: (redirect as never) ?? "/dashboard" });
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Could not create account");
+      setSession(res);
+      toast.success(`Verification code sent to ${res.maskedEmail}`);
+    } catch (err) {
+      const data = (err as { response?: { data?: { code?: string; message?: string } } })?.response?.data;
+      if (data?.code === "EMAIL_REGISTERED") setEmailTaken(true);
+      toast.error(data?.message ?? "Couldn't send the verification code. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
+  if (session) {
+    return (
+      <div key="otp" className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-300">
+        <EmailOtpStep
+          session={session}
+          onSessionChange={setSession}
+          onChangeEmail={() => {
+            setSession(null);
+            window.setTimeout(() => document.getElementById("em")?.focus(), 50);
+          }}
+          onVerified={() => {
+            // verifySignupOtp has already stored the session (tokens + user).
+            showSessionToast("Email verified — welcome to Testopy!");
+            navigate({ to: (redirect as never) ?? "/dashboard" });
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div>
+    <div key="form" className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
       <FormHeading
         title="Create Your Testopy Account"
         subtitle="Join fellow aspirants preparing for a better future."
@@ -484,7 +520,11 @@ function SignupForm() {
             autoComplete="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setEmailTaken(false);
+            }}
+            aria-invalid={emailTaken}
             placeholder="you@example.com"
           />
           <AuthField
@@ -552,8 +592,20 @@ function SignupForm() {
             .
           </span>
         </label>
-        <SubmitButton busy={loading} busyLabel="Creating account…">
-          Create Account
+        {emailTaken && (
+          <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-800">
+            This email already has a Testopy account.{" "}
+            <Link
+              to="/auth"
+              search={((prev: Record<string, unknown>) => ({ ...prev, mode: "login" })) as never}
+              className="font-semibold underline underline-offset-2"
+            >
+              Log in instead
+            </Link>
+          </p>
+        )}
+        <SubmitButton busy={loading} busyLabel="Sending verification code…">
+          Continue with Email Verification
         </SubmitButton>
       </form>
       <SwitchMode to="login" />

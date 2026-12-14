@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import {
   PiBankDuotone,
@@ -128,7 +129,30 @@ export function categoryVisual(name: string): { icon: IconType; tone: Tone; tone
   return { icon: PiExamDuotone, tone: TONES[key], toneKey: key };
 }
 
-/** Gradient icon tile for a category (or any named thing). */
+// Official authority marks for the main exam categories — unaltered copies of
+// logos admins uploaded for the exams themselves (public/images/exam-authorities,
+// provenance in CREDITS.md there). Matched on the WHOLE category name, so an
+// exam such as "SBI PO" never borrows the IBPS mark; everything else keeps
+// the icon tile above.
+const AUTHORITY_LOGOS: { match: RegExp; src: string; alt: string }[] = [
+  { match: /^ssc( exams?)?$/i, src: "/images/exam-authorities/ssc.webp", alt: "Staff Selection Commission" },
+  { match: /^bank(ing)?( exams?)?$/i, src: "/images/exam-authorities/ibps.png", alt: "IBPS" },
+  { match: /^(upsc|civil services?)( exams?)?$/i, src: "/images/exam-authorities/upsc.png", alt: "UPSC" },
+  { match: /^defen[cs]e( exams?)?$/i, src: "/images/exam-authorities/indian-army.png", alt: "Indian Army" },
+  { match: /^engineering( recruitment)?( exams?)?$/i, src: "/images/exam-authorities/bhel.png", alt: "BHEL" },
+  { match: /^insurance( exams?)?$/i, src: "/images/exam-authorities/lic.png", alt: "LIC" },
+];
+
+export function categoryLogo(name: string) {
+  const n = (name ?? "").trim().replace(/\s+/g, " ");
+  return AUTHORITY_LOGOS.find((l) => l.match.test(n));
+}
+
+/**
+ * Tile for a category (or any named thing): the authority's logo for the main
+ * categories, otherwise a gradient icon. A logo that fails to load falls back
+ * to the icon too.
+ */
 export function CategoryGlyph({
   name,
   className,
@@ -138,6 +162,40 @@ export function CategoryGlyph({
   className?: string;
   iconClassName?: string;
 }) {
+  const logo = categoryLogo(name);
+  const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => setFailed(false), [logo?.src]);
+  // A server-rendered image can error before hydration, unseen by onError.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth === 0) setFailed(true);
+  }, [logo?.src]);
+
+  if (logo && !failed) {
+    return (
+      <span
+        className={cn(
+          "grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-black/5",
+          className,
+        )}
+        title={logo.alt}
+      >
+        <img
+          ref={imgRef}
+          src={logo.src}
+          alt=""
+          width={100}
+          height={100}
+          decoding="async"
+          draggable={false}
+          className="h-full w-full object-contain"
+          onError={() => setFailed(true)}
+        />
+      </span>
+    );
+  }
+
   const { icon: Icon, tone } = categoryVisual(name);
   return (
     <span

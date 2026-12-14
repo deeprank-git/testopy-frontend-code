@@ -33,6 +33,7 @@ import {
   type TypingTest,
 } from "@/lib/typing/types";
 import { cn } from "@/lib/utils";
+import { CategoryGlyph } from "@/components/brand/category-visuals";
 
 // Home-page building blocks. Same structure as the original homepage —
 // section heading, a row of three cards, then an "Explore all" card — with a
@@ -247,12 +248,13 @@ export function ExamDirectory({
                 aria-controls="exam-grid"
                 onClick={() => setActive(t._id)}
                 className={cn(
-                  "shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition duration-200",
+                  "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pl-1.5 pr-4 text-sm font-medium transition duration-200",
                   on
                     ? "border-primary bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_rgb(112_71_245/0.8)]"
-                    : "border-border bg-card text-foreground/80 hover:border-primary/40 hover:text-primary",
+                    : "border-border bg-card text-foreground/80 hover:-translate-y-px hover:border-primary/40 hover:text-primary",
                 )}
               >
+                <CategoryGlyph name={t.name} className="h-6 w-6 rounded-full" iconClassName="h-[60%] w-[60%]" />
                 {t.label}
               </button>
             );

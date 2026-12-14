@@ -1,10 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import {
   LayoutGrid, ClipboardList, FileText,
   ExternalLink, Globe, Download, ArrowLeft,
-  Landmark, Clock,
+  Landmark, Clock, Award, Users, RotateCcw, BarChart3, Loader2, Play,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,8 @@ import * as categoryService from "@/services/categoryService";
 import * as mediaService from "@/services/mediaService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
+import * as testAttemptService from "@/services/testAttemptService";
+import { ExamLogo } from "@/components/brand/ExamLogo";
 import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -138,6 +140,10 @@ const NAV_ITEMS = [
 ] as const;
 
 
+// Gentle fade/rise when a sidebar section is picked (tw-animate-css).
+const SECTION_ENTER =
+  "animate-in fade-in slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none";
+
 // hrefs for officialWebsite/applyLink/notificationPdf are filled in at render
 // time from the fetched series doc.
 const QUICK_LINKS_CONFIG = [
@@ -174,6 +180,14 @@ function TestSeriesDetailPage() {
     enabled: seriesVisible,
   });
   const tests = unwrapList<any>(testsRes).filter(isPublishedVisible);
+  // The student's own attempts (same query key as the dashboard's Attempted
+  // Tests page, so the cache is shared). Logged-out visitors never call it.
+  const { data: attemptsRes } = useQuery({
+    queryKey: ["attended"],
+    queryFn: () => testAttemptService.getMyAttempts(),
+    enabled: !!user,
+  });
+  const attemptsByTest = summariseAttempts(user ? unwrapList<MyAttempt>(attemptsRes) : []);
   const mockTests = tests.filter((t) => t.paperType !== "previous_year");
   const pypTests = tests.filter((t) => t.paperType === "previous_year");
   const activeSection: SectionId =
@@ -195,6 +209,10 @@ function TestSeriesDetailPage() {
   // Only links the exam actually has — buttons for missing ones are hidden.
   const links = examPageLinks(series, notificationPdfUrl);
   const quickLinks = QUICK_LINKS_CONFIG.filter(({ key }) => links[key]);
+  // The exam's description card and Quick Links belong to Overview only; on
+  // Mock Tests / Previous Year Papers the list starts right below the header
+  // and takes the full content width.
+  const isOverview = activeSection === "overview";
   // Exact dates, free text ("December 2026", "TBA"), or both — see lib/important-dates.ts.
   const importantDates = sortImportantDates(series?.importantDates).map(([label, v], i) => ({
     label,
@@ -246,7 +264,12 @@ function TestSeriesDetailPage() {
           <ArrowLeft className="h-4 w-4 mr-1.5" /> Back to Categories
         </Button>
 
-        <div className="grid lg:grid-cols-[220px_minmax(0,1fr)_260px] gap-4 items-start">
+        <div
+          className={cn(
+            "grid gap-4 items-start",
+            isOverview ? "lg:grid-cols-[220px_minmax(0,1fr)_260px]" : "lg:grid-cols-[220px_minmax(0,1fr)]",
+          )}
+        >
           {/* Scoped mini sidebar */}
           <Card className="p-4 h-fit">
             <div className="flex items-center gap-3">
@@ -287,7 +310,9 @@ function TestSeriesDetailPage() {
           </Card>
 
           {/* Center content */}
-          <div className="space-y-5 min-w-0">
+          {/* Keyed by section so each switch fades the new content in. */}
+          <div key={activeSection} className={cn("space-y-5 min-w-0", SECTION_ENTER)}>
+            {isOverview && (
             <Card className="p-5 lg:p-6">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="flex items-start gap-4 min-w-0 flex-1">
@@ -325,6 +350,7 @@ function TestSeriesDetailPage() {
                 )}
               </div>
             </Card>
+            )}
 
             {/* Important Dates belong to the Overview tab only. */}
             {activeSection === "overview" && (
@@ -382,7 +408,8 @@ function TestSeriesDetailPage() {
 
             {activeSection === "mocks" && (
               <Card className="p-5 lg:p-6">
-                <h2 className="font-display font-bold text-lg mb-1">{displayName} Mock Tests</h2>
+                {/* With the description card hidden this is the page's main heading. */}
+                <h1 className="text-xl md:text-2xl font-display font-extrabold mb-1">{displayName} Mock Tests</h1>
                 <p className="text-sm text-muted-foreground mb-5">Full-length tests in the real exam pattern. Each one is timed and scored.</p>
                 {testsLoading ? (
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -394,14 +421,14 @@ function TestSeriesDetailPage() {
                     other={pypTests.length ? { label: `See ${pypTests.length} previous year papers`, onClick: () => pickSection("pyp") } : undefined}
                   />
                 ) : (
-                  <TestGroups tests={mockTests} examName={displayName} logoUrl={logoUrl} kind="mock" onStart={startTest} />
+                  <TestGroups tests={mockTests} examName={displayName} logoImage={rawImage} kind="mock" onStart={startTest} attempts={user ? attemptsByTest : undefined} />
                 )}
               </Card>
             )}
 
             {activeSection === "pyp" && (
               <Card className="p-5 lg:p-6">
-                <h2 className="font-display font-bold text-lg mb-1">{displayName} Previous Year Papers</h2>
+                <h1 className="text-xl md:text-2xl font-display font-extrabold mb-1">{displayName} Previous Year Papers</h1>
                 <p className="text-sm text-muted-foreground mb-5">Actual papers from past exams, attempted like a mock test.</p>
                 {testsLoading ? (
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -413,14 +440,15 @@ function TestSeriesDetailPage() {
                     other={mockTests.length ? { label: `See ${mockTests.length} mock tests`, onClick: () => pickSection("mocks") } : undefined}
                   />
                 ) : (
-                  <TestGroups tests={pypTests} examName={displayName} logoUrl={logoUrl} kind="pyp" onStart={startTest} />
+                  <TestGroups tests={pypTests} examName={displayName} logoImage={rawImage} kind="pyp" onStart={startTest} attempts={user ? attemptsByTest : undefined} />
                 )}
               </Card>
             )}
           </div>
 
-          {/* Right panel */}
-          <aside className="space-y-4">
+          {/* Right panel — Overview only */}
+          {isOverview && (
+          <aside className={cn("space-y-4", SECTION_ENTER)}>
             <Card className="p-4">
               <h3 className="font-display font-bold text-sm mb-3">Quick Links</h3>
               {quickLinks.length === 0 && (
@@ -449,6 +477,7 @@ function TestSeriesDetailPage() {
               </ul>
             </Card>
           </aside>
+          )}
         </div>
       </div>
     </SiteShell>
@@ -464,20 +493,44 @@ type ExamTest = {
   attemptsCount?: number;
 };
 
-/** Tests listed as compact rows, grouped by the stage named in their titles (Tier-I, Tier-II · Paper-I…). */
+type MyAttempt = { _id: string; status?: string; test?: { _id?: string } | string | null };
+type AttemptSummary = { count: number; open?: MyAttempt; lastCompleted?: MyAttempt };
+const FINISHED = new Set(["completed", "auto-submitted"]);
+
+/** Per test: how often this student took it, an unfinished attempt to resume, and the latest finished one. */
+function summariseAttempts(list: MyAttempt[]) {
+  const map = new Map<string, AttemptSummary>();
+  // GET /test-attempts/my-attempts is sorted newest first.
+  for (const a of list) {
+    const testId = typeof a.test === "object" ? a.test?._id : a.test;
+    if (!testId) continue;
+    const s = map.get(testId) ?? { count: 0 };
+    s.count++;
+    if (!s.open && (a.status === "in-progress" || a.status === "paused")) s.open = a;
+    if (!s.lastCompleted && FINISHED.has(a.status ?? "")) s.lastCompleted = a;
+    map.set(testId, s);
+  }
+  return map;
+}
+
+/** Tests as cards, grouped by the stage named in their titles (Tier-I, Tier-II · Paper-I…). */
 function TestGroups({
   tests,
   examName,
-  logoUrl,
+  logoImage,
   kind,
   onStart,
+  attempts,
 }: {
   tests: ExamTest[];
   examName: string;
-  logoUrl?: string;
+  logoImage?: string;
   kind: "mock" | "pyp";
   onStart: (id: string, kind: "mock" | "pyp") => void;
+  /** The signed-in student's attempts by test id; undefined when logged out. */
+  attempts?: Map<string, AttemptSummary>;
 }) {
+  const [pending, setPending] = useState<string | null>(null);
   const groups = new Map<string, ExamTest[]>();
   const sorted = [...tests].sort((a, b) =>
     (a.title ?? "").localeCompare(b.title ?? "", "en", { numeric: true }),
@@ -491,65 +544,195 @@ function TestGroups({
     !a ? 1 : !b ? -1 : a.localeCompare(b, "en", { numeric: true }),
   );
   const showHeadings = ordered.length > 1 || !!ordered[0]?.[0];
+  const start = (id: string) => {
+    setPending(id);
+    onStart(id, kind);
+  };
 
   return (
     <div className="space-y-6">
-      {ordered.map(([stage, list]) => (
-        <section key={stage || "other"}>
-          {showHeadings && (
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-              <span className="rounded-md bg-primary/10 px-2 py-0.5 text-primary">{stage || "Other"}</span>
-              <span className="text-muted-foreground font-normal">
-                {readyCount(list)} {kind === "mock" ? (readyCount(list) === 1 ? "test" : "tests") : readyCount(list) === 1 ? "paper" : "papers"}
-                {readyCount(list) < list.length && ` · ${list.length - readyCount(list)} coming soon`}
-              </span>
-            </h3>
-          )}
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-            {list.map((t) => {
-              const ready = (t.totalQuestions ?? 0) > 0;
-              return (
-              <li key={t._id} className={cn("flex items-center gap-3 p-3.5 sm:px-4", !ready && "bg-muted/40")}>
-                {logoUrl ? (
-                  <img src={logoUrl} alt="" className="hidden sm:block h-9 w-9 rounded-lg border border-border bg-white object-contain p-0.5 shrink-0" />
-                ) : (
-                  <span className="hidden sm:grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary shrink-0">
-                    {kind === "mock" ? <ClipboardList className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-sm leading-snug">
-                    {shortTestTitle(t.title, examName, { keepYear: kind === "pyp" })}
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                    {ready ? (
-                      <span className="flex items-center gap-1"><FileText className="h-3.5 w-3.5" />{t.totalQuestions} questions</span>
-                    ) : (
-                      <span className="font-medium text-foreground/70">Questions are being added</span>
-                    )}
-                    <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t.duration ?? 0} min</span>
-                    {t.totalMarks ? <span>{t.totalMarks} marks</span> : null}
-                    {(t.attemptsCount ?? 0) > 0 && (
-                      <span>{t.attemptsCount} {t.attemptsCount === 1 ? "attempt" : "attempts"}</span>
-                    )}
-                  </div>
-                </div>
-                {ready ? (
-                  <Button size="sm" className="shrink-0 rounded-full" onClick={() => onStart(t._id, kind)}>
-                    {kind === "mock" ? "Start Test" : "Attempt"}
-                  </Button>
-                ) : (
-                  <Button size="sm" variant="outline" className="shrink-0 rounded-full" disabled>
-                    Coming soon
-                  </Button>
-                )}
-              </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+      {ordered.map(([stage, list]) => {
+        const ready = readyCount(list);
+        const unit = kind === "mock" ? (ready === 1 ? "test" : "tests") : ready === 1 ? "paper" : "papers";
+        return (
+          <section key={stage || "other"} aria-label={stage || undefined}>
+            {showHeadings && (
+              <div className="mb-3 flex items-center gap-3">
+                <h3 className="text-sm font-semibold tracking-tight text-foreground">{stage || "Other"}</h3>
+                <span className="text-xs text-muted-foreground">
+                  {ready} {unit}
+                  {ready < list.length && ` · ${list.length - ready} coming soon`}
+                </span>
+                <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-border to-transparent" />
+              </div>
+            )}
+            <ul className="space-y-2.5 rounded-[18px] bg-primary/[0.035] p-2 sm:p-2.5">
+              {list.map((t) => (
+                <TestCard
+                  key={t._id}
+                  test={t}
+                  examName={examName}
+                  logoImage={logoImage}
+                  kind={kind}
+                  summary={attempts?.get(t._id)}
+                  signedIn={!!attempts}
+                  pending={pending === t._id}
+                  onStart={start}
+                />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
+  );
+}
+
+const STATUS_STYLES = {
+  new: "bg-primary/10 text-primary",
+  progress: "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200/70",
+  done: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/70",
+} as const;
+
+// Purple → blue, the brand's primary-action gradient.
+const GRADIENT_BTN =
+  "border-0 bg-linear-to-r from-primary to-brand-blue text-white shadow-[0_6px_16px_-8px_rgba(112,71,245,0.7)] transition-[filter,transform,box-shadow] duration-200 hover:brightness-110 hover:shadow-[0_8px_20px_-8px_rgba(112,71,245,0.8)] active:scale-[0.97]";
+
+function TestCard({
+  test: t,
+  examName,
+  logoImage,
+  kind,
+  summary,
+  signedIn,
+  pending,
+  onStart,
+}: {
+  test: ExamTest;
+  examName: string;
+  logoImage?: string;
+  kind: "mock" | "pyp";
+  summary?: AttemptSummary;
+  signedIn: boolean;
+  pending: boolean;
+  onStart: (id: string) => void;
+}) {
+  const ready = (t.totalQuestions ?? 0) > 0;
+  // Status reflects this student's own attempts; logged-out visitors see none.
+  const status = !ready || !signedIn
+    ? null
+    : summary?.open
+      ? { label: "In progress", tone: STATUS_STYLES.progress }
+      : summary?.lastCompleted
+        ? { label: "Completed", tone: STATUS_STYLES.done }
+        : { label: "New", tone: STATUS_STYLES.new };
+  const startLabel = kind === "mock" ? "Start Test" : "Attempt";
+
+  return (
+    <li
+      className={cn(
+        "group flex min-h-[84px] flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 sm:flex-nowrap sm:gap-4 sm:px-4",
+        "transition-[transform,box-shadow,border-color] duration-200 ease-out motion-reduce:transition-none",
+        ready
+          ? "border-border/80 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_10px_28px_-16px_rgba(112,71,245,0.45)]"
+          : "border-dashed border-border",
+      )}
+    >
+      <ExamLogo
+        name={examName}
+        image={logoImage}
+        className={cn("h-11 w-11 sm:h-12 sm:w-12", !ready && "opacity-60")}
+        fallbackClassName="border-primary/15 bg-gradient-to-br from-primary/10 to-brand-blue/10 text-primary"
+      />
+
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
+          <span className={cn("min-w-0 text-[15px] sm:truncate font-semibold leading-snug tracking-tight", !ready && "text-foreground/70")}>
+            {shortTestTitle(t.title, examName, { keepYear: kind === "pyp" })}
+          </span>
+          {status && (
+            <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold leading-none", status.tone)}>
+              {status.label}
+            </span>
+          )}
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-muted-foreground">
+          {ready ? (
+            <Meta icon={FileText}>{t.totalQuestions} questions</Meta>
+          ) : (
+            <span className="font-medium text-foreground/60">Questions are being added</span>
+          )}
+          <Meta icon={Clock}>{t.duration ?? 0} min</Meta>
+          {t.totalMarks ? <Meta icon={Award}>{t.totalMarks} marks</Meta> : null}
+          {(t.attemptsCount ?? 0) > 0 && (
+            <Meta icon={Users} title="Attempts by all students">
+              {t.attemptsCount} {t.attemptsCount === 1 ? "attempt" : "attempts"}
+            </Meta>
+          )}
+        </div>
+      </div>
+
+      {/* Own full-width row on phones, so buttons never squeeze the title. */}
+      <div className="flex w-full shrink-0 items-center gap-2 *:flex-1 sm:w-auto sm:*:flex-none">
+        {!ready ? (
+          <Button size="sm" variant="outline" className="rounded-full" disabled>
+            Coming soon
+          </Button>
+        ) : summary?.open ? (
+          <>
+            {summary.lastCompleted && <ResultButton attemptId={summary.lastCompleted._id} />}
+            <Button size="sm" className={cn("rounded-full px-4", GRADIENT_BTN)} onClick={() => onStart(t._id)} disabled={pending}>
+              {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+              Resume
+            </Button>
+          </>
+        ) : summary?.lastCompleted ? (
+          <>
+            <ResultButton attemptId={summary.lastCompleted._id} />
+            <Button
+              size="sm"
+              className={cn("rounded-full px-4", GRADIENT_BTN)}
+              onClick={() => onStart(t._id)}
+              disabled={pending}
+              
+            >
+              {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
+              Retake
+            </Button>
+          </>
+        ) : (
+          <Button size="sm" className={cn("rounded-full px-4", GRADIENT_BTN)} onClick={() => onStart(t._id)} disabled={pending}>
+            {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {startLabel}
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function ResultButton({ attemptId }: { attemptId: string }) {
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      className="rounded-full border-primary/25 px-2.5 text-primary transition-colors hover:bg-primary/5 hover:text-primary active:scale-[0.97]"
+      asChild
+    >
+      <Link to="/result/$attemptId" params={{ attemptId }}>
+        <BarChart3 className="h-3.5 w-3.5" />
+        View Result
+      </Link>
+    </Button>
+  );
+}
+
+function Meta({ icon: Icon, children, title }: { icon: typeof Clock; children: React.ReactNode; title?: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap" title={title}>
+      <Icon className="h-3.5 w-3.5 text-primary/60" />
+      {children}
+    </span>
   );
 }
 

@@ -20,8 +20,34 @@ function persistFromResponse(data: unknown) {
   if (payload?.token && payload?.user) setAuth(payload.token, payload.user, payload.refreshToken);
 }
 
-export async function register(data: RegisterInput) {
-  const res = await axiosClient.post("/auth/register", data);
+// Sign-up verifies the email first: send-otp mails a 6-digit code (no account
+// yet), verify-otp checks it and creates + signs in the account. The code is
+// never in any response; verificationId ties the code to this browser.
+export type SignupOtpSession = {
+  email: string;
+  maskedEmail: string;
+  verificationId: string;
+  /** Seconds the code stays valid. */
+  expiresIn: number;
+  /** Seconds before another code can be requested. */
+  resendIn: number;
+  attemptsAllowed: number;
+};
+
+export async function sendSignupOtp(
+  data: RegisterInput & { confirmPassword: string; acceptTerms: boolean },
+): Promise<SignupOtpSession> {
+  const res = await axiosClient.post("/auth/register/send-otp", data);
+  return res.data;
+}
+
+export async function resendSignupOtp(data: { email: string; verificationId: string }): Promise<SignupOtpSession> {
+  const res = await axiosClient.post("/auth/register/resend-otp", data);
+  return res.data;
+}
+
+export async function verifySignupOtp(data: { email: string; otp: string; verificationId: string }) {
+  const res = await axiosClient.post("/auth/register/verify-otp", data);
   persistFromResponse(res.data);
   return res.data;
 }

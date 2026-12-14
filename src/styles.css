@@ -365,6 +365,35 @@
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
 }
+/* Sign-in toast (components/site/SessionToast.tsx): a 200 ms fade with a
+   6 px drop instead of Sonner's 400 ms full-height slide. Extra attribute
+   selectors out-rank Sonner's own rules, which it injects after ours. */
+.session-toaster [data-sonner-toast][data-y-position] {
+  --y: translateY(-6px);
+  transition: transform 200ms ease-out, opacity 200ms ease-out, height 200ms ease-out;
+}
+.session-toaster [data-sonner-toast][data-y-position][data-mounted="true"] {
+  --y: translateY(0);
+}
+.session-toaster [data-sonner-toast][data-y-position][data-removed="true"][data-front="true"][data-swipe-out="false"] {
+  --y: translateY(-6px);
+  opacity: 0;
+}
+/* Sonner stretches toasts full-width on phones; keep this one compact,
+   tucked under the header at the right. */
+@media (max-width: 600px) {
+  .session-toaster[data-sonner-toaster] { left: auto; width: auto; }
+  .session-toaster [data-sonner-toast][data-y-position] { left: auto; right: 0; width: max-content; }
+}
+
+/* Wrong sign-up code: a short sideways shake of the six boxes (EmailOtpStep). */
+@keyframes otp-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.otp-shake { animation: otp-shake 360ms ease-in-out; }
+
 @keyframes keypress {
   0%, 8%, 100% { transform: translateY(0); filter: none; }
   4% { transform: translateY(1.5px); filter: brightness(1.15); }
