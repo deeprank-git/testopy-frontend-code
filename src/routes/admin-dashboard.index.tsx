@@ -33,6 +33,7 @@ import * as analyticsService from "@/services/analyticsService";
 import type { TrendRange } from "@/services/analyticsService";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
+import { ErrorState } from "@/components/admin/EmptyState";
 
 export const Route = createFileRoute("/admin-dashboard/")({
   component: AdminDashboardHome,
@@ -401,7 +402,7 @@ const QUICK_ACTIONS: { to: string; label: string; icon: LucideIcon }[] = [
 
 function AdminDashboardHome() {
   useBreadcrumbs([{ label: "Dashboard" }]);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "analytics-overview"],
     queryFn: () => analyticsService.getOverview(),
   });
@@ -477,7 +478,7 @@ function AdminDashboardHome() {
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 text-white">
                     <w.icon className="h-4 w-4" />
                   </span>
-                  {isLoading ? (
+                  {isLoading || isError ? (
                     <Skeleton className="h-6 w-32 bg-white/10" />
                   ) : (
                     <span className="flex items-baseline gap-2">
@@ -494,7 +495,9 @@ function AdminDashboardHome() {
         </div>
       </section>
 
-      {isLoading ? (
+      {isError ? (
+        <ErrorState what="dashboard stats" onRetry={() => refetch()} />
+      ) : isLoading ? (
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
             <Skeleton key={i} className="h-[136px] rounded-2xl" />
@@ -541,6 +544,7 @@ function AdminDashboardHome() {
         </div>
       )}
 
+      {!isError && (
       <div className="grid gap-4 lg:grid-cols-3">
         {isLoading ? (
           <>
@@ -554,6 +558,7 @@ function AdminDashboardHome() {
           </>
         )}
       </div>
+      )}
 
     </div>
   );

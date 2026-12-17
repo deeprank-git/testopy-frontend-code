@@ -33,7 +33,7 @@ import { ExamLogo } from "@/components/brand/ExamLogo";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { DataCard, SearchInput } from "@/components/admin/DataCard";
 import { FilterChips } from "@/components/admin/FilterChips";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { PublishBadge, StatusBadge } from "@/components/admin/StatusBadge";
 import { LoadingRows } from "@/components/admin/LoadingRows";
@@ -168,6 +168,9 @@ function SeriesPage() {
       />
     );
   }
+  if (seriesQuery.isError) {
+    return <ErrorState what="this test series" onRetry={() => seriesQuery.refetch()} />;
+  }
 
   const openTest = (t: AdminTest) =>
     navigate({
@@ -263,7 +266,11 @@ function SeriesPage() {
           ) : undefined
         }
       >
-        {!testsQuery.isLoading && rows.length === 0 ? (
+        {testsQuery.isError ? (
+          <div className="p-6">
+            <ErrorState what="tests" onRetry={() => testsQuery.refetch()} />
+          </div>
+        ) : !testsQuery.isLoading && rows.length === 0 ? (
           <div className="p-6">
             {search ? (
               <EmptyState icon={ClipboardList} title={`No tests match "${search}"`} />

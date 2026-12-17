@@ -21,7 +21,7 @@ import {
 } from "@/components/admin/EntityCard";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { SearchInput } from "@/components/admin/DataCard";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { PublishBadge, StatusBadge } from "@/components/admin/StatusBadge";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
@@ -144,6 +144,9 @@ function CategoryPage() {
       <NotFoundState what="Category" backHref="/admin-dashboard/exams" backLabel="Back to Exams" />
     );
   }
+  if (categoryQuery.isError) {
+    return <ErrorState what="this category" onRetry={() => categoryQuery.refetch()} />;
+  }
 
   const openCreate = () => setDrawer({ open: true });
 
@@ -197,7 +200,9 @@ function CategoryPage() {
         <SearchInput value={search} onChange={setSearch} placeholder="Search test series…" />
       </div>
 
-      {seriesQuery.isLoading ? (
+      {seriesQuery.isError ? (
+        <ErrorState what="test series" onRetry={() => seriesQuery.refetch()} />
+      ) : seriesQuery.isLoading ? (
         <CardGridSkeleton />
       ) : visible.length === 0 ? (
         search ? (

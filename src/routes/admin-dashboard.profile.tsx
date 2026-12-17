@@ -1,6 +1,7 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { ErrorState } from "@/components/admin/EmptyState";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -57,11 +58,15 @@ function AdminProfilePage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [pictureFile, setPictureFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
+  // A failed load must not leave an empty form that Save would write back
+  // over the real values.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [pwdOpen, setPwdOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = () => {
     setLoading(true);
+    setLoadFailed(false);
     userService
       .getMe()
       .then((res) => {
@@ -83,7 +88,10 @@ function AdminProfilePage() {
           }));
         }
       })
-      .catch(() => toast.error("Could not load profile"))
+      .catch(() => {
+        setLoadFailed(true);
+        toast.error("Could not load profile");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -134,6 +142,15 @@ function AdminProfilePage() {
     },
     onError: (err: any) => toast.error(err?.response?.data?.message ?? "Could not update profile"),
   });
+
+  if (loadFailed) {
+    return (
+      <div className="max-w-2xl">
+        <PageHeader title="Profile Settings" description="Manage your personal admin account details." />
+        <ErrorState what="profile" onRetry={load} />
+      </div>
+    );
+  }
 
   if (loading) {
     return (

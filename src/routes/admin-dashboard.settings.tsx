@@ -1,6 +1,7 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { ErrorState } from "@/components/admin/EmptyState";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -58,6 +59,9 @@ function SettingsPage() {
   const qc = useQueryClient();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [loading, setLoading] = useState(true);
+  // A failed load must not leave an empty form that Save would write back
+  // over the real values.
+  const [loadFailed, setLoadFailed] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   // Uploads the picked image and puts its URL in the Logo field (the Media
@@ -75,6 +79,7 @@ function SettingsPage() {
 
   const load = () => {
     setLoading(true);
+    setLoadFailed(false);
     settingService
       .getSettings()
       .then((res) => {
@@ -89,7 +94,10 @@ function SettingsPage() {
           });
         }
       })
-      .catch(() => toast.error("Could not load settings"))
+      .catch(() => {
+        setLoadFailed(true);
+        toast.error("Could not load settings");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -105,6 +113,15 @@ function SettingsPage() {
     },
     onError: (err: any) => toast.error(err?.response?.data?.message ?? "Could not save settings"),
   });
+
+  if (loadFailed) {
+    return (
+      <div className="max-w-xl">
+        <PageHeader title="Settings" />
+        <ErrorState what="settings" onRetry={load} />
+      </div>
+    );
+  }
 
   if (loading) {
     return (

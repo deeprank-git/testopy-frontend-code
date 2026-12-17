@@ -37,7 +37,7 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { DataCard, SearchInput } from "@/components/admin/DataCard";
 import { FilterChips } from "@/components/admin/FilterChips";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { LoadingRows } from "@/components/admin/LoadingRows";
 import { AdminPager } from "@/components/admin/AdminPager";
@@ -173,7 +173,11 @@ function ExamAlertsAdminPage() {
           ) : undefined
         }
       >
-        {!alertsQuery.isLoading && rows.length === 0 ? (
+        {alertsQuery.isError ? (
+          <div className="p-6">
+            <ErrorState what="exam alerts" onRetry={() => alertsQuery.refetch()} />
+          </div>
+        ) : !alertsQuery.isLoading && rows.length === 0 ? (
           <div className="p-6">
             {search ? (
               <EmptyState icon={CalendarClock} title={`No alerts match "${search}"`} />

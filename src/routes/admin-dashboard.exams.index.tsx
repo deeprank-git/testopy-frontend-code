@@ -31,7 +31,7 @@ import { CardGridSkeleton, EntityCard, NewEntityCard } from "@/components/admin/
 import { CategoryGlyph } from "@/components/brand/category-visuals";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { SearchInput } from "@/components/admin/DataCard";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { CategoryDialog } from "@/components/admin/exams/CategoryDialog";
@@ -54,7 +54,7 @@ const QUERY_KEY = ["admin", "categories"];
 function ExamsIndex() {
   useBreadcrumbs([{ label: "Exams" }]);
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: categoryService.getAdminCategories,
   });
@@ -149,7 +149,9 @@ function ExamsIndex() {
         <SearchInput value={search} onChange={setSearch} placeholder="Search categories…" />
       </div>
 
-      {isLoading ? (
+      {isError ? (
+        <ErrorState what="exam categories" onRetry={() => refetch()} />
+      ) : isLoading ? (
         <CardGridSkeleton />
       ) : visible.length === 0 ? (
         search ? (
