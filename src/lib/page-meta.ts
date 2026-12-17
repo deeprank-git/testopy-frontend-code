@@ -281,7 +281,7 @@ export function typingSeo(test: Doc, path?: string): SeoInfo {
       plainExcerpt(field(test, "description")) ||
       `Take the ${title} free online, with exam-style speed and accuracy scoring on Testopy.`,
     image: media(field(test, "thumbnail")),
-    jsonLd: crumbs({ name: "Typing Test", path: "/typing" }, title, path),
+    jsonLd: crumbs({ name: "Typing Test", path: "/typing-test" }, title, path),
   };
 }
 

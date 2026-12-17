@@ -299,7 +299,7 @@ function HomePage() {
           title="Latest Typing Tests"
           description="Practise for skill tests in English, Hindi and Bengali."
           explore={{
-            to: "/typing",
+            to: "/typing-test",
             title: "Explore all typing tests",
             subtitle: "English, Hindi and Bengali passages",
             icon: Keyboard,

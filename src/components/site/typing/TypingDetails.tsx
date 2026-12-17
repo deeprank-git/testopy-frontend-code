@@ -41,7 +41,7 @@ export function TypingDetails({
   slug: string;
   inDashboard?: boolean;
 }) {
-  const listTo = inDashboard ? "/dashboard/typing" : "/typing";
+  const listTo = inDashboard ? "/dashboard/typing-test" : "/typing-test";
   const {
     data: test,
     isLoading,
@@ -158,7 +158,7 @@ export function TypingDetails({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button size="lg" asChild>
-                    <Link to="/dashboard/typing/$slug/test" params={{ slug: test.slug }}>
+                    <Link to="/dashboard/typing-test/$slug/test" params={{ slug: test.slug }}>
                       <Play className="mr-1.5 h-5 w-5" /> Start typing
                     </Link>
                   </Button>
@@ -273,7 +273,7 @@ export function TypingDetails({
                     ))}
                 </dl>
                 <Button asChild className="mt-4 w-full">
-                  <Link to="/dashboard/typing/$slug/test" params={{ slug: test.slug }}>
+                  <Link to="/dashboard/typing-test/$slug/test" params={{ slug: test.slug }}>
                     <Play className="mr-1.5 h-4 w-4" /> Start typing
                   </Link>
                 </Button>

@@ -10,8 +10,8 @@ import { testOf } from "@/lib/typing/types";
 import type { ApiError } from "@/lib/study-material";
 import { getTypingAttempt } from "@/services/typingService";
 
-// Same result as /typing/result/$attemptId, but inside the dashboard layout.
-export const Route = createFileRoute("/_authenticated/dashboard/typing_/result/$attemptId")({
+// Same result as /typing-test/result/$attemptId, but inside the dashboard layout.
+export const Route = createFileRoute("/_authenticated/dashboard/typing-test_/result/$attemptId")({
   head: () => ({
     meta: [{ title: "Typing Test Result | Testopy" }, { name: "robots", content: "noindex" }],
   }),
@@ -37,7 +37,7 @@ function DashboardTypingResultPage() {
     <div className="mx-auto max-w-5xl pb-16">
       <Breadcrumbs
         items={[
-          { label: "Typing Tests", to: "/dashboard/typing" },
+          { label: "Typing Tests", to: "/dashboard/typing-test" },
           { label: test?.title ?? "Result" },
         ]}
       />
@@ -45,7 +45,7 @@ function DashboardTypingResultPage() {
         <div className="mt-8">
           <NotFoundState
             what="Result"
-            backHref="/dashboard/typing"
+            backHref="/dashboard/typing-test"
             backLabel="Back to typing tests"
           />
         </div>
@@ -63,7 +63,7 @@ function DashboardTypingResultPage() {
         </div>
       ) : (
         <div className="mt-5">
-          <ResultView attempt={attempt} test={test} allTestsTo="/dashboard/typing" />
+          <ResultView attempt={attempt} test={test} allTestsTo="/dashboard/typing-test" />
         </div>
       )}
     </div>

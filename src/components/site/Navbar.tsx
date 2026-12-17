@@ -36,7 +36,7 @@ import { UserAvatar } from "@/components/brand/UserAvatar";
 import { cn } from "@/lib/utils";
 
 const NAV: {
-  to: "/" | "/exams" | "/current-affairs" | "/study-material" | "/typing" | "/about-us" | "/contact-us";
+  to: "/" | "/exams" | "/current-affairs" | "/study-material" | "/typing-test" | "/about-us" | "/contact-us";
   label: string;
   icon: LucideIcon;
   hint: string;
@@ -50,7 +50,7 @@ const NAV: {
     hint: "Daily exam-ready news",
   },
   { to: "/study-material", label: "Study Material", icon: FileText, hint: "Papers, notes & PDFs" },
-  { to: "/typing", label: "Typing Test", icon: Keyboard, hint: "English · Hindi · Bengali" },
+  { to: "/typing-test", label: "Typing Test", icon: Keyboard, hint: "English · Hindi · Bengali" },
   { to: "/about-us", label: "About Us", icon: Info, hint: "Our story" },
   { to: "/contact-us", label: "Contact Us", icon: Mail, hint: "Questions, feedback & support" },
 ];

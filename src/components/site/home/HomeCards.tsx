@@ -86,7 +86,7 @@ function Meta({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode 
 
 type ExploreTo =
   | "/exams"
-  | "/typing"
+  | "/typing-test"
   | "/dashboard/mock-tests"
   | "/dashboard/previous-year-papers"
   | "/current-affairs"
@@ -497,7 +497,7 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
   return (
     <article className={CARD}>
       <Link
-        to="/typing/$slug"
+        to="/typing-test/$slug"
         params={{ slug: test.slug }}
         className="block"
         tabIndex={-1}
@@ -538,7 +538,7 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <Link
-          to="/typing/$slug"
+          to="/typing-test/$slug"
           params={{ slug: test.slug }}
           className="line-clamp-2 min-h-[2.75rem] font-semibold leading-snug transition-colors hover:text-primary"
           title={test.title}
@@ -561,12 +561,12 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
 
         <div className="mt-auto grid grid-cols-2 gap-2">
           <Button variant="outline" size="sm" className="h-9 rounded-xl" asChild>
-            <Link to="/typing/$slug" params={{ slug: test.slug }}>
+            <Link to="/typing-test/$slug" params={{ slug: test.slug }}>
               <Eye className="mr-1 h-4 w-4" /> Details
             </Link>
           </Button>
           <Button size="sm" className={cn("h-9 rounded-xl", START_BUTTON)} asChild>
-            <Link to="/dashboard/typing/$slug/test" params={{ slug: test.slug }}>
+            <Link to="/dashboard/typing-test/$slug/test" params={{ slug: test.slug }}>
               <PlayCircle className="mr-1 h-4 w-4" /> Start
             </Link>
           </Button>

@@ -293,7 +293,7 @@ function Dashboard() {
   const testedToday = activeDayKeys.has(todayKey);
   const plan = [
     { label: "Complete a mock test", done: testedToday, to: "/dashboard/mock-tests" as const },
-    { label: "Practise a typing passage", done: typedToday, to: "/dashboard/typing" as const },
+    { label: "Practise a typing passage", done: typedToday, to: "/dashboard/typing-test" as const },
     {
       label: "Read today's current affairs",
       done: readToday,
@@ -611,11 +611,11 @@ function Dashboard() {
 
       {/* Continue learning */}
       <section className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-3">
-        <MiniList title="Typing tests" icon={Keyboard} to="/dashboard/typing">
+        <MiniList title="Typing tests" icon={Keyboard} to="/dashboard/typing-test">
           {typingTests.map((t) => (
             <Link
               key={t._id}
-              to="/dashboard/typing/$slug"
+              to="/dashboard/typing-test/$slug"
               params={{ slug: t.slug }}
               className="group flex items-center gap-3"
             >

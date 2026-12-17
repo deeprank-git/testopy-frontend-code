@@ -90,14 +90,14 @@ export function ResultView({
   test,
   isGuest,
   onRetry,
-  allTestsTo = "/typing",
+  allTestsTo = "/typing-test",
 }: {
   attempt: TypingAttempt;
   test: TestInfo;
   isGuest?: boolean;
   onRetry?: () => void;
   /** Where "All typing tests" goes — the dashboard keeps students inside it. */
-  allTestsTo?: "/typing" | "/dashboard/typing";
+  allTestsTo?: "/typing-test" | "/dashboard/typing-test";
 }) {
   const review = attempt.review ?? [];
   const passed = attempt.passed;
@@ -167,7 +167,7 @@ export function ResultView({
         )}
         {test.slug && (
           <Button variant="outline" asChild>
-            <Link to="/typing/$slug" params={{ slug: test.slug }} hash="leaderboard">
+            <Link to="/typing-test/$slug" params={{ slug: test.slug }} hash="leaderboard">
               <Trophy className="mr-1.5 h-4 w-4" /> Leaderboard
             </Link>
           </Button>

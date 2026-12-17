@@ -80,7 +80,7 @@ describe("collectSitemapEntries", () => {
       expect.arrayContaining([
         "/exams/s1",
         "/study-material/cgl-paper",
-        "/typing/ssc-english",
+        "/typing-test/ssc-english",
         "/current-affairs/a1",
         "/exam-info/ssc-cgl-result-6a87506728f2f81710d4187b",
       ]),

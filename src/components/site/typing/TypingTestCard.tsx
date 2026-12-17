@@ -82,7 +82,7 @@ export function TypingTestCard({ test }: { test: TypingTest }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card transition hover:border-primary/30 hover:shadow-elevate sm:flex-row">
       <Link
-        to="/typing/$slug"
+        to="/typing-test/$slug"
         params={{ slug: test.slug }}
         className="relative block shrink-0 sm:w-40"
       >
@@ -97,7 +97,7 @@ export function TypingTestCard({ test }: { test: TypingTest }) {
       <div className="flex min-w-0 flex-1 flex-col p-5">
         <TypingBadges test={test} />
         <Link
-          to="/typing/$slug"
+          to="/typing-test/$slug"
           params={{ slug: test.slug }}
           className="mt-3 font-display text-lg font-bold leading-snug line-clamp-2 hover:text-primary"
           title={test.title}
@@ -129,12 +129,12 @@ export function TypingTestCard({ test }: { test: TypingTest }) {
 
         <div className="mt-auto flex items-center gap-2 pt-5">
           <Button size="sm" className="rounded-full px-4" asChild>
-            <Link to="/dashboard/typing/$slug/test" params={{ slug: test.slug }}>
+            <Link to="/dashboard/typing-test/$slug/test" params={{ slug: test.slug }}>
               <Play className="mr-1 h-4 w-4" /> Start test
             </Link>
           </Button>
           <Button variant="ghost" size="sm" className="group/d rounded-full" asChild>
-            <Link to="/typing/$slug" params={{ slug: test.slug }}>
+            <Link to="/typing-test/$slug" params={{ slug: test.slug }}>
               Details{" "}
               <ArrowRight className="ml-1 h-3.5 w-3.5 transition group-hover/d:translate-x-0.5" />
             </Link>

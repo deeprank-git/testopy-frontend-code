@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 // hydration, so the headline is never hidden) and is skipped entirely when the
 // visitor prefers reduced motion.
 
-type ResourceTo = "/dashboard/previous-year-papers" | "/study-material" | "/typing" | "/current-affairs";
+type ResourceTo = "/dashboard/previous-year-papers" | "/study-material" | "/typing-test" | "/current-affairs";
 
 const RESOURCES: { to: ResourceTo; title: string; subtitle: string; icon: IconType }[] = [
   {
@@ -25,7 +25,7 @@ const RESOURCES: { to: ResourceTo; title: string; subtitle: string; icon: IconTy
     icon: PiBooksDuotone,
   },
   { to: "/study-material", title: "Study Material", subtitle: "Papers & notes", icon: PiFilePdfDuotone },
-  { to: "/typing", title: "Typing Tests", subtitle: "Speed practice", icon: PiKeyboardDuotone },
+  { to: "/typing-test", title: "Typing Tests", subtitle: "Speed practice", icon: PiKeyboardDuotone },
   {
     to: "/current-affairs",
     title: "Current Affairs",
