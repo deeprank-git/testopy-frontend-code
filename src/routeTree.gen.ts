@@ -40,6 +40,7 @@ import { Route as AdminDashboardTestsRouteImport } from './routes/admin-dashboar
 import { Route as AdminDashboardTestSeriesRouteImport } from './routes/admin-dashboard.test-series'
 import { Route as AdminDashboardStudyMaterialRouteImport } from './routes/admin-dashboard.study-material'
 import { Route as AdminDashboardSettingsRouteImport } from './routes/admin-dashboard.settings'
+import { Route as AdminDashboardSeoRouteImport } from './routes/admin-dashboard.seo'
 import { Route as AdminDashboardScriptsRouteImport } from './routes/admin-dashboard.scripts'
 import { Route as AdminDashboardReportsRouteImport } from './routes/admin-dashboard.reports'
 import { Route as AdminDashboardQuestionsRouteImport } from './routes/admin-dashboard.questions'
@@ -237,6 +238,11 @@ const AdminDashboardStudyMaterialRoute =
 const AdminDashboardSettingsRoute = AdminDashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
+const AdminDashboardSeoRoute = AdminDashboardSeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
   getParentRoute: () => AdminDashboardRoute,
 } as any)
 const AdminDashboardScriptsRoute = AdminDashboardScriptsRouteImport.update({
@@ -504,6 +510,7 @@ export interface FileRoutesByFullPath {
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
   '/admin-dashboard/scripts': typeof AdminDashboardScriptsRoute
+  '/admin-dashboard/seo': typeof AdminDashboardSeoRoute
   '/admin-dashboard/settings': typeof AdminDashboardSettingsRoute
   '/admin-dashboard/study-material': typeof AdminDashboardStudyMaterialRoute
   '/admin-dashboard/test-series': typeof AdminDashboardTestSeriesRoute
@@ -575,6 +582,7 @@ export interface FileRoutesByTo {
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
   '/admin-dashboard/scripts': typeof AdminDashboardScriptsRoute
+  '/admin-dashboard/seo': typeof AdminDashboardSeoRoute
   '/admin-dashboard/settings': typeof AdminDashboardSettingsRoute
   '/admin-dashboard/study-material': typeof AdminDashboardStudyMaterialRoute
   '/admin-dashboard/test-series': typeof AdminDashboardTestSeriesRoute
@@ -650,6 +658,7 @@ export interface FileRoutesById {
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
   '/admin-dashboard/scripts': typeof AdminDashboardScriptsRoute
+  '/admin-dashboard/seo': typeof AdminDashboardSeoRoute
   '/admin-dashboard/settings': typeof AdminDashboardSettingsRoute
   '/admin-dashboard/study-material': typeof AdminDashboardStudyMaterialRoute
   '/admin-dashboard/test-series': typeof AdminDashboardTestSeriesRoute
@@ -725,6 +734,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/questions'
     | '/admin-dashboard/reports'
     | '/admin-dashboard/scripts'
+    | '/admin-dashboard/seo'
     | '/admin-dashboard/settings'
     | '/admin-dashboard/study-material'
     | '/admin-dashboard/test-series'
@@ -796,6 +806,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/questions'
     | '/admin-dashboard/reports'
     | '/admin-dashboard/scripts'
+    | '/admin-dashboard/seo'
     | '/admin-dashboard/settings'
     | '/admin-dashboard/study-material'
     | '/admin-dashboard/test-series'
@@ -870,6 +881,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/questions'
     | '/admin-dashboard/reports'
     | '/admin-dashboard/scripts'
+    | '/admin-dashboard/seo'
     | '/admin-dashboard/settings'
     | '/admin-dashboard/study-material'
     | '/admin-dashboard/test-series'
@@ -1161,6 +1173,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/admin-dashboard/settings'
       preLoaderRoute: typeof AdminDashboardSettingsRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/seo': {
+      id: '/admin-dashboard/seo'
+      path: '/seo'
+      fullPath: '/admin-dashboard/seo'
+      preLoaderRoute: typeof AdminDashboardSeoRouteImport
       parentRoute: typeof AdminDashboardRoute
     }
     '/admin-dashboard/scripts': {
@@ -1548,6 +1567,7 @@ interface AdminDashboardRouteChildren {
   AdminDashboardQuestionsRoute: typeof AdminDashboardQuestionsRoute
   AdminDashboardReportsRoute: typeof AdminDashboardReportsRoute
   AdminDashboardScriptsRoute: typeof AdminDashboardScriptsRoute
+  AdminDashboardSeoRoute: typeof AdminDashboardSeoRoute
   AdminDashboardSettingsRoute: typeof AdminDashboardSettingsRoute
   AdminDashboardStudyMaterialRoute: typeof AdminDashboardStudyMaterialRoute
   AdminDashboardTestSeriesRoute: typeof AdminDashboardTestSeriesRoute
@@ -1574,6 +1594,7 @@ const AdminDashboardRouteChildren: AdminDashboardRouteChildren = {
   AdminDashboardQuestionsRoute: AdminDashboardQuestionsRoute,
   AdminDashboardReportsRoute: AdminDashboardReportsRoute,
   AdminDashboardScriptsRoute: AdminDashboardScriptsRoute,
+  AdminDashboardSeoRoute: AdminDashboardSeoRoute,
   AdminDashboardSettingsRoute: AdminDashboardSettingsRoute,
   AdminDashboardStudyMaterialRoute: AdminDashboardStudyMaterialRoute,
   AdminDashboardTestSeriesRoute: AdminDashboardTestSeriesRoute,

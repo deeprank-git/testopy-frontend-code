@@ -11,6 +11,7 @@ export async function updateSettings(data: Partial<{
   contactEmail: string;
   socialLinks: Record<string, string>;
   maintenanceMode: boolean;
+  seo: Partial<{ metaTitle: string; metaDescription: string }>;
 }>) {
   const res = await axiosClient.put("/admin/settings", data);
   return res.data;

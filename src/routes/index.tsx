@@ -40,6 +40,7 @@ import {
   prefetchPageData,
   withCanonical,
 } from "@/lib/page-meta";
+import { loadSiteSeo, seoMeta } from "@/lib/site-seo";
 import { seriesLogo } from "@/lib/series-logo";
 
 const HOME_ARTICLES = 3;
@@ -113,23 +114,25 @@ export const Route = createFileRoute("/")({
       throw redirect({ to: "/dashboard" });
     }
   },
-  loader: ({ context: { queryClient } }) =>
-    prefetchPageData(queryClient, Object.values(HOME_QUERIES)),
-  head: () =>
+  // Returns the site title and description from the admin SEO page.
+  loader: async ({ context: { queryClient } }) => {
+    const [seo] = await Promise.all([
+      loadSiteSeo(queryClient),
+      prefetchPageData(queryClient, Object.values(HOME_QUERIES)),
+    ]);
+    return seo;
+  },
+  head: ({ loaderData }) =>
     withCanonical("/", {
-      meta: [
-        { title: "Testopy — Your Journey to a Government Job Starts Here" },
-        {
-          name: "description",
-          content:
-            "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
+      meta: seoMeta(loaderData, {
+        title: "Testopy — Your Journey to a Government Job Starts Here",
+        description:
+          "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
+        og: {
+          title: "Testopy — Prepare. Practice. Succeed.",
+          description: "Prepare with mock tests, previous year papers, current affairs and analytics.",
         },
-        { property: "og:title", content: "Testopy — Prepare. Practice. Succeed." },
-        {
-          property: "og:description",
-          content: "Prepare with mock tests, previous year papers, current affairs and analytics.",
-        },
-      ],
+      }),
       scripts: jsonLdScripts([ORGANIZATION_JSON_LD, WEBSITE_JSON_LD]),
     }),
   component: HomePage,

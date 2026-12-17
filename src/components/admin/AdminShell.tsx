@@ -20,6 +20,7 @@ import {
   LogOut,
   Mail,
   Newspaper,
+  Search,
   Settings,
   TerminalSquare,
   User,
@@ -91,6 +92,7 @@ const NAV: NavItem[] = [
   { to: "/admin-dashboard/messages", label: "Messages", icon: Mail, count: "newMessages" },
   { to: "/admin-dashboard/notifications", label: "Notifications", icon: Bell },
   { to: "/admin-dashboard/scripts", label: "Scripts", icon: TerminalSquare },
+  { to: "/admin-dashboard/seo", label: "SEO", icon: Search },
   { to: "/admin-dashboard/settings", label: "Settings", icon: Settings },
 ];
 

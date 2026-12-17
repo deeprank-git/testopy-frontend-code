@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MaintenanceGate } from "../components/site/MaintenanceGate";
 import { NavigationProgress } from "../components/site/NavigationProgress";
 import { DEFAULT_OG_IMAGE } from "../lib/page-meta";
+import { loadSiteSeo, seoMeta } from "../lib/site-seo";
 
 
 function NotFoundComponent() {
@@ -79,32 +80,24 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  // Site title and description from the admin SEO page (lib/site-seo.ts).
+  loader: ({ context: { queryClient } }) => loadSiteSeo(queryClient),
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Testopy — Government Exam Preparation Platform" },
-      {
-        name: "description",
-        content:
-          "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
-      },
       { name: "author", content: "Testopy" },
       { property: "og:site_name", content: "Testopy" },
-      { property: "og:title", content: "Testopy — Government Exam Preparation Platform" },
-      {
-        property: "og:description",
-        content: "Your one-stop platform for government job exam preparation.",
-      },
+      ...seoMeta(loaderData, {
+        title: "Testopy — Government Exam Preparation Platform",
+        description:
+          "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
+        og: { description: "Your one-stop platform for government job exam preparation." },
+      }),
       { property: "og:type", content: "website" },
       // Default preview (public/og-image.png); detail pages may set their own.
       { property: "og:image", content: DEFAULT_OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Testopy — Government Exam Preparation Platform" },
-      {
-        name: "twitter:description",
-        content: "Your one-stop platform for government job exam preparation.",
-      },
       { name: "twitter:image", content: DEFAULT_OG_IMAGE },
     ],
     links: [
