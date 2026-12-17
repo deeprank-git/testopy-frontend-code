@@ -24,7 +24,7 @@ const FIXED_PATHS = [
   "/exams",
   "/exam-info",
   "/current-affairs",
-  "/pdfs",
+  "/study-material",
   "/typing",
   "/about-us",
   "/contact-us",
@@ -128,7 +128,7 @@ export async function collectSitemapEntries(fetchJson: FetchJson): Promise<Sitem
     safely(async () =>
       (await allPages(fetchJson, "/pdfs"))
         .filter((p) => str(p.slug))
-        .map((p) => ({ path: `/pdfs/${p.slug}`, lastmod: str(p.updatedAt) })),
+        .map((p) => ({ path: `/study-material/${p.slug}`, lastmod: str(p.updatedAt) })),
     ),
     safely(async () =>
       (await allPages(fetchJson, "/typing-tests"))

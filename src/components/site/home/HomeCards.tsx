@@ -90,7 +90,7 @@ type ExploreTo =
   | "/dashboard/mock-tests"
   | "/dashboard/previous-year-papers"
   | "/current-affairs"
-  | "/pdfs";
+  | "/study-material";
 
 export function HomeSection({
   title,
@@ -585,18 +585,18 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
 export function StudyMaterialSampleCard() {
   return (
     <article className={CARD}>
-      <Link to="/pdfs" className="grid aspect-[16/9] w-full place-items-center bg-primary-soft">
+      <Link to="/study-material" className="grid aspect-[16/9] w-full place-items-center bg-primary-soft">
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
           <FileText className="h-7 w-7" />
         </span>
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <Link to="/pdfs" className="font-semibold leading-snug hover:text-primary">
+        <Link to="/study-material" className="font-semibold leading-snug hover:text-primary">
           Previous Year Papers &amp; Notes
         </Link>
         <p className="text-xs text-muted-foreground">New study material is being added.</p>
         <Button size="sm" asChild className={cn("mt-auto h-9 w-full rounded-xl", START_BUTTON)}>
-          <Link to="/pdfs">
+          <Link to="/study-material">
             <BookOpen className="mr-1 h-4 w-4" /> Browse study material
           </Link>
         </Button>

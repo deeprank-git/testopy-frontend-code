@@ -269,7 +269,7 @@ export function pdfSeo(pdf: Doc, path?: string): SeoInfo {
       plainExcerpt(field(pdf, "description")) ||
       `Download ${title} free: study material for government exams on Testopy.`,
     image: media(field(pdf, "thumbnail")),
-    jsonLd: crumbs({ name: "Study Material", path: "/pdfs" }, title, path),
+    jsonLd: crumbs({ name: "Study Material", path: "/study-material" }, title, path),
   };
 }
 

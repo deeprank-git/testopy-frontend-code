@@ -635,11 +635,11 @@ function Dashboard() {
             </Link>
           ))}
         </MiniList>
-        <MiniList title="Study material" icon={BookOpen} to="/pdfs">
+        <MiniList title="Study material" icon={BookOpen} to="/study-material">
           {studyMaterial.map((p) => (
             <Link
               key={p._id}
-              to="/pdfs/$slug"
+              to="/study-material/$slug"
               params={{ slug: p.slug }}
               className="group flex items-center gap-3"
             >

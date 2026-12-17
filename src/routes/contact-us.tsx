@@ -593,7 +593,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
         , choose your exam and switch to the{" "}
         <b className="font-semibold text-foreground">Previous Year Papers</b> tab. Each paper can be
         attempted like a timed mock test. Downloadable papers and notes are in{" "}
-        <Link to="/pdfs" className={LINK}>
+        <Link to="/study-material" className={LINK}>
           Study Material
         </Link>
         .

@@ -45,7 +45,7 @@ const QUICK: { label: string; hint: string; icon: LucideIcon; to: string }[] = [
     icon: Newspaper,
     to: "/current-affairs",
   },
-  { label: "Study material", hint: "Papers, notes and PDFs", icon: FileText, to: "/pdfs" },
+  { label: "Study material", hint: "Papers, notes and PDFs", icon: FileText, to: "/study-material" },
   { label: "Typing tests", hint: "English, Hindi and Bengali", icon: Keyboard, to: "/typing" },
   {
     label: "Mock tests",

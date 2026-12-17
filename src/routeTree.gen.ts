@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TypingRouteImport } from './routes/typing'
+import { Route as StudyMaterialRouteImport } from './routes/study-material'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PdfsRouteImport } from './routes/pdfs'
@@ -24,6 +25,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminDashboardIndexRouteImport } from './routes/admin-dashboard.index'
 import { Route as TypingSlugRouteImport } from './routes/typing_.$slug'
+import { Route as StudyMaterialSlugRouteImport } from './routes/study-material_.$slug'
 import { Route as PdfsSlugRouteImport } from './routes/pdfs_.$slug'
 import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as ExamsIdRouteImport } from './routes/exams_.$id'
@@ -33,6 +35,7 @@ import { Route as AdminDashboardUsersRouteImport } from './routes/admin-dashboar
 import { Route as AdminDashboardTypingRouteImport } from './routes/admin-dashboard.typing'
 import { Route as AdminDashboardTestsRouteImport } from './routes/admin-dashboard.tests'
 import { Route as AdminDashboardTestSeriesRouteImport } from './routes/admin-dashboard.test-series'
+import { Route as AdminDashboardStudyMaterialRouteImport } from './routes/admin-dashboard.study-material'
 import { Route as AdminDashboardSettingsRouteImport } from './routes/admin-dashboard.settings'
 import { Route as AdminDashboardScriptsRouteImport } from './routes/admin-dashboard.scripts'
 import { Route as AdminDashboardReportsRouteImport } from './routes/admin-dashboard.reports'
@@ -77,6 +80,11 @@ import { Route as AuthenticatedDashboardTypingSlugChar91testChar93RouteImport } 
 const TypingRoute = TypingRouteImport.update({
   id: '/typing',
   path: '/typing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudyMaterialRoute = StudyMaterialRouteImport.update({
+  id: '/study-material',
+  path: '/study-material',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -148,6 +156,11 @@ const TypingSlugRoute = TypingSlugRouteImport.update({
   path: '/typing/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudyMaterialSlugRoute = StudyMaterialSlugRouteImport.update({
+  id: '/study-material_/$slug',
+  path: '/study-material/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PdfsSlugRoute = PdfsSlugRouteImport.update({
   id: '/pdfs_/$slug',
   path: '/pdfs/$slug',
@@ -192,6 +205,12 @@ const AdminDashboardTestSeriesRoute =
   AdminDashboardTestSeriesRouteImport.update({
     id: '/test-series',
     path: '/test-series',
+    getParentRoute: () => AdminDashboardRoute,
+  } as any)
+const AdminDashboardStudyMaterialRoute =
+  AdminDashboardStudyMaterialRouteImport.update({
+    id: '/study-material',
+    path: '/study-material',
     getParentRoute: () => AdminDashboardRoute,
   } as any)
 const AdminDashboardSettingsRoute = AdminDashboardSettingsRouteImport.update({
@@ -435,6 +454,7 @@ export interface FileRoutesByFullPath {
   '/pdfs': typeof PdfsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/study-material': typeof StudyMaterialRoute
   '/typing': typeof TypingRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -450,6 +470,7 @@ export interface FileRoutesByFullPath {
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
   '/admin-dashboard/scripts': typeof AdminDashboardScriptsRoute
   '/admin-dashboard/settings': typeof AdminDashboardSettingsRoute
+  '/admin-dashboard/study-material': typeof AdminDashboardStudyMaterialRoute
   '/admin-dashboard/test-series': typeof AdminDashboardTestSeriesRoute
   '/admin-dashboard/tests': typeof AdminDashboardTestsRoute
   '/admin-dashboard/typing': typeof AdminDashboardTypingRoute
@@ -459,6 +480,7 @@ export interface FileRoutesByFullPath {
   '/exams/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/pdfs/$slug': typeof PdfsSlugRoute
+  '/study-material/$slug': typeof StudyMaterialSlugRoute
   '/typing/$slug': typeof TypingSlugRoute
   '/admin-dashboard/': typeof AdminDashboardIndexRoute
   '/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
@@ -499,6 +521,7 @@ export interface FileRoutesByTo {
   '/pdfs': typeof PdfsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/study-material': typeof StudyMaterialRoute
   '/typing': typeof TypingRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-dashboard/categories': typeof AdminDashboardCategoriesRoute
@@ -513,6 +536,7 @@ export interface FileRoutesByTo {
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
   '/admin-dashboard/scripts': typeof AdminDashboardScriptsRoute
   '/admin-dashboard/settings': typeof AdminDashboardSettingsRoute
+  '/admin-dashboard/study-material': typeof AdminDashboardStudyMaterialRoute
   '/admin-dashboard/test-series': typeof AdminDashboardTestSeriesRoute
   '/admin-dashboard/tests': typeof AdminDashboardTestsRoute
   '/admin-dashboard/typing': typeof AdminDashboardTypingRoute
@@ -522,6 +546,7 @@ export interface FileRoutesByTo {
   '/exams/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/pdfs/$slug': typeof PdfsSlugRoute
+  '/study-material/$slug': typeof StudyMaterialSlugRoute
   '/typing/$slug': typeof TypingSlugRoute
   '/admin-dashboard': typeof AdminDashboardIndexRoute
   '/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
@@ -565,6 +590,7 @@ export interface FileRoutesById {
   '/pdfs': typeof PdfsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/study-material': typeof StudyMaterialRoute
   '/typing': typeof TypingRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -580,6 +606,7 @@ export interface FileRoutesById {
   '/admin-dashboard/reports': typeof AdminDashboardReportsRoute
   '/admin-dashboard/scripts': typeof AdminDashboardScriptsRoute
   '/admin-dashboard/settings': typeof AdminDashboardSettingsRoute
+  '/admin-dashboard/study-material': typeof AdminDashboardStudyMaterialRoute
   '/admin-dashboard/test-series': typeof AdminDashboardTestSeriesRoute
   '/admin-dashboard/tests': typeof AdminDashboardTestsRoute
   '/admin-dashboard/typing': typeof AdminDashboardTypingRoute
@@ -589,6 +616,7 @@ export interface FileRoutesById {
   '/exams_/$id': typeof ExamsIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/pdfs_/$slug': typeof PdfsSlugRoute
+  '/study-material_/$slug': typeof StudyMaterialSlugRoute
   '/typing_/$slug': typeof TypingSlugRoute
   '/admin-dashboard/': typeof AdminDashboardIndexRoute
   '/_authenticated/dashboard/attempted-tests': typeof AuthenticatedDashboardAttemptedTestsRoute
@@ -632,6 +660,7 @@ export interface FileRouteTypes {
     | '/pdfs'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/study-material'
     | '/typing'
     | '/admin'
     | '/dashboard'
@@ -647,6 +676,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/reports'
     | '/admin-dashboard/scripts'
     | '/admin-dashboard/settings'
+    | '/admin-dashboard/study-material'
     | '/admin-dashboard/test-series'
     | '/admin-dashboard/tests'
     | '/admin-dashboard/typing'
@@ -656,6 +686,7 @@ export interface FileRouteTypes {
     | '/exams/$id'
     | '/pages/$slug'
     | '/pdfs/$slug'
+    | '/study-material/$slug'
     | '/typing/$slug'
     | '/admin-dashboard/'
     | '/dashboard/attempted-tests'
@@ -696,6 +727,7 @@ export interface FileRouteTypes {
     | '/pdfs'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/study-material'
     | '/typing'
     | '/admin'
     | '/admin-dashboard/categories'
@@ -710,6 +742,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/reports'
     | '/admin-dashboard/scripts'
     | '/admin-dashboard/settings'
+    | '/admin-dashboard/study-material'
     | '/admin-dashboard/test-series'
     | '/admin-dashboard/tests'
     | '/admin-dashboard/typing'
@@ -719,6 +752,7 @@ export interface FileRouteTypes {
     | '/exams/$id'
     | '/pages/$slug'
     | '/pdfs/$slug'
+    | '/study-material/$slug'
     | '/typing/$slug'
     | '/admin-dashboard'
     | '/dashboard/attempted-tests'
@@ -761,6 +795,7 @@ export interface FileRouteTypes {
     | '/pdfs'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/study-material'
     | '/typing'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -776,6 +811,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/reports'
     | '/admin-dashboard/scripts'
     | '/admin-dashboard/settings'
+    | '/admin-dashboard/study-material'
     | '/admin-dashboard/test-series'
     | '/admin-dashboard/tests'
     | '/admin-dashboard/typing'
@@ -785,6 +821,7 @@ export interface FileRouteTypes {
     | '/exams_/$id'
     | '/pages/$slug'
     | '/pdfs_/$slug'
+    | '/study-material_/$slug'
     | '/typing_/$slug'
     | '/admin-dashboard/'
     | '/_authenticated/dashboard/attempted-tests'
@@ -828,12 +865,14 @@ export interface RootRouteChildren {
   PdfsRoute: typeof PdfsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StudyMaterialRoute: typeof StudyMaterialRoute
   TypingRoute: typeof TypingRoute
   CurrentAffairsIdRoute: typeof CurrentAffairsIdRoute
   ExamInfoSlugRoute: typeof ExamInfoSlugRoute
   ExamsIdRoute: typeof ExamsIdRoute
   PagesSlugRoute: typeof PagesSlugRoute
   PdfsSlugRoute: typeof PdfsSlugRoute
+  StudyMaterialSlugRoute: typeof StudyMaterialSlugRoute
   TypingSlugRoute: typeof TypingSlugRoute
   TypingSlugChar91testChar93Route: typeof TypingSlugChar91testChar93Route
   TypingResultAttemptIdRoute: typeof TypingResultAttemptIdRoute
@@ -846,6 +885,13 @@ declare module '@tanstack/react-router' {
       path: '/typing'
       fullPath: '/typing'
       preLoaderRoute: typeof TypingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/study-material': {
+      id: '/study-material'
+      path: '/study-material'
+      fullPath: '/study-material'
+      preLoaderRoute: typeof StudyMaterialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -946,6 +992,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TypingSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/study-material_/$slug': {
+      id: '/study-material_/$slug'
+      path: '/study-material/$slug'
+      fullPath: '/study-material/$slug'
+      preLoaderRoute: typeof StudyMaterialSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pdfs_/$slug': {
       id: '/pdfs_/$slug'
       path: '/pdfs/$slug'
@@ -1007,6 +1060,13 @@ declare module '@tanstack/react-router' {
       path: '/test-series'
       fullPath: '/admin-dashboard/test-series'
       preLoaderRoute: typeof AdminDashboardTestSeriesRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/study-material': {
+      id: '/admin-dashboard/study-material'
+      path: '/study-material'
+      fullPath: '/admin-dashboard/study-material'
+      preLoaderRoute: typeof AdminDashboardStudyMaterialRouteImport
       parentRoute: typeof AdminDashboardRoute
     }
     '/admin-dashboard/settings': {
@@ -1382,6 +1442,7 @@ interface AdminDashboardRouteChildren {
   AdminDashboardReportsRoute: typeof AdminDashboardReportsRoute
   AdminDashboardScriptsRoute: typeof AdminDashboardScriptsRoute
   AdminDashboardSettingsRoute: typeof AdminDashboardSettingsRoute
+  AdminDashboardStudyMaterialRoute: typeof AdminDashboardStudyMaterialRoute
   AdminDashboardTestSeriesRoute: typeof AdminDashboardTestSeriesRoute
   AdminDashboardTestsRoute: typeof AdminDashboardTestsRoute
   AdminDashboardTypingRoute: typeof AdminDashboardTypingRoute
@@ -1406,6 +1467,7 @@ const AdminDashboardRouteChildren: AdminDashboardRouteChildren = {
   AdminDashboardReportsRoute: AdminDashboardReportsRoute,
   AdminDashboardScriptsRoute: AdminDashboardScriptsRoute,
   AdminDashboardSettingsRoute: AdminDashboardSettingsRoute,
+  AdminDashboardStudyMaterialRoute: AdminDashboardStudyMaterialRoute,
   AdminDashboardTestSeriesRoute: AdminDashboardTestSeriesRoute,
   AdminDashboardTestsRoute: AdminDashboardTestsRoute,
   AdminDashboardTypingRoute: AdminDashboardTypingRoute,
@@ -1437,12 +1499,14 @@ const rootRouteChildren: RootRouteChildren = {
   PdfsRoute: PdfsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StudyMaterialRoute: StudyMaterialRoute,
   TypingRoute: TypingRoute,
   CurrentAffairsIdRoute: CurrentAffairsIdRoute,
   ExamInfoSlugRoute: ExamInfoSlugRoute,
   ExamsIdRoute: ExamsIdRoute,
   PagesSlugRoute: PagesSlugRoute,
   PdfsSlugRoute: PdfsSlugRoute,
+  StudyMaterialSlugRoute: StudyMaterialSlugRoute,
   TypingSlugRoute: TypingSlugRoute,
   TypingSlugChar91testChar93Route: TypingSlugChar91testChar93Route,
   TypingResultAttemptIdRoute: TypingResultAttemptIdRoute,

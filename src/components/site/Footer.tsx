@@ -30,7 +30,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
       { label: "Mock Tests", to: "/dashboard/mock-tests" },
       { label: "Previous Year Papers", to: "/dashboard/previous-year-papers" },
       { label: "Typing Tests", to: "/typing" },
-      { label: "Study Material", to: "/pdfs" },
+      { label: "Study Material", to: "/study-material" },
     ],
   },
   {

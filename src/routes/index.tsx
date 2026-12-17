@@ -317,7 +317,7 @@ function HomePage() {
         title="Study Material"
         description="Question papers, notes and practice sets to download."
         explore={{
-          to: "/pdfs",
+          to: "/study-material",
           title: "Explore all study material",
           subtitle: "Question papers, notes and study material",
           icon: FileText,
