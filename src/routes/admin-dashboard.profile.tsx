@@ -1,4 +1,6 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -41,6 +43,7 @@ const emptyForm: FormState = {
 };
 
 function AdminProfilePage() {
+  useBreadcrumbs([{ label: "Profile" }]);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [pictureFile, setPictureFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
@@ -137,10 +140,10 @@ function AdminProfilePage() {
 
   return (
     <div className="max-w-2xl">
-      <h2 className="text-lg font-semibold mb-1 text-gradient-primary">Profile Settings</h2>
-      <p className="text-sm text-muted-foreground mb-4">
-        Manage your personal admin account details.
-      </p>
+      <PageHeader
+        title="Profile Settings"
+        description="Manage your personal admin account details."
+      />
 
       <div className="flex items-center gap-4 mb-6">
         <ProfileAvatar

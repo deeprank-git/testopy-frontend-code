@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -48,6 +50,7 @@ const STATUS_TINT: Record<ContactStatus, string> = {
 };
 
 function MessagesPage() {
+  useBreadcrumbs([{ label: "Messages" }]);
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const { data, isLoading } = useQuery({
@@ -97,20 +100,25 @@ function MessagesPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-        <h2 className="text-lg font-semibold text-gradient-primary">Contact Messages</h2>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="new">New</SelectItem>
-            <SelectItem value="read">Read</SelectItem>
-            <SelectItem value="resolved">Resolved</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <PageHeader
+        title="Contact Messages"
+        description="Messages sent from the Contact Us page."
+        actions={
+          <>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="new">New</SelectItem>
+                <SelectItem value="read">Read</SelectItem>
+                <SelectItem value="resolved">Resolved</SelectItem>
+              </SelectContent>
+            </Select>
+          </>
+        }
+      />
       <div className="mb-2">
         <Input
           placeholder="Search messages…"

@@ -1,4 +1,6 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -34,6 +36,7 @@ const emptyForm = {
 };
 
 function CurrentAffairsPage() {
+  useBreadcrumbs([{ label: "Current Affairs" }]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const { data: caRes, isLoading } = useQuery({
     queryKey: ["ad-current-affairs", statusFilter],
@@ -107,20 +110,25 @@ function CurrentAffairsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-        <h2 className="text-lg font-semibold text-gradient-primary">Current Affairs</h2>
-        <div className="flex items-center gap-2">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="published">Published</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button size="sm" onClick={openCreate}>New</Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Current Affairs"
+        description="Articles shown on the Current Affairs pages."
+        actions={
+          <>
+            <div className="flex items-center gap-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="published">Published</SelectItem>
+                  <SelectItem value="draft">Draft</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button size="sm" onClick={openCreate}>New</Button>
+            </div>
+          </>
+        }
+      />
       <div className="mb-2">
         <Input
           placeholder="Search articles…"

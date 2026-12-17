@@ -20,7 +20,8 @@ export function PageHeader({
       <div className="flex min-w-0 items-start gap-4">
         {media}
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-extrabold text-foreground md:text-3xl">
+          {/* Same title style as the student dashboard pages. */}
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-gradient-primary">
             {title}
           </h1>
           {description && (

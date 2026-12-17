@@ -25,6 +25,8 @@ export function useBreadcrumbs(crumbs: Crumb[]) {
   const key = crumbs.map((c) => `${c.label}|${c.href ?? ""}`).join("/");
   useEffect(() => {
     ctx?.setCrumbs(crumbs);
+    // Clear on leave, so a page that sets none doesn't show the last page's.
+    return () => ctx?.setCrumbs([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }

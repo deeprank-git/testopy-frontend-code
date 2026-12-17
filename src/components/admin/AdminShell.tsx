@@ -39,6 +39,7 @@ import {
 import { UserAvatar } from "@/components/brand/UserAvatar";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/site/Logo";
+import { SIDEBAR_ITEM_CLASS, SIDEBAR_MENU_CLASS } from "@/components/site/sidebar-styles";
 import { getUser } from "@/lib/auth-store";
 import * as authService from "@/services/authService";
 import { AdminBreadcrumbs, BreadcrumbsProvider } from "./breadcrumbs";
@@ -84,19 +85,24 @@ export function AdminShell() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-surface-muted">
+      <div className="flex min-h-screen w-full bg-background">
         <Sidebar collapsible="icon">
           <SidebarHeader className="border-b border-sidebar-border px-4 py-3">
-            <Logo />
+            <Logo size="h-9" boxClassName="py-1.5 justify-start" to="/admin-dashboard" />
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className={SIDEBAR_MENU_CLASS}>
                   {NAV.map((item) => (
                     <SidebarMenuItem key={item.to}>
-                      <SidebarMenuButton asChild isActive={isActive(item)} tooltip={item.label}>
-                        <Link to={item.to as never} className="flex items-center gap-2.5">
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isActive(item)}
+                        tooltip={item.label}
+                        className={SIDEBAR_ITEM_CLASS}
+                      >
+                        <Link to={item.to as never} className="flex items-center gap-3">
                           <item.icon className="h-4 w-4" />
                           <span>{item.label}</span>
                         </Link>
@@ -111,7 +117,7 @@ export function AdminShell() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <BreadcrumbsProvider>
-            <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background px-4 lg:px-6">
+            <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-xl lg:px-6">
               <SidebarTrigger />
               <div className="min-w-0 flex-1">
                 <AdminBreadcrumbs />
@@ -145,7 +151,7 @@ export function AdminShell() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </header>
-            <main className="w-full flex-1 p-4 lg:p-6">
+            <main className="w-full flex-1 p-4 lg:p-8">
               <Outlet />
             </main>
           </BreadcrumbsProvider>

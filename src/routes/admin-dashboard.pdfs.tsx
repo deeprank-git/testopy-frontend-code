@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
@@ -99,6 +101,7 @@ const errorMessage = (err: unknown, fallback: string) =>
   (err as ApiError)?.response?.data?.message ?? fallback;
 
 function AdminPdfsPage() {
+  useBreadcrumbs([{ label: "Study Material" }]);
   const qc = useQueryClient();
 
   // ── List filters ─────────────────────────────────────────────────────────
@@ -253,17 +256,15 @@ function AdminPdfsPage() {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-gradient-primary text-lg font-semibold">Study Material</h2>
-          <p className="text-xs text-muted-foreground">
-            Study materials shown on the public /pdfs page{data ? ` · ${data.total} total` : ""}
-          </p>
-        </div>
-        <Button size="sm" onClick={openCreate}>
-          <Upload className="mr-1.5 h-4 w-4" /> Upload Study Material
-        </Button>
-      </div>
+      <PageHeader
+        title="Study Material"
+        description={`Study materials shown on the public /pdfs page${data ? ` · ${data.total} total` : ""}`}
+        actions={
+          <Button size="sm" onClick={openCreate}>
+            <Upload className="mr-1.5 h-4 w-4" /> Upload Study Material
+          </Button>
+        }
+      />
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Input

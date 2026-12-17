@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -119,6 +121,7 @@ const errorMessage = (err: unknown, fallback: string) =>
 const countWords = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 function AdminTypingPage() {
+  useBreadcrumbs([{ label: "Typing Tests" }]);
   const qc = useQueryClient();
 
   const [qInput, setQInput] = useState("");
@@ -268,18 +271,20 @@ function AdminTypingPage() {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-gradient-primary text-lg font-semibold">Typing Tests</h2>
-          <p className="text-xs text-muted-foreground">
+      <PageHeader
+        title="Typing Tests"
+        description={
+          <>
             Passages shown on the public /typing page{data ? ` · ${data.total} total` : ""}. Starter
             tests can be added from Scripts → “Add starter typing tests”.
-          </p>
-        </div>
-        <Button size="sm" onClick={openCreate}>
-          <Plus className="mr-1.5 h-4 w-4" /> New typing test
-        </Button>
-      </div>
+          </>
+        }
+        actions={
+          <Button size="sm" onClick={openCreate}>
+            <Plus className="mr-1.5 h-4 w-4" /> New typing test
+          </Button>
+        }
+      />
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Input

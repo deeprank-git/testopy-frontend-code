@@ -1,4 +1,6 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -49,6 +51,7 @@ const emptyForm: FormState = {
 };
 
 function SettingsPage() {
+  useBreadcrumbs([{ label: "Settings" }]);
   const qc = useQueryClient();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [loading, setLoading] = useState(true);
@@ -102,7 +105,7 @@ function SettingsPage() {
 
   return (
     <div className="max-w-xl">
-      <h2 className="text-lg font-semibold mb-4 text-gradient-primary">Settings</h2>
+      <PageHeader title="Settings" />
       <div className="space-y-4">
         {/*
           Hidden: the name "Testopy" is built into the pages and their search

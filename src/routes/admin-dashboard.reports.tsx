@@ -1,4 +1,6 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ const STATUS_TINT: Record<string, string> = {
 };
 
 function ReportsPage() {
+  useBreadcrumbs([{ label: "Reports" }]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const { data: reportsRes, isLoading } = useQuery({
     queryKey: ["ad-reports", statusFilter],
@@ -65,18 +68,23 @@ function ReportsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-        <h2 className="text-lg font-semibold text-gradient-primary">Question Reports</h2>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="reviewed">Reviewed</SelectItem>
-            <SelectItem value="resolved">Resolved</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <PageHeader
+        title="Question Reports"
+        description="Questions that students have reported."
+        actions={
+          <>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="reviewed">Reviewed</SelectItem>
+                <SelectItem value="resolved">Resolved</SelectItem>
+              </SelectContent>
+            </Select>
+          </>
+        }
+      />
       <div className="mb-2">
         <Input
           placeholder="Search reports…"

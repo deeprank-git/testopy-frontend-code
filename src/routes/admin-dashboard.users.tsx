@@ -1,4 +1,6 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/admin-dashboard/users")({
 });
 
 function UsersPage() {
+  useBreadcrumbs([{ label: "Users" }]);
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const { data: usersRes, isLoading } = useQuery({
     queryKey: ["ad-users", roleFilter],
@@ -53,7 +56,7 @@ function UsersPage() {
 
   return (
     <div>
-      <h2 className="text-lg font-semibold mb-2 text-gradient-primary">Users</h2>
+      <PageHeader title="Users" description="Search, filter and manage accounts." />
       <div className="flex items-center gap-2 mb-2 flex-wrap">
         <Select value={roleFilter} onValueChange={setRoleFilter}>
           <SelectTrigger className="w-36 h-9"><SelectValue /></SelectTrigger>

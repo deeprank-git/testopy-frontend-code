@@ -29,6 +29,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Logo } from "./Logo";
+import { SIDEBAR_ITEM_CLASS, SIDEBAR_MENU_CLASS } from "./sidebar-styles";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,7 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu className="gap-1 px-1 pt-2">
+            <SidebarMenu className={SIDEBAR_MENU_CLASS}>
               {ITEMS.map((it) => {
                 const active = it.exact ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
                 return (
@@ -77,7 +78,7 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
                     <SidebarMenuButton
                       asChild
                       isActive={active}
-                      className="h-10 rounded-xl px-3 text-[13.5px] text-sidebar-foreground/75 transition data-[active=true]:bg-primary-soft data-[active=true]:font-semibold data-[active=true]:text-primary"
+                      className={SIDEBAR_ITEM_CLASS}
                     >
                       <Link to={it.to} className={cn("flex items-center gap-3")}>
                         <it.icon className="h-4 w-4" />
