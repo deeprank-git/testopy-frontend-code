@@ -40,6 +40,7 @@ import {
   prefetchPageData,
   withCanonical,
 } from "@/lib/page-meta";
+import { seriesLogo } from "@/lib/series-logo";
 
 const HOME_ARTICLES = 3;
 
@@ -186,7 +187,7 @@ function HomePage() {
         exam: {
           _id: s._id,
           name: s.name,
-          image: s.image,
+          image: seriesLogo(s),
           categoryName: categoryNameById.get(seriesCategoryId(s) ?? ""),
         },
       };
@@ -216,7 +217,7 @@ function HomePage() {
       .map(({ s, t }) => ({
         _id: s._id,
         name: s.name,
-        image: s.image,
+        image: seriesLogo(s),
         description: s.description,
         summary: t,
       }));

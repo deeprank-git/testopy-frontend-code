@@ -213,8 +213,11 @@ export function SeriesDrawer({
           />
         </div>
         <div className="space-y-2">
-          <Label>Image</Label>
+          <Label>Logo</Label>
           <ImageField currentUrl={series?.image} file={imageFile} onFileChange={setImageFile} />
+          <p className="text-xs text-muted-foreground">
+            Optional. Without one, this test series and its tests show the category's logo.
+          </p>
         </div>
       </FieldGroup>
 

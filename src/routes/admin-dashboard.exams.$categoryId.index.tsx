@@ -27,6 +27,7 @@ import { PublishBadge, StatusBadge } from "@/components/admin/StatusBadge";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { CategoryDialog } from "@/components/admin/exams/CategoryDialog";
 import { SeriesDrawer, type Series } from "@/components/admin/exams/SeriesDrawer";
+import { seriesLogo } from "@/lib/series-logo";
 
 export const Route = createFileRoute("/admin-dashboard/exams/$categoryId/")({
   component: CategoryPage,
@@ -230,7 +231,7 @@ function CategoryPage() {
                 key={s._id}
                 href={`/admin-dashboard/exams/${categoryId}/${s._id}`}
                 title={s.name}
-                media={<ExamLogo name={s.name} image={s.image} className="h-14 w-14" />}
+                media={<ExamLogo name={s.name} image={seriesLogo(s)} className="h-14 w-14" />}
                 muted={!active}
                 subtitle={`${s.totalTests ?? 0} tests`}
                 badges={

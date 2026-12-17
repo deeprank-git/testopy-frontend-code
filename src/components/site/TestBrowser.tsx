@@ -28,12 +28,12 @@ import { ExamIcon } from "@/components/site/ExamIcon";
 import * as categoryService from "@/services/categoryService";
 import * as testService from "@/services/testService";
 import * as testSeriesService from "@/services/testSeriesService";
-import * as mediaService from "@/services/mediaService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { CategoryGlyph } from "@/components/brand/category-visuals";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries, seriesWithTests, testSeriesIdOf } from "@/lib/categories";
+import { seriesLogoUrl } from "@/lib/series-logo";
 
 // Shared layout for the dashboard's Mock Tests and Previous Year Papers pages:
 // exam categories (searchable) → exams in the category → tests in the exam,
@@ -173,9 +173,7 @@ export function TestBrowser({ paperType }: { paperType: PaperType }) {
     [allSeries, activeCategoryIds],
   );
   const activeSeries = series.find((s) => s._id === activeSeriesId) ?? null;
-  const seriesLogoUrl = activeSeries?.image
-    ? mediaService.resolveMediaUrl(activeSeries.image)
-    : undefined;
+  const activeLogoUrl = seriesLogoUrl(activeSeries);
 
   const visibleSeriesIds = useMemo(() => new Set(series.map((s) => s._id)), [series]);
 
@@ -335,7 +333,7 @@ export function TestBrowser({ paperType }: { paperType: PaperType }) {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {seriesInCategory.map((s) => {
-                  const logoUrl = s.image ? mediaService.resolveMediaUrl(s.image) : undefined;
+                  const logoUrl = seriesLogoUrl(s);
                   const n = countBySeries.get(s._id) ?? 0;
                   return (
                     <button
@@ -403,9 +401,9 @@ export function TestBrowser({ paperType }: { paperType: PaperType }) {
                       className="rounded-xl border border-border p-4 flex flex-col gap-3 hover:shadow-md transition-shadow bg-card"
                     >
                       <div className="flex items-start gap-3">
-                        {seriesLogoUrl ? (
+                        {activeLogoUrl ? (
                           <img
-                            src={seriesLogoUrl}
+                            src={activeLogoUrl}
                             alt=""
                             className="h-10 w-10 rounded-lg object-cover shrink-0"
                           />

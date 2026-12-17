@@ -42,6 +42,7 @@ import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { SeriesDrawer, type Series } from "@/components/admin/exams/SeriesDrawer";
 import { TestDrawer } from "@/components/admin/exams/TestDrawer";
 import type { AdminTest } from "@/components/admin/exams/types";
+import { seriesLogo } from "@/lib/series-logo";
 
 export const Route = createFileRoute("/admin-dashboard/exams/$categoryId/$seriesId/")({
   component: SeriesPage,
@@ -188,7 +189,7 @@ function SeriesPage() {
     <>
       {series ? (
         <PageHeader
-          media={<ExamLogo name={series.name} image={series.image} className="h-14 w-14" />}
+          media={<ExamLogo name={series.name} image={seriesLogo(series)} className="h-14 w-14" />}
           title={series.name}
           description={series.description}
           meta={

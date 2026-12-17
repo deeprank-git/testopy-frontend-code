@@ -27,6 +27,7 @@ import { isPublishedVisible } from "@/lib/publish";
 import { examPageLinks } from "@/lib/exam-links";
 import type { ExamDetails } from "@/lib/exam-details";
 import { ExamDetailSections } from "@/components/site/ExamDetailSections";
+import { seriesLogo } from "@/lib/series-logo";
 
 type SeriesApiData = {
   name: string;
@@ -112,7 +113,7 @@ function TestSeriesDetailPage() {
   const pypTests = tests.filter((t) => t.paperType === "previous_year");
 
   const displayName = series?.name ?? name ?? "Test Series";
-  const rawImage = series?.image ?? image;
+  const rawImage = seriesLogo(series) ?? image;
   const logoUrl = rawImage ? mediaService.resolveMediaUrl(rawImage) : undefined;
   const displayDescription = (series?.description ?? description ?? "").trim();
 

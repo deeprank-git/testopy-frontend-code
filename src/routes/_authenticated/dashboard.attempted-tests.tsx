@@ -27,6 +27,7 @@ import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import type { DateRange } from "react-day-picker";
+import { seriesLogo } from "@/lib/series-logo";
 
 export const Route = createFileRoute("/_authenticated/dashboard/attempted-tests")({
   component: AttemptedTests,
@@ -221,7 +222,7 @@ function AttemptedTests() {
         <div className="divide-y divide-border">
           {pageItems.map((a: any) => {
             const scorePct = a.test?.totalMarks ? Math.round((Number(a.score) / Number(a.test.totalMarks)) * 1000) / 10 : 0;
-            const seriesImage = a.test?.testSeries?.image;
+            const seriesImage = seriesLogo(a.test?.testSeries);
             const logoUrl = seriesImage ? mediaService.resolveMediaUrl(seriesImage) : undefined;
             const logo = logoUrl ? (
               <img src={logoUrl} alt="" className="h-10 w-10 rounded-lg object-cover shrink-0" />

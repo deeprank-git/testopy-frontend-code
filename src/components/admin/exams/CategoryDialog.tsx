@@ -98,8 +98,11 @@ export function CategoryDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Image</Label>
+            <Label>Logo</Label>
             <ImageField currentUrl={category?.image} file={imageFile} onFileChange={setImageFile} />
+            <p className="text-xs text-muted-foreground">
+              Also shown for every test series in this category that has no logo of its own.
+            </p>
           </div>
 
           <DialogFooter>

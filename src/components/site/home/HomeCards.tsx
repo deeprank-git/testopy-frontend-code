@@ -34,6 +34,7 @@ import {
 } from "@/lib/typing/types";
 import { cn } from "@/lib/utils";
 import { CategoryGlyph } from "@/components/brand/category-visuals";
+import { seriesLogo } from "@/lib/series-logo";
 
 // Home-page building blocks. Same structure as the original homepage —
 // section heading, a row of three cards, then an "Explore all" card — with a
@@ -290,12 +291,12 @@ export function ExamDirectory({
               search={{
                 name: exam.name,
                 category: current.name,
-                image: exam.image || undefined,
+                image: seriesLogo(exam),
                 description: exam.description || undefined,
               }}
               className={cn(CARD, "flex-row items-center gap-3.5 p-3.5")}
             >
-              <ExamLogo name={exam.name} image={exam.image} className="h-12 w-12" />
+              <ExamLogo name={exam.name} image={seriesLogo(exam)} className="h-12 w-12" />
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-semibold leading-snug">{exam.name}</span>
                 {parts.length > 0 && (
@@ -407,7 +408,7 @@ export function TestHomeCard({
             {exam && (
               <ExamLogo
                 name={exam.name}
-                image={exam.image}
+                image={seriesLogo(exam)}
                 className="absolute -top-7 left-4 h-12 w-12 shadow-[0_6px_16px_-6px_rgb(15_23_42/0.35)] ring-4 ring-card"
               />
             )}
@@ -416,7 +417,7 @@ export function TestHomeCard({
         </>
       ) : (
         <div className="flex items-center gap-3 border-b border-border bg-linear-to-b from-muted/60 to-card px-4 py-3.5">
-          {exam && <ExamLogo name={exam.name} image={exam.image} className="h-11 w-11" />}
+          {exam && <ExamLogo name={exam.name} image={seriesLogo(exam)} className="h-11 w-11" />}
           {identity}
         </div>
       )}

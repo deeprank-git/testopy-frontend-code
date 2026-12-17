@@ -22,12 +22,12 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
-import * as mediaService from "@/services/mediaService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries, seriesCategoryId, testSeriesIdOf } from "@/lib/categories";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seriesLogo, seriesLogoUrl } from "@/lib/series-logo";
 
 // Loaded by the route loader too, so the server sends the page filled in
 // (lib/page-meta.ts).
@@ -523,7 +523,7 @@ function examLink(s: Series, categoryName: string) {
     search: {
       name: s.name,
       category: categoryName || undefined,
-      image: s.image || undefined,
+      image: seriesLogo(s),
       description: s.description || undefined,
     },
   };
@@ -532,7 +532,7 @@ function examLink(s: Series, categoryName: string) {
 function ExamLogo({ s, className }: { s: Series; className?: string }) {
   return (
     <SmartImage
-      src={s.image ? mediaService.resolveMediaUrl(s.image) : null}
+      src={seriesLogoUrl(s) ?? null}
       alt=""
       fit="contain"
       className={cn("shrink-0 rounded-xl bg-white ring-1 ring-border", className)}
