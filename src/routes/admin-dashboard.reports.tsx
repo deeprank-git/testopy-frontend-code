@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { toast } from "sonner";
 import { unwrapList } from "@/lib/api-unwrap";
 import * as reportService from "@/services/reportService";
-import { LoadingRows } from "@/components/admin/LoadingRows";
+import { LoadingRows, TableMessageRow } from "@/components/admin/LoadingRows";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
 
@@ -32,7 +32,7 @@ const STATUS_TINT: Record<string, string> = {
 function ReportsPage() {
   useBreadcrumbs([{ label: "Reports" }]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const { data: reportsRes, isLoading } = useQuery({
+  const { data: reportsRes, isLoading, isError, refetch } = useQuery({
     queryKey: ["ad-reports", statusFilter],
     queryFn: () => reportService.adminGetReports(statusFilter === "all" ? undefined : { status: statusFilter as any }),
   });
@@ -109,7 +109,7 @@ function ReportsPage() {
           </TableHeader>
           <TableBody>
             {isLoading && <LoadingRows colSpan={7} />}
-            {!isLoading && paginated.map((r) => (
+            {!isLoading && !isError && paginated.map((r) => (
               <TableRow key={r._id}>
                 <TableCell>{r.user?.name}<div className="text-xs text-muted-foreground">{r.user?.email}</div></TableCell>
                 <TableCell className="max-w-xs truncate">{r.question?.questionText}</TableCell>
@@ -122,7 +122,9 @@ function ReportsPage() {
                 </TableCell>
               </TableRow>
             ))}
-            {!isLoading && reports.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-6">No reports found.</TableCell></TableRow>}
+            {!isLoading && (isError || paginated.length === 0) && (
+              <TableMessageRow colSpan={7} isError={isError} onRetry={refetch} search={search} noun="reports" emptyText="No reports found." />
+            )}
           </TableBody>
         </Table>
       </DataCard>

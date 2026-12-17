@@ -2,7 +2,7 @@
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,8 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { unwrapItem } from "@/lib/api-unwrap";
 import * as settingService from "@/services/settingService";
+import * as mediaService from "@/services/mediaService";
+import { Upload } from "lucide-react";
 
 export const Route = createFileRoute("/admin-dashboard/settings")({
   component: SettingsPage,
@@ -56,6 +58,20 @@ function SettingsPage() {
   const qc = useQueryClient();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [loading, setLoading] = useState(true);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  // Uploads the picked image and puts its URL in the Logo field (the Media
+  // page is no longer in the menu, so the logo is uploaded from here).
+  const logoMut = useMutation({
+    mutationFn: (file: File) => mediaService.uploadMedia(file),
+    onSuccess: (res) => {
+      const url = unwrapItem<{ url?: string }>(res)?.url;
+      if (!url) return toast.error("Upload finished but no image URL came back");
+      setForm((f) => ({ ...f, logo: url }));
+      toast.success("Logo uploaded — click Save Settings to use it");
+    },
+    onError: (err: any) => toast.error(err?.response?.data?.message ?? "Logo upload failed"),
+  });
 
   const load = () => {
     setLoading(true);
@@ -115,8 +131,31 @@ function SettingsPage() {
         */}
         <div>
           <Label>Logo URL</Label>
-          <Input value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} disabled={loading} placeholder="Leave empty to use the built-in logo" />
-          <p className="text-xs text-muted-foreground mt-1">Replaces the logo across the site. Upload the image in Media and paste its URL here.</p>
+          <div className="mt-1 flex items-center gap-2">
+            {form.logo && (
+              <img
+                src={form.logo.includes("/uploads/") ? mediaService.resolveMediaUrl(form.logo) : form.logo}
+                alt=""
+                className="h-10 w-auto max-w-[120px] shrink-0 rounded-md border border-border bg-white object-contain p-1"
+              />
+            )}
+            <Input value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} disabled={loading} placeholder="Leave empty to use the built-in logo" />
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) logoMut.mutate(f);
+              }}
+            />
+            <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} disabled={loading || logoMut.isPending}>
+              <Upload className="mr-1.5 h-4 w-4" /> {logoMut.isPending ? "Uploading…" : "Upload"}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">Replaces the logo across the site. Upload an image or paste an image URL.</p>
         </div>
         <div><Label>Contact Email</Label><Input type="email" value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} disabled={loading} /></div>
 

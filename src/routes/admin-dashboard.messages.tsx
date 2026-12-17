@@ -34,8 +34,9 @@ import {
 import { unwrapList } from "@/lib/api-unwrap";
 import * as contactService from "@/services/contactService";
 import type { ContactMessage, ContactStatus } from "@/services/contactService";
-import { LoadingRows } from "@/components/admin/LoadingRows";
+import { LoadingRows, TableMessageRow } from "@/components/admin/LoadingRows";
 import { AdminPager } from "@/components/admin/AdminPager";
+import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
 
 type ApiError = { response?: { data?: { message?: string } } };
@@ -54,7 +55,7 @@ function MessagesPage() {
   useBreadcrumbs([{ label: "Messages" }]);
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["ad-contact-messages", statusFilter],
     queryFn: () =>
       contactService.adminGetContactMessages(
@@ -72,6 +73,7 @@ function MessagesPage() {
   );
 
   const [viewing, setViewing] = useState<ContactMessage | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ["ad-contact-messages"] });
 
   const statusMut = useMutation({
@@ -86,6 +88,7 @@ function MessagesPage() {
     mutationFn: (id: string) => contactService.adminDeleteContactMessage(id),
     onSuccess: () => {
       toast.success("Message deleted");
+      setConfirmDelete(false);
       setViewing(null);
       refresh();
     },
@@ -143,6 +146,7 @@ function MessagesPage() {
           <TableBody>
             {isLoading && <LoadingRows colSpan={6} />}
             {!isLoading &&
+              !isError &&
               paginated.map((m) => (
                 <TableRow key={m._id}>
                   <TableCell>
@@ -169,12 +173,14 @@ function MessagesPage() {
                   </TableCell>
                 </TableRow>
               ))}
-            {!isLoading && messages.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-6">
-                  No messages yet.
-                </TableCell>
-              </TableRow>
+            {!isLoading && (isError || paginated.length === 0) && (
+              <TableMessageRow
+                colSpan={6}
+                isError={isError}
+                onRetry={refetch}
+                search={search}
+                noun="messages"
+              />
             )}
           </TableBody>
         </Table>
@@ -227,9 +233,7 @@ function MessagesPage() {
           <DialogFooter className="gap-2">
             <Button
               variant="destructive"
-              onClick={() =>
-                viewing && confirm("Delete this message?") && deleteMut.mutate(viewing._id)
-              }
+              onClick={() => setConfirmDelete(true)}
               disabled={deleteMut.isPending}
             >
               Delete
@@ -247,6 +251,14 @@ function MessagesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDeleteDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        onConfirm={() => viewing && deleteMut.mutate(viewing._id)}
+        isPending={deleteMut.isPending}
+        itemLabel="this message"
+      />
     </div>
   );
 }

@@ -9,6 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileAvatar } from "@/components/site/profile/AvatarPicker";
+import { ChangePasswordForm } from "@/components/site/profile/ChangePasswordForm";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { unwrapItem } from "@/lib/api-unwrap";
 import * as userService from "@/services/userService";
@@ -48,6 +57,7 @@ function AdminProfilePage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [pictureFile, setPictureFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pwdOpen, setPwdOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = () => {
@@ -234,6 +244,26 @@ function AdminProfilePage() {
           </div>
         </div>
       </Card>
+
+      <Card className="mt-6 flex flex-col gap-3 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 className="font-display font-semibold">Password</h3>
+          <p className="text-sm text-muted-foreground">Update your password regularly for security.</p>
+        </div>
+        <Button variant="outline" onClick={() => setPwdOpen(true)}>
+          <KeyRound className="mr-2 h-4 w-4" /> Change Password
+        </Button>
+      </Card>
+
+      <Dialog open={pwdOpen} onOpenChange={setPwdOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change Password</DialogTitle>
+            <DialogDescription>Enter your current password and choose a new one.</DialogDescription>
+          </DialogHeader>
+          <ChangePasswordForm onClose={() => setPwdOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

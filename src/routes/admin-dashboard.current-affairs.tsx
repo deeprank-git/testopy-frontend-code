@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { toast } from "sonner";
 import { unwrapList } from "@/lib/api-unwrap";
 import * as currentAffairsService from "@/services/currentAffairsService";
-import { LoadingRows } from "@/components/admin/LoadingRows";
+import { LoadingRows, TableMessageRow } from "@/components/admin/LoadingRows";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
@@ -39,7 +39,7 @@ const emptyForm = {
 function CurrentAffairsPage() {
   useBreadcrumbs([{ label: "Current Affairs" }]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const { data: caRes, isLoading } = useQuery({
+  const { data: caRes, isLoading, isError, refetch } = useQuery({
     queryKey: ["ad-current-affairs", statusFilter],
     queryFn: () => currentAffairsService.getCurrentAffairs({
       limit: 200,
@@ -153,7 +153,7 @@ function CurrentAffairsPage() {
           </TableHeader>
           <TableBody>
             {isLoading && <LoadingRows colSpan={7} />}
-            {!isLoading && paginated.map((c) => {
+            {!isLoading && !isError && paginated.map((c) => {
               const deleted = !c.isActive;
               return (
                 <TableRow key={c._id}>
@@ -170,7 +170,9 @@ function CurrentAffairsPage() {
                 </TableRow>
               );
             })}
-            {!isLoading && items.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-6">No articles yet.</TableCell></TableRow>}
+            {!isLoading && (isError || paginated.length === 0) && (
+              <TableMessageRow colSpan={7} isError={isError} onRetry={refetch} search={search} noun="articles" />
+            )}
           </TableBody>
         </Table>
       </DataCard>
