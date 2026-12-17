@@ -12,26 +12,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/brand/UserAvatar";
-import {
-  AVATARS,
-  AVATAR_LABELS,
-  avatarUrl,
-  isGender,
-  resolveAvatar,
-  type AvatarUser,
-  type Gender,
-} from "@/lib/avatars";
+import { AVATARS, AVATAR_LABELS, avatarUrl, resolveAvatar, type AvatarUser } from "@/lib/avatars";
 import { updateStoredUser } from "@/lib/auth-store";
 import * as userService from "@/services/userService";
 import { unwrapItem } from "@/lib/api-unwrap";
 
 type PickerUser = AvatarUser & { name?: string | null; profilePicture?: string | null };
 
-const COLLECTION_LABEL: Record<Gender, string> = {
-  male: "Male",
-  female: "Female",
-  unspecified: "Neutral",
-};
+const AVATAR_NAME: Record<string, string> = { m00: "Male", f00: "Female" };
 
 /**
  * The avatar on a profile page with its camera button. The button opens the
@@ -119,27 +107,17 @@ export function AvatarGalleryDialog({
   onSaved: (updated: Record<string, unknown>) => void;
   onPhotoSelected?: (file: File) => void;
 }) {
-  const own: Gender = isGender(user.gender) ? user.gender : "unspecified";
   const current = resolveAvatar(user);
   const hasPhoto = !!user.profilePicture;
-  const [tab, setTab] = useState<Gender>(own);
   const [selected, setSelected] = useState(current);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Start from the user's own collection and current avatar each time it opens.
+  // Start from the current avatar each time it opens.
   useEffect(() => {
-    if (open) {
-      setTab(own);
-      setSelected(current);
-    }
-  }, [open, own, current]);
+    if (open) setSelected(current);
+  }, [open, current]);
 
-  // Own collection first, then neutral, then the other one.
-  const tabs: Gender[] = [
-    own,
-    ...(["unspecified", "male", "female"] as Gender[]).filter((g) => g !== own),
-  ];
   const unchanged = selected === current && !hasPhoto;
 
   const save = async () => {
@@ -188,38 +166,11 @@ export function AvatarGalleryDialog({
 
         <div className="overflow-y-auto px-5 py-4 sm:px-6">
           <div
-            role="tablist"
-            aria-label="Avatar collections"
-            className="mb-4 inline-flex rounded-xl bg-muted p-1"
-          >
-            {tabs.map((g) => (
-              <button
-                key={g}
-                type="button"
-                role="tab"
-                aria-selected={tab === g}
-                onClick={() => setTab(g)}
-                className={cn(
-                  "rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition",
-                  tab === g
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {COLLECTION_LABEL[g]}
-                {g === own && own !== "unspecified" && (
-                  <span className="sr-only"> (your collection)</span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          <div
             role="radiogroup"
-            aria-label={`${COLLECTION_LABEL[tab]} avatars`}
-            className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3"
+            aria-label="Avatars"
+            className="mx-auto grid max-w-[320px] grid-cols-2 gap-6 py-2"
           >
-            {AVATARS[tab].map((id) => {
+            {AVATARS.map((id) => {
               const active = selected === id;
               return (
                 <button
@@ -230,28 +181,39 @@ export function AvatarGalleryDialog({
                   aria-label={AVATAR_LABELS[id]}
                   title={AVATAR_LABELS[id]}
                   onClick={() => setSelected(id)}
-                  className={cn(
-                    "group relative aspect-square rounded-full p-[3px] outline-none transition focus-visible:ring-4 focus-visible:ring-primary/25",
-                    active
-                      ? "bg-linear-to-br from-primary via-brand-lilac to-[#2563eb]"
-                      : "bg-transparent hover:bg-[#e9e3ff]",
-                  )}
+                  className="group flex flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-primary/25"
                 >
-                  <img
-                    src={avatarUrl(id)}
-                    alt=""
-                    width={96}
-                    height={96}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    className="h-full w-full rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#efe9ff_45%,#dfe7ff_100%)] ring-2 ring-white transition-transform duration-200 group-hover:scale-[1.04]"
-                  />
-                  {active && (
-                    <span className="absolute -right-0.5 -top-0.5 grid h-5 w-5 place-items-center rounded-full bg-primary text-white ring-2 ring-card">
-                      <Check className="h-3 w-3" strokeWidth={3} />
-                    </span>
-                  )}
+                  <span
+                    className={cn(
+                      "relative block aspect-square w-full rounded-full p-1 transition",
+                      active
+                        ? "bg-linear-to-br from-primary via-brand-lilac to-[#2563eb]"
+                        : "bg-transparent group-hover:bg-[#e9e3ff]",
+                    )}
+                  >
+                    <img
+                      src={avatarUrl(id)}
+                      alt=""
+                      width={192}
+                      height={192}
+                      decoding="async"
+                      draggable={false}
+                      className="h-full w-full rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#efe9ff_45%,#dfe7ff_100%)] ring-2 ring-white transition-transform duration-200 group-hover:scale-[1.03]"
+                    />
+                    {active && (
+                      <span className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-primary text-white ring-2 ring-card">
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-[13px] font-medium",
+                      active ? "text-foreground" : "text-muted-foreground",
+                    )}
+                  >
+                    {AVATAR_NAME[id]}
+                  </span>
                 </button>
               );
             })}
