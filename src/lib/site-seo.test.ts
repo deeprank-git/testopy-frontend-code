@@ -2,9 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 
 vi.mock("@/services/settingService", () => ({ getSettings: vi.fn() }));
+vi.mock("@/services/mediaService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/mediaService")>()),
+  resolveMediaUrl: (url: string) => `https://api.example.com${url}`,
+}));
 
 import { getSettings } from "@/services/settingService";
-import { loadSiteSeo, seoMeta, siteSeo } from "./site-seo";
+import { loadSiteSeo, seoMeta, shareImageUrl, siteSeo } from "./site-seo";
 
 describe("siteSeo", () => {
   it("returns the saved title and description", () => {
@@ -13,11 +17,11 @@ describe("siteSeo", () => {
         success: true,
         data: { seo: { metaTitle: " My title ", metaDescription: "Desc" } },
       }),
-    ).toEqual({ title: "My title", description: "Desc" });
+    ).toEqual({ title: "My title", description: "Desc", image: null });
   });
 
   it("returns null for empty, blank or missing values", () => {
-    const none = { title: null, description: null };
+    const none = { title: null, description: null, image: null };
     expect(
       siteSeo({ success: true, data: { seo: { metaTitle: "  ", metaDescription: "" } } }),
     ).toEqual(none);
@@ -34,14 +38,14 @@ describe("loadSiteSeo", () => {
       data: { seo: { metaTitle: "T", metaDescription: "D" } },
     });
     const qc = new QueryClient();
-    expect(await loadSiteSeo(qc)).toEqual({ title: "T", description: "D" });
+    expect(await loadSiteSeo(qc)).toEqual({ title: "T", description: "D", image: null });
     expect(qc.getQueryData(["site-settings"])).toBeTruthy();
   });
 
   it("falls back to nulls when the API fails", async () => {
     vi.mocked(getSettings).mockRejectedValueOnce(new Error("down"));
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    expect(await loadSiteSeo(qc)).toEqual({ title: null, description: null });
+    expect(await loadSiteSeo(qc)).toEqual({ title: null, description: null, image: null });
   });
 });
 
@@ -81,5 +85,29 @@ describe("seoMeta", () => {
 
   it("works without loader data", () => {
     expect(seoMeta(undefined, fallback)[0]).toEqual({ title: "Page title" });
+  });
+});
+
+describe("shareImageUrl", () => {
+  it("serves uploaded files from the API host", () => {
+    expect(shareImageUrl("/uploads/share.png")).toBe("https://api.example.com/uploads/share.png");
+  });
+
+  it("keeps full URLs", () => {
+    expect(shareImageUrl(" https://cdn.example.com/a.JPG?v=2 ")).toBe(
+      "https://cdn.example.com/a.JPG?v=2",
+    );
+  });
+
+  it("drops formats sharing apps don't show, relative paths and empty values", () => {
+    for (const value of ["/uploads/a.webp", "https://x.com/a.svg", "a.png", "", "  ", null, 3]) {
+      expect(shareImageUrl(value)).toBeNull();
+    }
+  });
+
+  it("is returned by siteSeo", () => {
+    expect(siteSeo({ data: { seo: { ogImage: "/uploads/s.jpg" } } }).image).toBe(
+      "https://api.example.com/uploads/s.jpg",
+    );
   });
 });

@@ -91,7 +91,7 @@ export const jsonLdScripts = (items: JsonLd[]) =>
   }));
 
 // Formats every sharing app displays (WebP and SVG are not shown by some).
-const SHAREABLE_IMAGE = /\.(png|jpe?g|gif)(\?|#|$)/i;
+export const SHAREABLE_IMAGE = /\.(png|jpe?g|gif)(\?|#|$)/i;
 
 /**
  * head() result for one page. Without an image, or with one in another format,

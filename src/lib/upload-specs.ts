@@ -82,6 +82,18 @@ export const UPLOAD_SPECS = {
       "Trim empty space around the logo so it doesn't look small.",
     ],
   },
+  shareImage: {
+    title: "Share image",
+    shape: "Wide, 1.91 : 1",
+    size: "1200 × 630 px (at least 600 × 315 px)",
+    format: "PNG or JPG (WebP and SVG don't show in WhatsApp and some other apps)",
+    fileSize: "Under 300 KB, or WhatsApp may not show it (20 MB max)",
+    tips: [
+      "Shown when a link to the site is shared on WhatsApp, Telegram, Facebook, X and others.",
+      "Some apps crop it to a square, so keep the logo and text in the centre.",
+      "Apps cache previews: a new image may take a while to show for links already shared.",
+    ],
+  },
   profilePhoto: {
     title: "Profile photo",
     shape: "Square (1:1)",

@@ -95,10 +95,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         og: { description: "Your one-stop platform for government job exam preparation." },
       }),
       { property: "og:type", content: "website" },
-      // Default preview (public/og-image.png); detail pages may set their own.
-      { property: "og:image", content: DEFAULT_OG_IMAGE },
+      // Share image from the admin SEO page, else public/og-image.png; detail
+      // pages may set their own.
+      { property: "og:image", content: loaderData?.image ?? DEFAULT_OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: DEFAULT_OG_IMAGE },
+      { name: "twitter:image", content: loaderData?.image ?? DEFAULT_OG_IMAGE },
     ],
     links: [
       { rel: "icon", href: "/docs/testopy-favico.png", type: "image/png" },
