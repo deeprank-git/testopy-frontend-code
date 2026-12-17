@@ -47,6 +47,7 @@ import {
 } from "@/lib/pdfs";
 import * as pdfService from "@/services/pdfService";
 import * as categoryService from "@/services/categoryService";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export const Route = createFileRoute("/admin-dashboard/pdfs")({
   component: AdminPdfsPage,
@@ -518,7 +519,10 @@ function AdminPdfsPage() {
         </div>
 
         <div className="space-y-2">
-          <Label>Thumbnail (optional)</Label>
+          <div className="flex items-center gap-1">
+            <Label>Thumbnail (optional)</Label>
+            <UploadInfo spec="pdfThumbnail" />
+          </div>
           <ImageField
             currentUrl={editing?.thumbnail || undefined}
             file={thumbFile}

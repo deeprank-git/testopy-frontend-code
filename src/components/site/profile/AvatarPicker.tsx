@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/brand/UserAvatar";
+import { UploadInfo } from "@/components/site/UploadInfo";
 import { AVATARS, AVATAR_LABELS, avatarUrl, resolveAvatar, type AvatarUser } from "@/lib/avatars";
 
 type PickerUser = AvatarUser & { name?: string | null; profilePicture?: string | null };
@@ -234,14 +235,17 @@ export function AvatarGalleryDialog({
                   }
                 }}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => fileRef.current?.click()}
-              >
-                <Upload className="h-4 w-4" /> Upload photo
-              </Button>
+              <span className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <Upload className="h-4 w-4" /> Upload photo
+                </Button>
+                <UploadInfo spec="profilePhoto" />
+              </span>
             </>
           ) : (
             <span />

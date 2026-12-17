@@ -25,6 +25,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { apiError } from "@/lib/admin/ui-helpers";
 import { cn } from "@/lib/utils";
 import * as currentAffairsService from "@/services/currentAffairsService";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export const Route = createFileRoute("/admin-dashboard/current-affairs")({
   component: CurrentAffairsPage,
@@ -344,7 +345,10 @@ function CurrentAffairsPage() {
             <Input id="ca-tags" value={form.tags} onChange={(e) => set("tags", e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label>Image</Label>
+            <div className="flex items-center gap-1">
+              <Label>Image</Label>
+              <UploadInfo spec="currentAffairsImage" />
+            </div>
             <ImageField
               currentUrl={editing?.image}
               file={imageFile}

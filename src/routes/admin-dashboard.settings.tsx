@@ -15,6 +15,7 @@ import { unwrapItem } from "@/lib/api-unwrap";
 import * as settingService from "@/services/settingService";
 import * as mediaService from "@/services/mediaService";
 import { Upload } from "lucide-react";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export const Route = createFileRoute("/admin-dashboard/settings")({
   component: SettingsPage,
@@ -147,7 +148,10 @@ function SettingsPage() {
         <div><Label>Site Name</Label><Input value={form.siteName} onChange={(e) => setForm({ ...form, siteName: e.target.value })} disabled={loading} /></div>
         */}
         <div>
-          <Label>Logo URL</Label>
+          <div className="flex items-center gap-1">
+            <Label>Logo URL</Label>
+            <UploadInfo spec="siteLogo" />
+          </div>
           <div className="mt-1 flex items-center gap-2">
             {form.logo && (
               <img

@@ -28,6 +28,7 @@ import {
   type ExamDetailKey,
   type ExamDetails,
 } from "@/lib/exam-details";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export type Series = {
   _id: string;
@@ -217,7 +218,10 @@ export function SeriesDrawer({
           />
         </div>
         <div className="space-y-2">
-          <Label>Logo</Label>
+          <div className="flex items-center gap-1">
+            <Label>Logo</Label>
+            <UploadInfo spec="seriesLogo" />
+          </div>
           <ImageField
             currentUrl={series?.image}
             file={imageFile}

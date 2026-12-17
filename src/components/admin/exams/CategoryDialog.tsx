@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ImageField } from "@/components/admin/ImageField";
 import { apiError } from "@/lib/admin/ui-helpers";
 import * as categoryService from "@/services/categoryService";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 type Category = { _id: string; name: string; description?: string; image?: string };
 
@@ -98,7 +99,10 @@ export function CategoryDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Logo</Label>
+            <div className="flex items-center gap-1">
+              <Label>Logo</Label>
+              <UploadInfo spec="categoryLogo" />
+            </div>
             <ImageField currentUrl={category?.image} file={imageFile} onFileChange={setImageFile} />
             <p className="text-xs text-muted-foreground">
               Also shown for every test series in this category that has no logo of its own.

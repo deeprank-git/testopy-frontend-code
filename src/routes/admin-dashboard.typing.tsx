@@ -50,6 +50,7 @@ import {
 } from "@/lib/typing/types";
 import * as typingService from "@/services/typingService";
 import * as categoryService from "@/services/categoryService";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export const Route = createFileRoute("/admin-dashboard/typing")({
   component: AdminTypingPage,
@@ -671,7 +672,10 @@ function AdminTypingPage() {
         </div>
 
         <div className="space-y-2">
-          <Label>Thumbnail (optional)</Label>
+          <div className="flex items-center gap-1">
+            <Label>Thumbnail (optional)</Label>
+            <UploadInfo spec="typingThumbnail" />
+          </div>
           <ImageField
             currentUrl={editing?.thumbnail || undefined}
             file={thumbFile}

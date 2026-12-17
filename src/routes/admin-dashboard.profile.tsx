@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { unwrapItem } from "@/lib/api-unwrap";
 import * as userService from "@/services/userService";
 import { getToken, getUser, setAuth } from "@/lib/auth-store";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export const Route = createFileRoute("/admin-dashboard/profile")({
   component: AdminProfilePage,
@@ -203,9 +204,12 @@ function AdminProfilePage() {
               className="hidden"
               onChange={onFileSelected}
             />
-            <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
-              Change Picture
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                Change Picture
+              </Button>
+              <UploadInfo spec="profilePhoto" />
+            </div>
           </div>
         </div>
 
