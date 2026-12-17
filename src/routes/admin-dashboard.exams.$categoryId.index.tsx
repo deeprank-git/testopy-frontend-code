@@ -9,9 +9,16 @@ import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
 import { apiError, isNotFound } from "@/lib/admin/ui-helpers";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
-import { HeaderMedia, PageHeader } from "@/components/admin/PageHeader";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { CategoryGlyph } from "@/components/brand/category-visuals";
+import { ExamLogo } from "@/components/brand/ExamLogo";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
-import { CardGridSkeleton, EntityCard, NewEntityCard } from "@/components/admin/EntityCard";
+import {
+  CardGridSkeleton,
+  EntityCard,
+  NewEntityCard,
+  PopularChip,
+} from "@/components/admin/EntityCard";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { SearchInput } from "@/components/admin/DataCard";
 import { EmptyState } from "@/components/admin/EmptyState";
@@ -144,7 +151,7 @@ function CategoryPage() {
     <>
       {category ? (
         <PageHeader
-          media={<HeaderMedia image={category.image} name={category.name} />}
+          media={<CategoryGlyph name={category.name} className="h-14 w-14 rounded-2xl" />}
           title={category.name}
           description={category.description}
           meta={
@@ -218,17 +225,13 @@ function CategoryPage() {
                 key={s._id}
                 href={`/admin-dashboard/exams/${categoryId}/${s._id}`}
                 title={s.name}
-                image={s.image}
+                media={<ExamLogo name={s.name} image={s.image} className="h-14 w-14" />}
                 muted={!active}
                 subtitle={`${s.totalTests ?? 0} tests`}
                 badges={
                   <>
                     <PublishBadge isActive={active} isPublished={s.isPublished} />
-                    {s.isPopular && (
-                      <StatusBadge tone="warning" dot={false}>
-                        Popular
-                      </StatusBadge>
-                    )}
+                    {s.isPopular && <PopularChip />}
                   </>
                 }
                 actions={

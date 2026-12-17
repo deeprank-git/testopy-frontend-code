@@ -28,6 +28,7 @@ import * as categoryService from "@/services/categoryService";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { CardGridSkeleton, EntityCard, NewEntityCard } from "@/components/admin/EntityCard";
+import { CategoryGlyph } from "@/components/brand/category-visuals";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { SearchInput } from "@/components/admin/DataCard";
 import { EmptyState } from "@/components/admin/EmptyState";
@@ -178,7 +179,8 @@ function ExamsIndex() {
                       dragHandle={dragHandle}
                       href={`/admin-dashboard/exams/${c._id}`}
                       title={c.name}
-                      image={c.image}
+                      // What students see for this category (authority logo or icon tile).
+                      media={<CategoryGlyph name={c.name} className="h-14 w-14 rounded-2xl" />}
                       muted={!c.isActive}
                       subtitle={`${c.seriesCount ?? 0} test series`}
                       badges={
@@ -260,7 +262,7 @@ function SortableCategoryCard({
       {...attributes}
       {...listeners}
       aria-label={`Reorder ${title}`}
-      className="absolute left-2 top-2 flex size-8 cursor-grab touch-none items-center justify-center rounded-md bg-background/90 text-muted-foreground shadow-sm backdrop-blur hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+      className="flex size-8 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
     >
       <GripVertical className="size-4" />
     </button>

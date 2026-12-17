@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { colorFor } from "@/lib/admin/ui-helpers";
-import { resolveMediaUrl } from "@/services/mediaService";
 
 export function PageHeader({
   title,
@@ -35,23 +33,6 @@ export function PageHeader({
         </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
-    </div>
-  );
-}
-
-/** Square thumbnail for page headers: image if present, otherwise a coloured initial. */
-export function HeaderMedia({ image, name }: { image?: string; name: string }) {
-  return image ? (
-    <img
-      src={resolveMediaUrl(image)}
-      alt=""
-      className="size-14 shrink-0 rounded-xl border border-border object-cover"
-    />
-  ) : (
-    <div
-      className={`flex size-14 shrink-0 items-center justify-center rounded-xl text-xl font-semibold text-white ${colorFor(name)}`}
-    >
-      {name.trim().charAt(0).toUpperCase() || "?"}
     </div>
   );
 }

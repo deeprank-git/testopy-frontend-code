@@ -28,7 +28,8 @@ import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
-import { HeaderMedia, PageHeader } from "@/components/admin/PageHeader";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { ExamLogo } from "@/components/brand/ExamLogo";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { DataCard, SearchInput } from "@/components/admin/DataCard";
 import { FilterChips } from "@/components/admin/FilterChips";
@@ -184,7 +185,7 @@ function SeriesPage() {
     <>
       {series ? (
         <PageHeader
-          media={<HeaderMedia image={series.image} name={series.name} />}
+          media={<ExamLogo name={series.name} image={series.image} className="h-14 w-14" />}
           title={series.name}
           description={series.description}
           meta={
