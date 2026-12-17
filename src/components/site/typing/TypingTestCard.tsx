@@ -10,7 +10,7 @@ import {
   type Language,
   type TypingTest,
 } from "@/lib/typing/types";
-import { formatCount } from "@/lib/pdfs";
+import { formatCount } from "@/lib/study-material";
 import { cn } from "@/lib/utils";
 
 // One visual identity per language, shared by every typing surface.

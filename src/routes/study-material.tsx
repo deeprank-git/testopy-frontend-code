@@ -16,8 +16,8 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
-import { PdfCard } from "@/components/site/pdfs/PdfCard";
-import { PdfFilters } from "@/components/site/pdfs/PdfFilters";
+import { StudyMaterialCard } from "@/components/site/study-material/StudyMaterialCard";
+import { StudyMaterialFilters } from "@/components/site/study-material/StudyMaterialFilters";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
@@ -29,9 +29,9 @@ import {
   type PdfFilterKey,
   type PdfSearch,
   type PdfSort,
-} from "@/lib/pdfs";
+} from "@/lib/study-material";
 import { cn } from "@/lib/utils";
-import * as pdfService from "@/services/pdfService";
+import * as studyMaterialService from "@/services/studyMaterialService";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
 
 // Loaded by the route loader too, so the server sends the page filled in
@@ -39,7 +39,7 @@ import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-met
 const pdfListQuery = (search: PdfSearch) =>
   queryOptions({
     queryKey: ["public-pdfs", search],
-    queryFn: () => pdfService.listPdfs(search),
+    queryFn: () => studyMaterialService.listPdfs(search),
     staleTime: DETAIL_STALE_MS,
   });
 
@@ -100,7 +100,7 @@ function PdfsPage() {
   const onClear = () => setSearch(search.q ? { q: search.q } : {});
 
   const filters = (
-    <PdfFilters
+    <StudyMaterialFilters
       facets={data?.facets}
       search={search}
       total={total}
@@ -297,7 +297,7 @@ function PdfsPage() {
               <>
                 <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {items.map((pdf) => (
-                    <PdfCard key={pdf._id} pdf={pdf} />
+                    <StudyMaterialCard key={pdf._id} pdf={pdf} />
                   ))}
                 </div>
                 <div className="mt-6">

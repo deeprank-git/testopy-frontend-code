@@ -8,7 +8,7 @@ import {
   contentTypeLabel,
   languageLabel,
   PDF_PAGE_SIZE,
-} from "./pdfs";
+} from "./study-material";
 
 describe("parsePdfSearch", () => {
   it("keeps valid values and drops junk", () => {

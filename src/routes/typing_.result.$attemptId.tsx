@@ -9,7 +9,7 @@ import { NotFoundState } from "@/components/admin/NotFoundState";
 import { ResultView } from "@/components/site/typing/ResultView";
 import { useAuth } from "@/hooks/use-auth";
 import { testOf } from "@/lib/typing/types";
-import type { ApiError } from "@/lib/pdfs";
+import type { ApiError } from "@/lib/study-material";
 import { getTypingAttempt } from "@/services/typingService";
 
 export const Route = createFileRoute("/typing_/result/$attemptId")({

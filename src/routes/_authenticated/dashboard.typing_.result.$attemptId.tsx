@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { ResultView } from "@/components/site/typing/ResultView";
 import { testOf } from "@/lib/typing/types";
-import type { ApiError } from "@/lib/pdfs";
+import type { ApiError } from "@/lib/study-material";
 import { getTypingAttempt } from "@/services/typingService";
 
 // Same result as /typing/result/$attemptId, but inside the dashboard layout.

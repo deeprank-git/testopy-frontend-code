@@ -35,7 +35,7 @@ import { TypingThumb } from "@/components/site/typing/TypingTestCard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
-import { formatCount, type ApiError } from "@/lib/pdfs";
+import { formatCount, type ApiError } from "@/lib/study-material";
 import {
   DIFFICULTIES,
   LANGUAGES,

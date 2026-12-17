@@ -41,7 +41,7 @@ import {
   type TypingAttempt,
   type TypingTest,
 } from "@/lib/typing/types";
-import type { ApiError } from "@/lib/pdfs";
+import type { ApiError } from "@/lib/study-material";
 import { getTypingTest, startTypingAttempt, submitTypingAttempt } from "@/services/typingService";
 import { cn } from "@/lib/utils";
 

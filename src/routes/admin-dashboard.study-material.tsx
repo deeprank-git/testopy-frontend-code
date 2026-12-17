@@ -31,7 +31,7 @@ import { ImageField } from "@/components/admin/ImageField";
 import { LoadingRows } from "@/components/admin/LoadingRows";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { AdminPager } from "@/components/admin/AdminPager";
-import { PdfThumbnail } from "@/components/site/pdfs/PdfThumbnail";
+import { StudyMaterialThumbnail } from "@/components/site/study-material/StudyMaterialThumbnail";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
@@ -44,8 +44,8 @@ import {
   languageLabel,
   type ApiError,
   type PdfItem,
-} from "@/lib/pdfs";
-import * as pdfService from "@/services/pdfService";
+} from "@/lib/study-material";
+import * as studyMaterialService from "@/services/studyMaterialService";
 import * as categoryService from "@/services/categoryService";
 import { UploadInfo } from "@/components/site/UploadInfo";
 
@@ -124,7 +124,7 @@ function AdminPdfsPage() {
   };
   const { data, isLoading } = useQuery({
     queryKey: ["ad-pdfs", params],
-    queryFn: () => pdfService.adminListPdfs(params),
+    queryFn: () => studyMaterialService.adminListPdfs(params),
     placeholderData: keepPreviousData,
   });
   const items = data?.data ?? [];
@@ -137,7 +137,7 @@ function AdminPdfsPage() {
 
   const { data: subRes } = useQuery({
     queryKey: ["ad-pdf-subcats"],
-    queryFn: pdfService.adminListSubCategories,
+    queryFn: studyMaterialService.adminListSubCategories,
   });
   const subCategories = subRes?.data ?? [];
 
@@ -203,7 +203,7 @@ function AdminPdfsPage() {
 
   const saveMut = useMutation({
     mutationFn: () => {
-      const payload: pdfService.PdfAdminInput = {
+      const payload: studyMaterialService.PdfAdminInput = {
         title: form.title.trim(),
         description: form.description,
         category: form.category,
@@ -222,7 +222,7 @@ function AdminPdfsPage() {
       };
       // Only send a slug when the admin typed/changed one; the server builds it otherwise.
       if (form.slug.trim() && form.slug.trim() !== editing?.slug) payload.slug = form.slug.trim();
-      return editing ? pdfService.updatePdf(editing._id, payload) : pdfService.createPdf(payload);
+      return editing ? studyMaterialService.updatePdf(editing._id, payload) : studyMaterialService.createPdf(payload);
     },
     onSuccess: () => {
       toast.success(editing ? "Study material updated" : "Study material uploaded");
@@ -240,14 +240,14 @@ function AdminPdfsPage() {
   };
 
   const toggleMut = useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: pdfService.PdfAdminInput }) =>
-      pdfService.updatePdf(id, patch),
+    mutationFn: ({ id, patch }: { id: string; patch: studyMaterialService.PdfAdminInput }) =>
+      studyMaterialService.updatePdf(id, patch),
     onSuccess: invalidate,
     onError: (err) => toast.error(errorMessage(err, "Could not update study material")),
   });
 
   const deleteMut = useMutation({
-    mutationFn: (id: string) => pdfService.deletePdf(id),
+    mutationFn: (id: string) => studyMaterialService.deletePdf(id),
     onSuccess: () => {
       toast.success("Study material deleted");
       invalidate();
@@ -344,7 +344,7 @@ function AdminPdfsPage() {
               items.map((p) => (
                 <TableRow key={p._id}>
                   <TableCell>
-                    <PdfThumbnail
+                    <StudyMaterialThumbnail
                       thumbnail={p.thumbnail}
                       title={p.title}
                       compact

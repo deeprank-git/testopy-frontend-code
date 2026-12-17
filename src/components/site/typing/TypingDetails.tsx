@@ -27,7 +27,7 @@ import { Leaderboard } from "@/components/site/typing/Leaderboard";
 import { isConvertedLayout } from "@/lib/typing/engine";
 import { LANGUAGE_LABELS, LAYOUT_LABELS, formatDuration } from "@/lib/typing/types";
 import { typingRules } from "@/lib/typing/rules";
-import { formatCount, type ApiError } from "@/lib/pdfs";
+import { formatCount, type ApiError } from "@/lib/study-material";
 import { typingTestQuery } from "@/lib/typing/queries";
 
 /**

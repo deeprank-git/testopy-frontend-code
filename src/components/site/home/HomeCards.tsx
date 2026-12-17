@@ -24,7 +24,7 @@ import { SmartImage } from "@/components/brand/SmartImage";
 import { GlyphTile, LANGUAGE_THEME } from "@/components/site/typing/TypingTestCard";
 import { CARD_IMAGE_SIZES, type CardImage } from "@/lib/card-images";
 import { resolveMediaUrl } from "@/services/mediaService";
-import { formatCount } from "@/lib/pdfs";
+import { formatCount } from "@/lib/study-material";
 import { testStage, testCountParts, type ExamTestSummary } from "@/lib/exam-tests";
 import {
   LANGUAGE_GLYPHS as GLYPH,

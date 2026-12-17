@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
-import { PdfThumbnail } from "@/components/site/pdfs/PdfThumbnail";
-import { PdfCard } from "@/components/site/pdfs/PdfCard";
+import { StudyMaterialThumbnail } from "@/components/site/study-material/StudyMaterialThumbnail";
+import { StudyMaterialCard } from "@/components/site/study-material/StudyMaterialCard";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { unwrapItem } from "@/lib/api-unwrap";
 import { useCountView } from "@/hooks/use-count-view";
@@ -20,8 +20,8 @@ import {
   languageLabel,
   type ApiError,
   type PdfItem,
-} from "@/lib/pdfs";
-import * as pdfService from "@/services/pdfService";
+} from "@/lib/study-material";
+import * as studyMaterialService from "@/services/studyMaterialService";
 import { DETAIL_STALE_MS, loadHeadData, pageHead, pdfSeo } from "@/lib/page-meta";
 import { resolveMediaUrl } from "@/services/mediaService";
 
@@ -30,7 +30,7 @@ import { resolveMediaUrl } from "@/services/mediaService";
 const pdfQuery = (slug: string) =>
   queryOptions({
     queryKey: ["public-pdf", slug],
-    queryFn: () => pdfService.getPdf(slug, { countView: false }),
+    queryFn: () => studyMaterialService.getPdf(slug, { countView: false }),
     staleTime: DETAIL_STALE_MS,
   });
 
@@ -71,7 +71,7 @@ function PdfDetailPage() {
     retry: (failureCount, err) => (err as ApiError)?.response?.status !== 404 && failureCount < 2,
   });
   const pdf = unwrapItem<PdfItem>(res);
-  useCountView(slug, !!pdf, pdfService.countPdfView);
+  useCountView(slug, !!pdf, studyMaterialService.countPdfView);
   const related: PdfItem[] = Array.isArray(res?.related) ? res.related : [];
   const notFound = (error as ApiError | null)?.response?.status === 404;
 
@@ -192,7 +192,7 @@ function PdfDetailPage() {
                 )}
 
                 {pdf.thumbnail && (
-                  <PdfThumbnail
+                  <StudyMaterialThumbnail
                     thumbnail={pdf.thumbnail}
                     title={pdf.title}
                     categoryName={pdf.category?.name}
@@ -212,7 +212,7 @@ function PdfDetailPage() {
                     size="lg"
                     className="mt-4 w-full"
                   >
-                    <a href={pdfService.pdfDownloadUrl(pdf.slug)}>
+                    <a href={studyMaterialService.pdfDownloadUrl(pdf.slug)}>
                       <Download className="mr-2 h-5 w-5" /> Download
                     </a>
                   </Button>
@@ -259,7 +259,7 @@ function PdfDetailPage() {
                 </h2>
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                   {related.map((r) => (
-                    <PdfCard key={r._id} pdf={r} />
+                    <StudyMaterialCard key={r._id} pdf={r} />
                   ))}
                 </div>
               </section>

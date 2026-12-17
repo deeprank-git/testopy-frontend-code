@@ -34,9 +34,9 @@ import { TypingThumb } from "@/components/site/typing/TypingTestCard";
 import * as typingService from "@/services/typingService";
 import { LANGUAGE_LABELS, formatDuration } from "@/lib/typing/types";
 import { isPublishedVisible } from "@/lib/publish";
-import { PdfThumbnail } from "@/components/site/pdfs/PdfThumbnail";
-import * as pdfService from "@/services/pdfService";
-import { contentTypeLabel } from "@/lib/pdfs";
+import { StudyMaterialThumbnail } from "@/components/site/study-material/StudyMaterialThumbnail";
+import * as studyMaterialService from "@/services/studyMaterialService";
+import { contentTypeLabel } from "@/lib/study-material";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Dashboard,
@@ -247,7 +247,7 @@ function Dashboard() {
   // Default sort is newest first.
   const { data: pdfRes } = useQuery({
     queryKey: ["dashboard-home-pdfs"],
-    queryFn: () => pdfService.listPdfs({}),
+    queryFn: () => studyMaterialService.listPdfs({}),
   });
   const studyMaterial = (pdfRes?.data ?? []).slice(0, 3);
 
@@ -643,7 +643,7 @@ function Dashboard() {
               params={{ slug: p.slug }}
               className="group flex items-center gap-3"
             >
-              <PdfThumbnail
+              <StudyMaterialThumbnail
                 thumbnail={p.thumbnail}
                 title={p.title}
                 compact

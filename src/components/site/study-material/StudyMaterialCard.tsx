@@ -9,8 +9,8 @@ import {
   formatCount,
   languageLabel,
   type PdfItem,
-} from "@/lib/pdfs";
-import { pdfDownloadUrl } from "@/services/pdfService";
+} from "@/lib/study-material";
+import { pdfDownloadUrl } from "@/services/studyMaterialService";
 import { resolveMediaUrl } from "@/services/mediaService";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +53,7 @@ const DEFAULT_TONE = {
   cover: "from-slate-600 to-slate-800",
 };
 
-export function PdfCard({ pdf }: { pdf: PdfItem }) {
+export function StudyMaterialCard({ pdf }: { pdf: PdfItem }) {
   const tone = TYPE_TONES[pdf.contentType] ?? DEFAULT_TONE;
   const thumb = pdf.thumbnail ? resolveMediaUrl(pdf.thumbnail) : null;
   const meta = [

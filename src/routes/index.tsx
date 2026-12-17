@@ -6,7 +6,7 @@ import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
 import * as typingService from "@/services/typingService";
-import * as pdfService from "@/services/pdfService";
+import * as studyMaterialService from "@/services/studyMaterialService";
 import { getSiteStats } from "@/services/statsService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { isPublishedVisible } from "@/lib/publish";
@@ -26,11 +26,11 @@ import {
   type ExamCategoryTab,
   type HomeTestCardData,
 } from "@/components/site/home/HomeCards";
-import { PdfCard } from "@/components/site/pdfs/PdfCard";
+import { StudyMaterialCard } from "@/components/site/study-material/StudyMaterialCard";
 import { summariseTestsByExam } from "@/lib/exam-tests";
 import { assignExamImages, assignTypingImages, examImageGroup } from "@/lib/card-images";
 import { FileText, Keyboard, Newspaper, NotebookPen, ScrollText } from "lucide-react";
-import type { PdfListResponse } from "@/lib/pdfs";
+import type { PdfListResponse } from "@/lib/study-material";
 import { toast } from "sonner";
 import {
   ORGANIZATION_JSON_LD,
@@ -71,7 +71,7 @@ const HOME_QUERIES = {
   }),
   pdfs: queryOptions({
     queryKey: ["home-pdfs"],
-    queryFn: () => pdfService.listPdfs({}),
+    queryFn: () => studyMaterialService.listPdfs({}),
     staleTime: DETAIL_STALE_MS,
   }),
   // Same key as useSiteStats(), so other pages reuse it.
@@ -324,7 +324,7 @@ function HomePage() {
         }}
       >
         {latestPdfs.length > 0 ? (
-          latestPdfs.map((pdf) => <PdfCard key={pdf._id} pdf={pdf} />)
+          latestPdfs.map((pdf) => <StudyMaterialCard key={pdf._id} pdf={pdf} />)
         ) : (
           <StudyMaterialSampleCard />
         )}
