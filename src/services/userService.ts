@@ -49,10 +49,12 @@ export async function updateNotificationPrefs(prefs: NotificationPrefs) {
 export async function getAllUsers(params?: {
   role?: string;
   isActive?: boolean;
-  /** Name or email, case-insensitive. */
+  /** Name, email or mobile, case-insensitive. */
   search?: string;
-  /** 1..100. Omit to get every matching user. */
+  /** 1..100. Omit to get every matching user (or 20 a page with `page`). */
   limit?: number;
+  /** Paged results: the response adds total, page and pages. */
+  page?: number;
 }) {
   const res = await axiosClient.get("/admin/users", { params });
   return res.data;

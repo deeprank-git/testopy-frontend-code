@@ -9,13 +9,16 @@ export function ImageField({
   file,
   onFileChange,
   accept = "image/*",
+  resolveUrl = resolveMediaUrl,
 }: {
   currentUrl?: string;
   file: File | null;
   onFileChange: (f: File | null) => void;
   accept?: string;
+  /** Turns the stored URL into one the browser can load (default: our uploads). */
+  resolveUrl?: (url: string) => string | null | undefined;
 }) {
-  const resolvedCurrent = currentUrl ? resolveMediaUrl(currentUrl) : undefined;
+  const resolvedCurrent = currentUrl ? (resolveUrl(currentUrl) ?? undefined) : undefined;
   const [preview, setPreview] = useState<string | undefined>(resolvedCurrent);
 
   useEffect(() => {

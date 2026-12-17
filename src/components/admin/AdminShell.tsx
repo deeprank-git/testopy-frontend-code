@@ -1,4 +1,12 @@
-import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  CatchBoundary,
+  Link,
+  Outlet,
+  useNavigate,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
   Eye,
@@ -7,6 +15,7 @@ import {
   FileText,
   Keyboard,
   Flag,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -25,6 +34,7 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -48,12 +58,22 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { AdminCommandSearch } from "./AdminCommandSearch";
+import * as analyticsService from "@/services/analyticsService";
+import { unwrapItem } from "@/lib/api-unwrap";
+import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { SIDEBAR_ITEM_CLASS, SIDEBAR_MENU_CLASS } from "@/components/site/sidebar-styles";
 import { getUser } from "@/lib/auth-store";
 import * as authService from "@/services/authService";
 import { AdminBreadcrumbs, BreadcrumbsProvider } from "./breadcrumbs";
 
-type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boolean };
+type NavItem = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  exact?: boolean;
+  /** Which waiting-work count to show as a badge. */
+  count?: "pendingReports" | "newMessages";
+};
 
 // Same flat list style as the student DashboardSidebar. Pages and Media are
 // left out: nothing on the student site reads them yet (their routes still
@@ -67,11 +87,18 @@ const NAV: NavItem[] = [
   { to: "/admin-dashboard/typing", label: "Typing Tests", icon: Keyboard },
   { to: "/admin-dashboard/exam-alerts", label: "Exam Alerts", icon: CalendarClock },
   { to: "/admin-dashboard/users", label: "Users", icon: Users },
-  { to: "/admin-dashboard/reports", label: "Reports", icon: Flag },
-  { to: "/admin-dashboard/messages", label: "Messages", icon: Mail },
+  { to: "/admin-dashboard/reports", label: "Reports", icon: Flag, count: "pendingReports" },
+  { to: "/admin-dashboard/messages", label: "Messages", icon: Mail, count: "newMessages" },
   { to: "/admin-dashboard/notifications", label: "Notifications", icon: Bell },
   { to: "/admin-dashboard/scripts", label: "Scripts", icon: TerminalSquare },
   { to: "/admin-dashboard/settings", label: "Settings", icon: Settings },
+];
+
+// Search also reaches the Inbox (notifications sent to you), which isn't in the sidebar.
+const SEARCH_ITEMS = [
+  ...NAV,
+  { to: "/admin-dashboard/inbox", label: "Inbox", icon: Inbox, hint: "Notifications sent to you" },
+  { to: "/admin-dashboard/profile", label: "My profile", icon: User, hint: "Your account and password" },
 ];
 
 export function AdminShell() {
@@ -83,6 +110,17 @@ export function AdminShell() {
   const name = user?.name || user?.email?.split("@")[0] || "Admin";
   const [searchOpen, setSearchOpen] = useState(false);
   useSearchHotkey(setSearchOpen);
+
+  // Same query (and cache) as the admin Dashboard; drives the Reports and
+  // Messages badges. Pages that change those counts invalidate this key.
+  const { data: overviewRes } = useQuery({
+    queryKey: ["admin", "analytics-overview"],
+    queryFn: () => analyticsService.getOverview(),
+    refetchInterval: 60_000,
+  });
+  const moderation =
+    unwrapItem<{ moderation?: { pendingReports?: number; newMessages?: number } }>(overviewRes)
+      ?.moderation ?? {};
 
   const logOut = () => {
     authService.logout();
@@ -118,6 +156,11 @@ export function AdminShell() {
                           <span>{item.label}</span>
                         </Link>
                       </SidebarMenuButton>
+                      {item.count && (moderation[item.count] ?? 0) > 0 && (
+                        <SidebarMenuBadge className="rounded-full bg-destructive px-1.5 text-[10px] font-semibold text-white peer-data-[active=true]/menu-button:text-white">
+                          {(moderation[item.count] ?? 0) > 99 ? "99+" : moderation[item.count]}
+                        </SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
@@ -136,7 +179,7 @@ export function AdminShell() {
                 label="Search admin sections…"
               />
               <div className="ml-auto flex items-center gap-2">
-                <NotificationBell />
+                <NotificationBell viewAllTo="/admin-dashboard/inbox" />
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-muted">
@@ -160,6 +203,9 @@ export function AdminShell() {
                     <DropdownMenuItem onSelect={() => navigate({ to: "/admin-dashboard/profile" })}>
                       <User className="mr-2 h-4 w-4" /> My profile
                     </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => navigate({ to: "/admin-dashboard/inbox" })}>
+                      <Inbox className="mr-2 h-4 w-4" /> Inbox
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={logOut}>
                       <LogOut className="mr-2 h-4 w-4" /> Sign out
                     </DropdownMenuItem>
@@ -169,9 +215,17 @@ export function AdminShell() {
             </header>
             <main className="w-full flex-1 p-4 lg:p-8">
               <AdminBreadcrumbs className="mb-4" />
-              <Outlet />
+              {/* A page that crashes shows an error here, inside the admin
+                  layout, instead of replacing the whole panel. */}
+              <CatchBoundary
+                getResetKey={() => pathname}
+                errorComponent={AdminPageError}
+                onCatch={(error) => reportLovableError(error, { boundary: "admin_page" })}
+              >
+                <Outlet />
+              </CatchBoundary>
             </main>
-            <AdminCommandSearch open={searchOpen} onOpenChange={setSearchOpen} items={NAV} />
+            <AdminCommandSearch open={searchOpen} onOpenChange={setSearchOpen} items={SEARCH_ITEMS} />
           </BreadcrumbsProvider>
         </div>
       </div>
@@ -198,5 +252,27 @@ function AdminSidebarFooter() {
         </Button>
       </Card>
     </SidebarFooter>
+  );
+}
+
+function AdminPageError({ error, reset }: { error: unknown; reset: () => void }) {
+  const router = useRouter();
+  console.error(error);
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
+      <h2 className="font-display text-lg font-bold">This page didn't load</h2>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+        Something went wrong while showing this page. The rest of the admin panel still works.
+      </p>
+      <Button
+        className="mt-5"
+        onClick={() => {
+          router.invalidate();
+          reset();
+        }}
+      >
+        Try again
+      </Button>
+    </div>
   );
 }

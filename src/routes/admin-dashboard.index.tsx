@@ -6,6 +6,7 @@ import {
   BookOpen,
   ClipboardCheck,
   Flag,
+  Mail,
   Layers,
   ListChecks,
   Newspaper,
@@ -55,7 +56,7 @@ type Overview = {
     last7Days?: number;
     avgScorePercentage?: number;
   };
-  moderation?: { pendingReports?: number };
+  moderation?: { pendingReports?: number; newMessages?: number };
 };
 
 // Static class names so Tailwind picks them up (no `bg-${tone}` interpolation).
@@ -409,6 +410,7 @@ function AdminDashboardHome() {
   const content = overview.content ?? {};
   const attempts = overview.attempts ?? {};
   const pendingReports = overview.moderation?.pendingReports ?? 0;
+  const newMessages = overview.moderation?.newMessages ?? 0;
   const firstName = (getUser()?.name || "").split(" ")[0] || "Admin";
   const today = new Date();
   const hour = today.getHours();
@@ -420,6 +422,7 @@ function AdminDashboardHome() {
     { icon: Users, label: "new users", value: `+${fmt(users.newLast7Days)}` },
     { icon: ListChecks, label: "test attempts", value: `+${fmt(attempts.last7Days)}` },
     { icon: Flag, label: "reports to review", value: fmt(pendingReports) },
+    { icon: Mail, label: "new messages", value: fmt(newMessages) },
   ];
 
   return (
