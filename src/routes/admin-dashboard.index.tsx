@@ -228,7 +228,7 @@ function AttemptsTrend({ attempts }: { attempts: NonNullable<Overview["attempts"
 
       <div className="mt-3 flex items-baseline gap-2">
         <span className="font-display text-2xl font-bold leading-none">
-          {trend ? fmt(trend.total) : "—"}
+          {trend ? fmt(trend.total) : "-"}
         </span>
         <span className="text-sm text-muted-foreground">
           attempts {range === "all" ? "in total" : `in the last ${option.label}`}

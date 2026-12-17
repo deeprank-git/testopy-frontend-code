@@ -41,7 +41,7 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s) => search.parse(s),
   head: () => ({
     meta: [
-      { title: "Login / Sign Up — Testopy" },
+      { title: "Login / Sign Up - Testopy" },
       {
         name: "description",
         content: "Access your Testopy account to track your preparation and take mock tests.",
@@ -484,7 +484,7 @@ function SignupForm() {
           }}
           onVerified={() => {
             // verifySignupOtp has already stored the session (tokens + user).
-            showSessionToast("Email verified — welcome to Testopy!");
+            showSessionToast("Email verified - welcome to Testopy!");
             navigate({ to: (redirect as never) ?? "/dashboard" });
           }}
         />

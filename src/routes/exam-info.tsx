@@ -53,13 +53,13 @@ export const Route = createFileRoute("/exam-info")({
   head: () =>
     withCanonical("/exam-info", {
       meta: [
-        { title: "Exam Alerts — Exam Dates, Registrations, Admit Cards & Results | Testopy" },
+        { title: "Exam Alerts - Exam Dates, Registrations, Admit Cards & Results | Testopy" },
         {
           name: "description",
           content:
             "Upcoming government exam dates, registrations, admit cards and results in one place.",
         },
-        { property: "og:title", content: "Exam Alerts — Testopy" },
+        { property: "og:title", content: "Exam Alerts - Testopy" },
         {
           property: "og:description",
           content: "Upcoming exam dates, registrations, admit cards and results.",
@@ -95,7 +95,7 @@ function ExamInfoPage() {
           <div className="mt-6 max-w-2xl">
             <h1 className="text-3xl md:text-4xl font-display font-extrabold">Exam Alerts</h1>
             <p className="mt-2 text-muted-foreground">
-              Upcoming exam dates, registrations, admit cards and results — all in one place.
+              Upcoming exam dates, registrations, admit cards and results - all in one place.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button asChild>

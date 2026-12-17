@@ -41,13 +41,13 @@ export const Route = createFileRoute("/current-affairs")({
   head: () =>
     withCanonical("/current-affairs", {
       meta: [
-        { title: "Current Affairs — SSC, Banking, UPSC | Testopy" },
+        { title: "Current Affairs - SSC, Banking, UPSC | Testopy" },
         {
           name: "description",
           content:
             "Stay updated with the latest current affairs for SSC, Banking, Railways, UPSC, State PSC, Defence and other government exams.",
         },
-        { property: "og:title", content: "Latest Current Affairs — Testopy" },
+        { property: "og:title", content: "Latest Current Affairs - Testopy" },
         {
           property: "og:description",
           content: "Daily news, categories and trending topics for government exam aspirants.",
@@ -198,7 +198,7 @@ function CADashboard() {
               <div className="eyebrow text-primary">{format(new Date(), "EEEE, d MMMM yyyy")}</div>
               <h1 className="type-display-xl mt-3">Current Affairs</h1>
               <p className="mt-3 max-w-xl text-muted-foreground">
-                Exam-relevant news, organised by topic and state — updated daily for SSC, Banking,
+                Exam-relevant news, organised by topic and state - updated daily for SSC, Banking,
                 Railways, UPSC and State PSC aspirants.
               </p>
             </div>

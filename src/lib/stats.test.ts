@@ -17,7 +17,7 @@ describe("formatCount", () => {
   });
 
   it("shows a dash while there is no number", () => {
-    expect(formatCount(undefined)).toBe("—");
-    expect(formatCount(null)).toBe("—");
+    expect(formatCount(undefined)).toBe("-");
+    expect(formatCount(null)).toBe("-");
   });
 });

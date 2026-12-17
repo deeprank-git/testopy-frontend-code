@@ -151,7 +151,7 @@ function MessagesPage() {
                       </div>
                       <div className="text-xs text-muted-foreground">{m.email}</div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{m.phone || "—"}</TableCell>
+                    <TableCell className="text-muted-foreground">{m.phone || "-"}</TableCell>
                     <TableCell className="max-w-xs">
                       {m.subject && (
                         <div className="truncate text-xs font-medium text-primary">{m.subject}</div>

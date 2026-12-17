@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Testopy" },
       { property: "og:site_name", content: "Testopy" },
       ...seoMeta(loaderData, {
-        title: "Testopy — Government Exam Preparation Platform",
+        title: "Testopy - Government Exam Preparation Platform",
         description:
           "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
         og: { description: "Your one-stop platform for government job exam preparation." },

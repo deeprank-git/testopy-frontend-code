@@ -247,7 +247,7 @@ function AlertsPage() {
               )}
 
               {listLoaded && pageRows.length === 0 && stats?.total === 0 && (
-                <div className="p-12 text-center text-sm text-muted-foreground">No alerts yet — check back soon.</div>
+                <div className="p-12 text-center text-sm text-muted-foreground">No alerts yet - check back soon.</div>
               )}
               {listLoaded &&
                 pageRows.length === 0 &&

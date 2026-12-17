@@ -411,7 +411,7 @@ function TestPage() {
                       </TableCell>
                       {showSectionColumn && (
                         <TableCell className="whitespace-nowrap text-muted-foreground">
-                          {sectionNames.get(q.section) ?? "—"}
+                          {sectionNames.get(q.section) ?? "-"}
                         </TableCell>
                       )}
                       <TableCell className="text-center">

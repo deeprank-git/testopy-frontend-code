@@ -178,7 +178,7 @@ function ScoreBars({ attempts }: { attempts: Attempt[] }) {
             to="/result/$attemptId"
             params={{ attemptId: a._id }}
             className="group relative flex h-full flex-1 flex-col justify-end"
-            title={`${a.test?.title ?? "Test"} — ${v}%`}
+            title={`${a.test?.title ?? "Test"} - ${v}%`}
           >
             <span className="mb-1 text-center text-[10px] font-semibold text-muted-foreground opacity-0 transition group-hover:opacity-100 tabular">
               {v}%
@@ -503,7 +503,7 @@ function Dashboard() {
           <h2 className="font-display text-lg font-bold">Recent activity</h2>
           {allAttempts.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
-              No attempts yet — your history will appear here.
+              No attempts yet - your history will appear here.
             </p>
           ) : (
             <ul className="mt-3 divide-y divide-border">

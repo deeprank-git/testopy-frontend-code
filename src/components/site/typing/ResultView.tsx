@@ -54,13 +54,13 @@ const REVIEW_TIP: Record<ReviewWord["status"], (w: ReviewWord) => string> = {
   correct: () => "",
   minor: (w) =>
     w.note === "spacing"
-      ? `Half mistake (spacing) — you typed “${w.typed}”`
+      ? `Half mistake (spacing) - you typed “${w.typed}”`
       : w.note === "transposed"
-        ? `Half mistake (words swapped) — you typed “${w.typed}”`
+        ? `Half mistake (words swapped) - you typed “${w.typed}”`
         : w.note === "repeated"
-          ? "Half mistake — word typed twice"
-          : `Half mistake (case/punctuation) — you typed “${w.typed}”`,
-  major: (w) => `Wrong word — you typed “${w.typed}”`,
+          ? "Half mistake - word typed twice"
+          : `Half mistake (case/punctuation) - you typed “${w.typed}”`,
+  major: (w) => `Wrong word - you typed “${w.typed}”`,
   missing: () => "Skipped word",
   extra: () => "Extra word, not in the passage",
 };

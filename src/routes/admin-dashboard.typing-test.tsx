@@ -381,7 +381,7 @@ function AdminTypingPage() {
                     </div>
                   </TableCell>
                   <TableCell className="max-w-[10rem] truncate text-sm">
-                    {t.examName || "—"}
+                    {t.examName || "-"}
                   </TableCell>
                   <TableCell className="text-sm">
                     {formatDuration(t.durationSeconds)}
@@ -667,7 +667,7 @@ function AdminTypingPage() {
             rows={3}
             value={form.instructions}
             onChange={(e) => set("instructions", e.target.value)}
-            placeholder="Optional — shown under the rules on the test page"
+            placeholder="Optional - shown under the rules on the test page"
           />
         </div>
 

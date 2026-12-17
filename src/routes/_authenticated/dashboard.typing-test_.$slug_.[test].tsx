@@ -70,7 +70,7 @@ function TypingTestPage() {
   const notFound = (error as ApiError | null)?.response?.status === 404;
 
   useEffect(() => {
-    if (test?.title) document.title = `${test.title} — Test | Testopy`;
+    if (test?.title) document.title = `${test.title} - Test | Testopy`;
   }, [test?.title]);
 
   return (
@@ -180,7 +180,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
       setPhase("failed");
       toast.error(
         (err as ApiError)?.response?.data?.message ??
-          "Couldn't submit. Your typing is kept — try again.",
+          "Couldn't submit. Your typing is kept - try again.",
       );
     }
   }, [queryClient, test.slug]);
@@ -369,7 +369,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
         </Card>
         {phase === "ready" && (
           <p className="mt-2 text-xs text-muted-foreground">
-            Click the passage and start typing — the timer starts with your first key.
+            Click the passage and start typing - the timer starts with your first key.
             {converted && " Keep your computer on English (US) input."}
           </p>
         )}

@@ -119,7 +119,7 @@ function AttemptedTests() {
   const stats = [
     { label: "Total Tests", value: total, sub: "Tests Attempted", icon: ClipboardList, tint: "from-blue-500/10 to-blue-500/5", iconClr: "text-blue-600" },
     { label: "Avg Accuracy", value: `${avg}%`, sub: "Average Accuracy", icon: Target, tint: "from-emerald-500/10 to-emerald-500/5", iconClr: "text-emerald-600" },
-    { label: "Highest Score", value: `${best}%`, sub: best ? "Best Performance" : "—", icon: Trophy, tint: "from-violet-500/10 to-violet-500/5", iconClr: "text-violet-600" },
+    { label: "Highest Score", value: `${best}%`, sub: best ? "Best Performance" : "-", icon: Trophy, tint: "from-violet-500/10 to-violet-500/5", iconClr: "text-violet-600" },
     { label: "Improvement", value: `${improvement >= 0 ? "+" : ""}${improvement}%`, sub: "Recent vs Previous", icon: TrendingUp, tint: "from-amber-500/10 to-amber-500/5", iconClr: "text-amber-600" },
   ];
 

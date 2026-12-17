@@ -73,7 +73,7 @@ function SettingsPage() {
       const url = unwrapItem<{ url?: string }>(res)?.url;
       if (!url) return toast.error("Upload finished but no image URL came back");
       setForm((f) => ({ ...f, logo: url }));
-      toast.success("Logo uploaded — click Save Settings to use it");
+      toast.success("Logo uploaded - click Save Settings to use it");
     },
     onError: (err: any) => toast.error(err?.response?.data?.message ?? "Logo upload failed"),
   });

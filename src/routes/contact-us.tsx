@@ -51,7 +51,7 @@ export const Route = createFileRoute("/contact-us")({
   head: () =>
     withCanonical("/contact-us", {
       meta: [
-        { title: "Contact Us — Testopy" },
+        { title: "Contact Us - Testopy" },
         {
           name: "description",
           content: "Questions about Testopy? Send us a message and our team will get back to you.",

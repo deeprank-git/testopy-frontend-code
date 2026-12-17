@@ -121,7 +121,7 @@ function DashboardTyping() {
           </div>
           <p className="mt-4 font-semibold">No typing tests yet</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Practise in English, हिन्दी or বাংলা — your results will appear here.
+            Practise in English, हिन्दी or বাংলা - your results will appear here.
           </p>
           <Button className="mt-4" asChild>
             <a href="#all-typing-tests">Browse typing tests</a>
@@ -232,7 +232,7 @@ function DashboardTyping() {
                 ))}
               </div>
               <div className="mt-auto border-t bg-muted/20 px-5 py-3 text-xs text-muted-foreground">
-                Retake a test to beat your best — only your fastest run counts here.
+                Retake a test to beat your best - only your fastest run counts here.
               </div>
             </Card>
 
@@ -292,7 +292,7 @@ function DashboardTyping() {
                           <p className="truncate text-xs text-muted-foreground">
                             {a.submittedAt
                               ? format(new Date(a.submittedAt), "dd MMM yyyy, h:mm a")
-                              : "—"}
+                              : "-"}
                             {t
                               ? ` · ${LANGUAGE_LABELS[t.language]} · ${LAYOUT_LABELS[t.keyboardLayout]}`
                               : ""}

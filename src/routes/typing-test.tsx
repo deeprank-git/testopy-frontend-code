@@ -48,13 +48,13 @@ export const Route = createFileRoute("/typing-test")({
   head: () =>
     withCanonical("/typing-test", {
       meta: [
-        { title: "Typing Test — English, Hindi (Remington / Inscript) & Bengali | Testopy" },
+        { title: "Typing Test - English, Hindi (Remington / Inscript) & Bengali | Testopy" },
         {
           name: "description",
           content:
             "Free online typing tests for SSC, court, police and WB exams: English, Hindi Remington GAIL and Inscript, and Bengali Inscript, with exam-style scoring and leaderboards.",
         },
-        { property: "og:title", content: "Typing Test — Testopy" },
+        { property: "og:title", content: "Typing Test - Testopy" },
         {
           property: "og:description",
           content: "Practise typing at exam speed in English, Hindi and Bengali.",
@@ -123,7 +123,7 @@ function TypingListPage() {
                 Practise at exam speed<span className="animate-caret text-brand-lime">_</span>
               </h1>
               <p className="mt-4 max-w-md text-white/60">
-                Real exam passages with live WPM, accuracy and a full error review — in English,{" "}
+                Real exam passages with live WPM, accuracy and a full error review - in English,{" "}
                 <span lang="hi">हिन्दी</span> and <span lang="bn">বাংলা</span>.
               </p>
               <div className="relative mt-7 max-w-md">

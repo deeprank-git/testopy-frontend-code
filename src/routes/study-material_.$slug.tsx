@@ -173,7 +173,7 @@ function PdfDetailPage() {
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <FileText className="h-4 w-4" />
-                    {pdf.file.pages ?? "—"} pages · {formatBytes(pdf.file.size)}
+                    {pdf.file.pages ?? "-"} pages · {formatBytes(pdf.file.size)}
                   </span>
                   <button
                     type="button"
@@ -205,7 +205,7 @@ function PdfDetailPage() {
                 <Card className="p-5">
                   <h2 className="font-semibold">Get this study material</h2>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Free to download — no login needed.
+                    Free to download - no login needed.
                   </p>
                   <Button
                     asChild

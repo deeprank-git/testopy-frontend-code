@@ -154,7 +154,7 @@ function SeriesPage() {
   const restore = useMutation({
     mutationFn: (id: string) => testService.restoreTest(id),
     onSuccess: () => {
-      toast.success("Test restored — it stays unpublished until you publish it");
+      toast.success("Test restored - it stays unpublished until you publish it");
       invalidate();
     },
     onError: onError("Could not restore test"),

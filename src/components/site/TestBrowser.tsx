@@ -376,7 +376,7 @@ export function TestBrowser({ paperType }: { paperType: PaperType }) {
             </Button>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
               <h2 className="font-display font-bold text-lg">
-                {activeSeries?.name ?? "Test Series"} — {copy.title}
+                {activeSeries?.name ?? "Test Series"} - {copy.title}
               </h2>
               <SortSelect value={testSort} onChange={setTestSort} options={TEST_SORTS} />
             </div>

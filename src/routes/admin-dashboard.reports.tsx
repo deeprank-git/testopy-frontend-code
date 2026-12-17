@@ -141,11 +141,11 @@ function ReportsPage() {
                 return (
                   <TableRow key={r._id}>
                     <TableCell>
-                      <div className="font-medium">{r.user?.name || "—"}</div>
+                      <div className="font-medium">{r.user?.name || "-"}</div>
                       <div className="text-xs text-muted-foreground">{r.user?.email}</div>
                     </TableCell>
                     <TableCell className="max-w-xs truncate">{r.question?.questionText}</TableCell>
-                    <TableCell className="text-muted-foreground">{r.test?.title ?? "—"}</TableCell>
+                    <TableCell className="text-muted-foreground">{r.test?.title ?? "-"}</TableCell>
                     <TableCell className="max-w-xs truncate">{r.reason}</TableCell>
                     <TableCell>
                       <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
@@ -197,7 +197,7 @@ function ReportsPage() {
           <div className="space-y-4 text-sm">
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">Question</Label>
-              <p className="rounded-xl bg-muted/50 p-3">{reviewing.question?.questionText ?? "—"}</p>
+              <p className="rounded-xl bg-muted/50 p-3">{reviewing.question?.questionText ?? "-"}</p>
             </div>
             {reviewing.test?.title && (
               <div className="space-y-1">
@@ -207,7 +207,7 @@ function ReportsPage() {
             )}
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">Reason</Label>
-              <p className="whitespace-pre-wrap">{reviewing.reason || "—"}</p>
+              <p className="whitespace-pre-wrap">{reviewing.reason || "-"}</p>
             </div>
             <div className="space-y-1.5">
               <Label>Status</Label>

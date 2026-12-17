@@ -358,7 +358,7 @@ function AdminPdfsPage() {
                     <div className="line-clamp-1 text-xs text-muted-foreground">/{p.slug}</div>
                   </TableCell>
                   <TableCell className="text-sm">
-                    {p.category?.name ?? "—"}
+                    {p.category?.name ?? "-"}
                     {p.subCategory && (
                       <div className="text-xs text-muted-foreground">{p.subCategory}</div>
                     )}

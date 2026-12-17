@@ -120,7 +120,7 @@ export function QuestionDrawer({
       qc.invalidateQueries({ queryKey: ["admin", "test", testId] });
       qc.invalidateQueries({ queryKey: ["admin", "tests", { seriesId }] });
       if (next) {
-        toast.success("Question saved — ready for the next one");
+        toast.success("Question saved - ready for the next one");
         const blank = blankFor(form.section);
         setForm(blank);
         setInitial(blank);
@@ -417,7 +417,7 @@ function QuestionPreview({ form }: { form: QuestionForm }) {
               >
                 {OPTION_LETTERS[i]}
               </span>
-              <span className="text-sm">{opt || "—"}</span>
+              <span className="text-sm">{opt || "-"}</span>
             </div>
           );
         })}

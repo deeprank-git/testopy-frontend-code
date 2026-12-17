@@ -188,7 +188,7 @@ export function TypingDetails({
                     {
                       icon: Timer,
                       title: "Timer starts on your first key",
-                      text: "Read the passage first — the clock only runs once you type.",
+                      text: "Read the passage first - the clock only runs once you type.",
                     },
                     {
                       icon: BarChart3,
@@ -231,13 +231,13 @@ export function TypingDetails({
               {isConvertedLayout(test.keyboardLayout) && (
                 <Card className="p-5 md:p-6">
                   <h2 className="flex items-center gap-2 font-semibold">
-                    <Keyboard className="h-4 w-4 text-primary" /> How to type —{" "}
+                    <Keyboard className="h-4 w-4 text-primary" /> How to type -{" "}
                     {LAYOUT_LABELS[test.keyboardLayout]}
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Big letter = key alone, small coloured letter = with Shift.
                     {test.keyboardLayout === "remington_gail" &&
-                      " Type ि (f) before the letter and reph र् (Shift+Z) after it — just like a typewriter."}
+                      " Type ि (f) before the letter and reph र् (Shift+Z) after it - just like a typewriter."}
                   </p>
                   <KeyboardChart
                     layout={test.keyboardLayout}
@@ -245,7 +245,7 @@ export function TypingDetails({
                     className="mt-3"
                   />
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Needs a physical keyboard — on a phone, choose a test with the “Own keyboard”
+                    Needs a physical keyboard - on a phone, choose a test with the “Own keyboard”
                     layout.
                   </p>
                 </Card>

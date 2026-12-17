@@ -77,7 +77,7 @@ describe("withPdfFilter", () => {
 
 describe("formatting", () => {
   it("formats bytes", () => {
-    expect(formatBytes(0)).toBe("—");
+    expect(formatBytes(0)).toBe("-");
     expect(formatBytes(512)).toBe("512 B");
     expect(formatBytes(2.6 * 1024 * 1024)).toBe("2.6 MB");
     expect(formatBytes(150 * 1024)).toBe("150 KB");

@@ -134,7 +134,7 @@ function CategoryPage() {
   const restore = useMutation({
     mutationFn: (id: string) => testSeriesService.restoreTestSeries(id),
     onSuccess: () => {
-      toast.success("Series restored — it stays unpublished until you publish it");
+      toast.success("Series restored - it stays unpublished until you publish it");
       invalidate();
     },
     onError: onError("Could not restore series"),

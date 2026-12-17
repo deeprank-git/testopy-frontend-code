@@ -169,7 +169,7 @@ function UsersPage() {
                         <UserAvatar user={u} className="h-9 w-9" />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 font-medium">
-                            <span className="truncate">{u.name || "—"}</span>
+                            <span className="truncate">{u.name || "-"}</span>
                             {isMe && (
                               <StatusBadge tone="info" dot={false}>
                                 You
@@ -180,9 +180,9 @@ function UsersPage() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{u.mobile || "—"}</TableCell>
+                    <TableCell>{u.mobile || "-"}</TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
+                      {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "-"}
                     </TableCell>
                     <TableCell>
                       <Select

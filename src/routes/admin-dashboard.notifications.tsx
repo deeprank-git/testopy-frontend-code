@@ -422,7 +422,7 @@ function NotificationsPage() {
                           })}
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-right tabular-nums text-muted-foreground">
-                          {n.audience === "all" ? `Read by ${n.readCount ?? 0}` : "—"}
+                          {n.audience === "all" ? `Read by ${n.readCount ?? 0}` : "-"}
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>

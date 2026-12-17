@@ -246,7 +246,7 @@ function CurrentAffairsPage() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{c.category || "—"}</TableCell>
+                    <TableCell className="text-muted-foreground">{c.category || "-"}</TableCell>
                     <TableCell className="whitespace-nowrap tabular-nums">
                       {new Date(c.date).toLocaleDateString()}
                     </TableCell>

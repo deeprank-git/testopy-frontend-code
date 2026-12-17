@@ -129,7 +129,7 @@ export function AvatarGalleryDialog({
   const choose = () => {
     onAvatarSelected(selected);
     onOpenChange(false);
-    toast("Avatar selected — press Save Changes to keep it");
+    toast("Avatar selected - press Save Changes to keep it");
   };
 
   return (
@@ -231,7 +231,7 @@ export function AvatarGalleryDialog({
                   if (file) {
                     onPhotoSelected(file);
                     onOpenChange(false);
-                    toast("Photo added — press Save Changes to keep it");
+                    toast("Photo added - press Save Changes to keep it");
                   }
                 }}
               />

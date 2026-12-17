@@ -417,7 +417,7 @@ function RunLogDialog({
     <Dialog open={!!runId} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{script?.name ?? "Script"} — log</DialogTitle>
+          <DialogTitle>{script?.name ?? "Script"} - log</DialogTitle>
           <DialogDescription asChild>
             <div className="flex flex-wrap items-center gap-2">
               {run && (
@@ -494,7 +494,7 @@ function CronLogDialog({ script, onClose }: { script: AdminScript | null; onClos
     <Dialog open={!!script} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{script?.name ?? "Script"} — scheduled job log</DialogTitle>
+          <DialogTitle>{script?.name ?? "Script"} - scheduled job log</DialogTitle>
           <DialogDescription asChild>
             <div className="flex flex-wrap items-center gap-2">
               <span>Output of the server's daily automatic run, newest at the bottom.</span>

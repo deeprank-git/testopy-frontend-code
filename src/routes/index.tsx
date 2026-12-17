@@ -125,11 +125,11 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) =>
     withCanonical("/", {
       meta: seoMeta(loaderData, {
-        title: "Testopy — Your Journey to a Government Job Starts Here",
+        title: "Testopy - Your Journey to a Government Job Starts Here",
         description:
           "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
         og: {
-          title: "Testopy — Prepare. Practice. Succeed.",
+          title: "Testopy - Prepare. Practice. Succeed.",
           description: "Prepare with mock tests, previous year papers, current affairs and analytics.",
         },
       }),

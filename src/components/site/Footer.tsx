@@ -94,7 +94,7 @@ export function Footer() {
           <div className="max-w-sm">
             <Logo size="h-10" boxClassName="justify-start" />
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-              Testopy helps government job aspirants prepare smarter — free mock tests, previous
+              Testopy helps government job aspirants prepare smarter - free mock tests, previous
               year papers, daily current affairs, study material and typing practice, all in one
               place.
             </p>

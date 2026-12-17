@@ -24,7 +24,7 @@ export const Route = createFileRoute("/admin-dashboard/seo")({
 });
 
 // Shown when a field is left empty (the texts in __root.tsx / index.tsx).
-const DEFAULT_TITLE = "Testopy — Your Journey to a Government Job Starts Here";
+const DEFAULT_TITLE = "Testopy - Your Journey to a Government Job Starts Here";
 const DEFAULT_DESCRIPTION =
   "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.";
 
@@ -46,7 +46,7 @@ function Counter({ length, hint }: { length: number; hint: number }) {
   return (
     <span className={over ? "text-amber-600" : "text-muted-foreground"}>
       {length}/{hint}
-      {over && " — may be cut off in search results"}
+      {over && " - may be cut off in search results"}
     </span>
   );
 }
@@ -77,7 +77,7 @@ function SeoPage() {
       const url = unwrapItem<{ url?: string }>(res)?.url;
       if (!url) return toast.error("Upload finished but no image URL came back");
       setForm((f) => ({ ...f, ogImage: url }));
-      toast.success("Image uploaded — click Save to use it");
+      toast.success("Image uploaded - click Save to use it");
     },
     onError: (err: { response?: { data?: { message?: string } } }) =>
       toast.error(err?.response?.data?.message ?? "Image upload failed"),

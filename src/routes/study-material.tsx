@@ -51,13 +51,13 @@ export const Route = createFileRoute("/study-material")({
   head: () =>
     withCanonical("/study-material", {
       meta: [
-        { title: "Free Study Material — Previous Papers, Mock Tests & Notes | Testopy" },
+        { title: "Free Study Material - Previous Papers, Mock Tests & Notes | Testopy" },
         {
           name: "description",
           content:
             "Download free study material for SSC, Banking, Railway, WBPSC, Police and other government exams: previous year papers, mock tests, GK and current affairs in English, Hindi and Bengali.",
         },
-        { property: "og:title", content: "Study Material — Testopy" },
+        { property: "og:title", content: "Study Material - Testopy" },
         { property: "og:description", content: "Free study material for competitive exams." },
       ],
     }),
@@ -134,7 +134,7 @@ function PdfsPage() {
               <h1 className="type-display-lg mt-3">Study material, beautifully organised.</h1>
               <p className="mt-3 max-w-lg text-muted-foreground">
                 Previous year papers, practice sets, notes and syllabus PDFs in English, Hindi and
-                Bengali — preview online or download free.
+                Bengali - preview online or download free.
               </p>
             </div>
             <div className="flex flex-col gap-2.5">

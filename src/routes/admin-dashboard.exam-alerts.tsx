@@ -247,7 +247,7 @@ function ExamAlertsAdminPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {a.category?.name ?? "—"}
+                        {a.category?.name ?? "-"}
                       </TableCell>
                       <TableCell>
                         {a.link ? (
@@ -263,7 +263,7 @@ function ExamAlertsAdminPage() {
                             )}
                           </AppLink>
                         ) : (
-                          <span className="text-muted-foreground">—</span>
+                          <span className="text-muted-foreground">-</span>
                         )}
                       </TableCell>
                       <TableCell>
