@@ -37,6 +37,8 @@ export type TestSeriesInput = {
   examDetails?: ExamDetails;
   order?: number;
   imageFile?: File | null;
+  /** Clears the series' own logo, so it shows its category's (ignored with imageFile). */
+  removeImage?: boolean;
   notificationPdfFile?: File | null;
 };
 
