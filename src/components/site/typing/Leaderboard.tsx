@@ -48,7 +48,7 @@ export function Leaderboard({
           </p>
         ) : data.length === 0 ? (
           <p className="py-4 text-center text-sm text-muted-foreground">
-            No one yet — log in and be the first on the leaderboard.
+            No one yet - log in and be the first on the leaderboard.
           </p>
         ) : (
           <ol className="divide-y">

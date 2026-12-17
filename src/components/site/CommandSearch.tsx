@@ -45,8 +45,8 @@ const QUICK: { label: string; hint: string; icon: LucideIcon; to: string }[] = [
     icon: Newspaper,
     to: "/current-affairs",
   },
-  { label: "Study material", hint: "Papers, notes and PDFs", icon: FileText, to: "/pdfs" },
-  { label: "Typing tests", hint: "English, Hindi and Bengali", icon: Keyboard, to: "/typing" },
+  { label: "Study material", hint: "Papers, notes and PDFs", icon: FileText, to: "/study-material" },
+  { label: "Typing tests", hint: "English, Hindi and Bengali", icon: Keyboard, to: "/typing-test" },
   {
     label: "Mock tests",
     hint: "Full-length practice tests",
@@ -55,10 +55,46 @@ const QUICK: { label: string; hint: string; icon: LucideIcon; to: string }[] = [
   },
 ];
 
-const ITEM =
+export const ITEM =
   "flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none data-[selected=true]:bg-primary-soft data-[selected=true]:text-foreground";
-const GROUP =
+export const GROUP =
   "px-2 pb-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted-foreground";
+
+/**
+ * The search pill in the dashboard top bar (and an icon button on small
+ * screens). Shared by the student dashboard and the admin panel.
+ */
+export function SearchTrigger({
+  onOpen,
+  label = "Search exams, tests, current affairs…",
+}: {
+  onOpen: () => void;
+  label?: string;
+}) {
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="hidden h-10 max-w-md flex-1 items-center gap-2 rounded-full border border-border bg-muted/50 px-4 text-sm text-muted-foreground transition hover:border-primary/40 hover:text-foreground md:flex"
+      >
+        <Search className="h-4 w-4" />
+        <span className="flex-1 text-left">{label}</span>
+        <kbd className="rounded-md border border-border bg-background px-1.5 py-0.5 text-[10.5px] font-semibold">
+          ⌘K
+        </kbd>
+      </button>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label="Search"
+        className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted md:hidden"
+      >
+        <Search className="h-5 w-5" />
+      </button>
+    </>
+  );
+}
 
 export function useSearchHotkey(setOpen: (fn: (v: boolean) => boolean) => void) {
   useEffect(() => {

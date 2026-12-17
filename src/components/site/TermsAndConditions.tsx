@@ -66,8 +66,8 @@ const SECTIONS = [
     content: (
       <>
         <p className="mb-3">
-          All content on Testopy — including but not limited to mock test questions, previous year paper
-          compilations, current affairs articles, explanations, graphics, and software — is owned by or
+          All content on Testopy - including but not limited to mock test questions, previous year paper
+          compilations, current affairs articles, explanations, graphics, and software - is owned by or
           licensed to Testopy and is protected by applicable intellectual property laws.
         </p>
         <p>
@@ -113,8 +113,8 @@ const SECTIONS = [
     content: (
       <p>
         To the fullest extent permitted by law, Testopy and its directors, employees, and affiliates shall
-        not be liable for any indirect, incidental, special, consequential, or punitive damages — including
-        loss of data, revenue, or exam performance — arising out of or in connection with your use of the
+        not be liable for any indirect, incidental, special, consequential, or punitive damages - including
+        loss of data, revenue, or exam performance - arising out of or in connection with your use of the
         Platform, even if we have been advised of the possibility of such damages. Our total liability for
         any claim shall not exceed the amount you paid to us in the 12 months preceding the claim.
       </p>

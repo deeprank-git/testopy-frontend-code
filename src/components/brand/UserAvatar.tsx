@@ -21,8 +21,11 @@ export function UserAvatar({
   ring?: boolean;
   eager?: boolean;
 }) {
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const photo = user?.profilePicture && !photoFailed ? resolveMediaUrl(user.profilePicture) : null;
+  // Remember which URL failed, not just that one did: a newly uploaded photo
+  // has a new URL and must get its own chance to load without a refresh.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const url = user?.profilePicture ? resolveMediaUrl(user.profilePicture) : null;
+  const photo = url && url !== failedUrl ? url : null;
   const avatar = resolveAvatar(user);
   const label = user?.name ? `${user.name}'s profile picture` : "Profile picture";
 
@@ -41,7 +44,7 @@ export function UserAvatar({
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setPhotoFailed(true)}
+          onError={() => setFailedUrl(photo)}
           className="h-full w-full object-cover"
         />
       ) : (

@@ -41,11 +41,11 @@ import {
   type TypingAttempt,
   type TypingTest,
 } from "@/lib/typing/types";
-import type { ApiError } from "@/lib/pdfs";
+import type { ApiError } from "@/lib/study-material";
 import { getTypingTest, startTypingAttempt, submitTypingAttempt } from "@/services/typingService";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_authenticated/dashboard/typing_/$slug_/test")({
+export const Route = createFileRoute("/_authenticated/dashboard/typing-test_/$slug_/test")({
   // Login is enforced by the _authenticated layout; guests log in and land back here.
   head: () => ({
     meta: [{ title: "Typing Test | Testopy" }, { name: "robots", content: "noindex" }],
@@ -70,17 +70,17 @@ function TypingTestPage() {
   const notFound = (error as ApiError | null)?.response?.status === 404;
 
   useEffect(() => {
-    if (test?.title) document.title = `${test.title} — Test | Testopy`;
+    if (test?.title) document.title = `${test.title} - Test | Testopy`;
   }, [test?.title]);
 
   return (
     <div className="mx-auto max-w-5xl pb-16">
       <Breadcrumbs
         items={[
-          { label: "Typing Tests", to: "/dashboard/typing" },
+          { label: "Typing Tests", to: "/dashboard/typing-test" },
           {
             label: test?.title ?? "Test",
-            to: test ? `/dashboard/typing/${encodeURIComponent(test.slug)}` : undefined,
+            to: test ? `/dashboard/typing-test/${encodeURIComponent(test.slug)}` : undefined,
           },
           { label: "Test" },
         ]}
@@ -89,7 +89,7 @@ function TypingTestPage() {
         <div className="mt-8">
           <NotFoundState
             what="Typing test"
-            backHref="/dashboard/typing"
+            backHref="/dashboard/typing-test"
             backLabel="Back to typing tests"
           />
         </div>
@@ -180,7 +180,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
       setPhase("failed");
       toast.error(
         (err as ApiError)?.response?.data?.message ??
-          "Couldn't submit. Your typing is kept — try again.",
+          "Couldn't submit. Your typing is kept - try again.",
       );
     }
   }, [queryClient, test.slug]);
@@ -217,7 +217,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
           test={{ ...test, slug: test.slug }}
           isGuest={!user}
           onRetry={onRetry}
-          allTestsTo="/dashboard/typing"
+          allTestsTo="/dashboard/typing-test"
         />
       </div>
     );
@@ -235,7 +235,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
         </p>
         <div className="mt-4 flex gap-2">
           <Button variant="outline" asChild>
-            <Link to="/dashboard/typing/$slug" params={{ slug: test.slug }}>
+            <Link to="/dashboard/typing-test/$slug" params={{ slug: test.slug }}>
               <ArrowLeft className="mr-1 h-4 w-4" /> Back
             </Link>
           </Button>
@@ -369,7 +369,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
         </Card>
         {phase === "ready" && (
           <p className="mt-2 text-xs text-muted-foreground">
-            Click the passage and start typing — the timer starts with your first key.
+            Click the passage and start typing - the timer starts with your first key.
             {converted && " Keep your computer on English (US) input."}
           </p>
         )}

@@ -8,6 +8,8 @@ export async function getCurrentAffairs(params?: {
   limit?: number;
   isPublished?: boolean;
   fields?: "summary";
+  /** Paged results (admin list): the response adds total, page and pages. */
+  page?: number;
 }) {
   const res = await axiosClient.get("/current-affairs", { params });
   return res.data;

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/about-us")({
   head: () =>
     withCanonical("/about-us", {
       meta: [
-        { title: "About Us — Testopy" },
+        { title: "About Us - Testopy" },
         { name: "description", content: DESCRIPTION },
         { property: "og:title", content: "About Testopy" },
         {
@@ -500,7 +500,7 @@ function FounderMessage() {
           <blockquote className="mt-2 space-y-5 text-pretty text-xl font-medium leading-relaxed tracking-tight text-foreground md:text-[1.6rem] md:leading-[1.5]">
             <p>
               When I was preparing for government exams, I struggled to find a single platform that
-              offered quality content, realistic mock tests, and actionable performance insights —
+              offered quality content, realistic mock tests, and actionable performance insights -
               all in one place. That struggle became the seed of Testopy.
             </p>
             <p>

@@ -18,7 +18,7 @@ export function Logo({
   boxClassName?: string;
   /** Where the logo links to. Public pages use "/"; in-app contexts (sidebar) should
       link straight to "/dashboard" to skip the "/" -> "/dashboard" redirect. */
-  to?: "/" | "/dashboard";
+  to?: "/" | "/dashboard" | "/admin-dashboard";
 }) {
   // Admin Settings → Logo URL replaces the built-in logo once it's set.
   const { data } = useQuery({ queryKey: ["site-settings"], queryFn: getSettings, staleTime: 5 * 60 * 1000 });

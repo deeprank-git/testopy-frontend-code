@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ProfileAvatar } from "@/components/site/profile/AvatarPicker";
+import { ChangePasswordForm } from "@/components/site/profile/ChangePasswordForm";
 import { GENDER_OPTIONS, isGender } from "@/lib/avatars";
 import {
   Dialog,
@@ -70,7 +71,9 @@ type ProfileState = {
 function ProfilePage() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ProfileState>({});
+  // Picture changes wait for Save Changes: at most one of these is set.
   const [pictureFile, setPictureFile] = useState<File | null>(null);
+  const [pendingAvatar, setPendingAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>("Profile Information");
@@ -135,11 +138,13 @@ function ProfilePage() {
         city: profile.city,
         gender: isGender(profile.gender) ? profile.gender : undefined,
         profilePicture: pictureFile ?? undefined,
+        avatar: pendingAvatar ?? undefined,
       });
       const updated = unwrapItem<any>(res);
       if (updated) {
         setProfile((p) => ({ ...p, ...updated }));
         setPictureFile(null);
+        setPendingAvatar(null);
         const token = getToken();
         const current = getUser();
         if (token && current) {
@@ -221,10 +226,14 @@ function ProfilePage() {
                     <ProfileAvatar
                       user={profile}
                       pendingPhoto={pictureFile}
-                      onPhotoSelected={setPictureFile}
-                      onSaved={(updated) => {
+                      onPhotoSelected={(file) => {
+                        setPictureFile(file);
+                        setPendingAvatar(null);
+                      }}
+                      pendingAvatar={pendingAvatar}
+                      onAvatarSelected={(id) => {
+                        setPendingAvatar(id);
                         setPictureFile(null);
-                        setProfile((p) => ({ ...p, ...updated }));
                       }}
                     />
                   )}
@@ -614,52 +623,6 @@ function DeleteAccountForm({ onClose, onDeleted }: { onClose: () => void; onDele
         </Button>
       </DialogFooter>
     </form>
-  );
-}
-
-function ChangePasswordForm({ onClose }: { onClose: () => void }) {
-  const [currentPwd, setCurrentPwd] = useState("");
-  const [pwd, setPwd] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [busy, setBusy] = useState(false);
-  const canSubmit = !busy && currentPwd && pwd.length >= 6 && pwd === confirm;
-  return (
-    <div className="space-y-3">
-      <div>
-        <Label className="text-xs">Current Password</Label>
-        <Input type="password" value={currentPwd} onChange={(e) => setCurrentPwd(e.target.value)} />
-      </div>
-      <div>
-        <Label className="text-xs">New Password</Label>
-        <Input type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} />
-      </div>
-      <div>
-        <Label className="text-xs">Confirm Password</Label>
-        <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-      </div>
-      <DialogFooter>
-        <Button variant="outline" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button
-          disabled={!canSubmit}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await userService.updateMe({ password: pwd, currentPassword: currentPwd });
-              toast.success("Password updated");
-              onClose();
-            } catch (err: any) {
-              toast.error(err?.response?.data?.message ?? "Could not update password");
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          Update Password
-        </Button>
-      </DialogFooter>
-    </div>
   );
 }
 

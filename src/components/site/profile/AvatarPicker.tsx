@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, Loader2, Upload } from "lucide-react";
+import { Camera, Check, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -12,47 +12,34 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/brand/UserAvatar";
-import {
-  AVATARS,
-  AVATAR_LABELS,
-  avatarUrl,
-  isGender,
-  resolveAvatar,
-  type AvatarUser,
-  type Gender,
-} from "@/lib/avatars";
-import { updateStoredUser } from "@/lib/auth-store";
-import * as userService from "@/services/userService";
-import { unwrapItem } from "@/lib/api-unwrap";
+import { UploadInfo } from "@/components/site/UploadInfo";
+import { AVATARS, AVATAR_LABELS, avatarUrl, resolveAvatar, type AvatarUser } from "@/lib/avatars";
 
 type PickerUser = AvatarUser & { name?: string | null; profilePicture?: string | null };
 
-const COLLECTION_LABEL: Record<Gender, string> = {
-  male: "Male",
-  female: "Female",
-  unspecified: "Neutral",
-};
+const AVATAR_NAME: Record<string, string> = { m00: "Male", f00: "Female" };
 
 /**
  * The avatar on a profile page with its camera button. The button opens the
- * gallery; the choice is saved to the account straight away (PUT /users/me)
- * and pushed into the stored session so every header updates immediately.
- *
- * `pendingPhoto` is an uploaded file not saved yet — the page's own Save
- * button sends it, as before.
+ * gallery. Nothing is saved from here: a chosen avatar (`pendingAvatar`) or
+ * uploaded photo (`pendingPhoto`) is only previewed until the page's own
+ * Save Changes button sends it (PUT /users/me). Choosing one clears the
+ * other, so the page holds at most one pending change.
  */
 export function ProfileAvatar({
   user,
   pendingPhoto,
   onPhotoSelected,
-  onSaved,
+  pendingAvatar,
+  onAvatarSelected,
   size = "lg",
   disabled,
 }: {
   user: PickerUser;
   pendingPhoto?: File | null;
   onPhotoSelected?: (file: File) => void;
-  onSaved: (updated: Record<string, unknown>) => void;
+  pendingAvatar?: string | null;
+  onAvatarSelected: (id: string) => void;
   size?: "md" | "lg";
   disabled?: boolean;
 }) {
@@ -66,6 +53,11 @@ export function ProfileAvatar({
     setPreviewUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [pendingPhoto]);
+
+  // What the account will look like once saved.
+  const shown: PickerUser = pendingAvatar
+    ? { ...user, avatar: pendingAvatar, profilePicture: "" }
+    : user;
 
   const box = size === "lg" ? "h-28 w-28" : "h-16 w-16";
   return (
@@ -81,7 +73,7 @@ export function ProfileAvatar({
           />
         </span>
       ) : (
-        <UserAvatar user={user} className={cn(box, "ring-4 shadow-card")} eager />
+        <UserAvatar user={shown} className={cn(box, "ring-4 shadow-card")} eager />
       )}
       <button
         type="button"
@@ -98,8 +90,9 @@ export function ProfileAvatar({
       <AvatarGalleryDialog
         open={open}
         onOpenChange={setOpen}
-        user={user}
-        onSaved={onSaved}
+        current={resolveAvatar(shown)}
+        hasPhoto={!!pendingPhoto || !!shown.profilePicture}
+        onAvatarSelected={onAvatarSelected}
         onPhotoSelected={onPhotoSelected}
       />
     </div>
@@ -109,62 +102,38 @@ export function ProfileAvatar({
 export function AvatarGalleryDialog({
   open,
   onOpenChange,
-  user,
-  onSaved,
+  current,
+  hasPhoto,
+  onAvatarSelected,
   onPhotoSelected,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  user: PickerUser;
-  onSaved: (updated: Record<string, unknown>) => void;
+  /** The avatar shown now (saved or pending). */
+  current: string;
+  /** An uploaded photo (saved or pending) is shown instead of the avatar. */
+  hasPhoto: boolean;
+  onAvatarSelected: (id: string) => void;
   onPhotoSelected?: (file: File) => void;
 }) {
-  const own: Gender = isGender(user.gender) ? user.gender : "unspecified";
-  const current = resolveAvatar(user);
-  const hasPhoto = !!user.profilePicture;
-  const [tab, setTab] = useState<Gender>(own);
   const [selected, setSelected] = useState(current);
-  const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Start from the user's own collection and current avatar each time it opens.
+  // Start from the current avatar each time it opens.
   useEffect(() => {
-    if (open) {
-      setTab(own);
-      setSelected(current);
-    }
-  }, [open, own, current]);
+    if (open) setSelected(current);
+  }, [open, current]);
 
-  // Own collection first, then neutral, then the other one.
-  const tabs: Gender[] = [
-    own,
-    ...(["unspecified", "male", "female"] as Gender[]).filter((g) => g !== own),
-  ];
   const unchanged = selected === current && !hasPhoto;
 
-  const save = async () => {
-    setSaving(true);
-    try {
-      const res = await userService.updateMe({ avatar: selected });
-      const updated = unwrapItem<Record<string, unknown>>(res) ?? {};
-      updateStoredUser({
-        avatar: (updated.avatar as string) ?? selected,
-        profilePicture: (updated.profilePicture as string) ?? "",
-      });
-      onSaved(updated);
-      toast.success("Avatar updated");
-      onOpenChange(false);
-    } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })?.response?.data
-        ?.message;
-      toast.error(message ?? "Could not update your avatar");
-    } finally {
-      setSaving(false);
-    }
+  const choose = () => {
+    onAvatarSelected(selected);
+    onOpenChange(false);
+    toast("Avatar selected - press Save Changes to keep it");
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden p-0 sm:max-w-[560px]">
         <DialogHeader className="border-b border-border px-5 pb-4 pt-5 text-left sm:px-6">
           <div className="flex items-center gap-3.5">
@@ -188,38 +157,11 @@ export function AvatarGalleryDialog({
 
         <div className="overflow-y-auto px-5 py-4 sm:px-6">
           <div
-            role="tablist"
-            aria-label="Avatar collections"
-            className="mb-4 inline-flex rounded-xl bg-muted p-1"
-          >
-            {tabs.map((g) => (
-              <button
-                key={g}
-                type="button"
-                role="tab"
-                aria-selected={tab === g}
-                onClick={() => setTab(g)}
-                className={cn(
-                  "rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition",
-                  tab === g
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {COLLECTION_LABEL[g]}
-                {g === own && own !== "unspecified" && (
-                  <span className="sr-only"> (your collection)</span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          <div
             role="radiogroup"
-            aria-label={`${COLLECTION_LABEL[tab]} avatars`}
-            className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3"
+            aria-label="Avatars"
+            className="mx-auto grid max-w-[320px] grid-cols-2 gap-6 py-2"
           >
-            {AVATARS[tab].map((id) => {
+            {AVATARS.map((id) => {
               const active = selected === id;
               return (
                 <button
@@ -230,28 +172,39 @@ export function AvatarGalleryDialog({
                   aria-label={AVATAR_LABELS[id]}
                   title={AVATAR_LABELS[id]}
                   onClick={() => setSelected(id)}
-                  className={cn(
-                    "group relative aspect-square rounded-full p-[3px] outline-none transition focus-visible:ring-4 focus-visible:ring-primary/25",
-                    active
-                      ? "bg-linear-to-br from-primary via-brand-lilac to-[#2563eb]"
-                      : "bg-transparent hover:bg-[#e9e3ff]",
-                  )}
+                  className="group flex flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-primary/25"
                 >
-                  <img
-                    src={avatarUrl(id)}
-                    alt=""
-                    width={96}
-                    height={96}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    className="h-full w-full rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#efe9ff_45%,#dfe7ff_100%)] ring-2 ring-white transition-transform duration-200 group-hover:scale-[1.04]"
-                  />
-                  {active && (
-                    <span className="absolute -right-0.5 -top-0.5 grid h-5 w-5 place-items-center rounded-full bg-primary text-white ring-2 ring-card">
-                      <Check className="h-3 w-3" strokeWidth={3} />
-                    </span>
-                  )}
+                  <span
+                    className={cn(
+                      "relative block aspect-square w-full rounded-full p-1 transition",
+                      active
+                        ? "bg-linear-to-br from-primary via-brand-lilac to-[#2563eb]"
+                        : "bg-transparent group-hover:bg-[#e9e3ff]",
+                    )}
+                  >
+                    <img
+                      src={avatarUrl(id)}
+                      alt=""
+                      width={192}
+                      height={192}
+                      decoding="async"
+                      draggable={false}
+                      className="h-full w-full rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#efe9ff_45%,#dfe7ff_100%)] ring-2 ring-white transition-transform duration-200 group-hover:scale-[1.03]"
+                    />
+                    {active && (
+                      <span className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-primary text-white ring-2 ring-card">
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-[13px] font-medium",
+                      active ? "text-foreground" : "text-muted-foreground",
+                    )}
+                  >
+                    {AVATAR_NAME[id]}
+                  </span>
                 </button>
               );
             })}
@@ -278,34 +231,30 @@ export function AvatarGalleryDialog({
                   if (file) {
                     onPhotoSelected(file);
                     onOpenChange(false);
-                    toast("Photo added — press Save Changes to keep it");
+                    toast("Photo added - press Save Changes to keep it");
                   }
                 }}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => fileRef.current?.click()}
-                disabled={saving}
-              >
-                <Upload className="h-4 w-4" /> Upload photo
-              </Button>
+              <span className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <Upload className="h-4 w-4" /> Upload photo
+                </Button>
+                <UploadInfo spec="profilePhoto" />
+              </span>
             </>
           ) : (
             <span />
           )}
           <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={saving}
-            >
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="button" onClick={save} disabled={saving || unchanged}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="button" onClick={choose} disabled={unchanged}>
               Use this avatar
             </Button>
           </div>

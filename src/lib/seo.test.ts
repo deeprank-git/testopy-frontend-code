@@ -34,12 +34,12 @@ describe("sitemapXml", () => {
   it("writes absolute, escaped URLs with optional lastmod", () => {
     const xml = sitemapXml("https://testopy.com", [
       { path: "/" },
-      { path: "/pdfs/a&b", lastmod: "2026-12-01T10:00:00.000Z" },
+      { path: "/study-material/a&b", lastmod: "2026-12-01T10:00:00.000Z" },
     ]);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     expect(xml).toContain("<loc>https://testopy.com/</loc>");
     expect(xml).toContain(
-      "<loc>https://testopy.com/pdfs/a&amp;b</loc><lastmod>2026-12-01</lastmod>",
+      "<loc>https://testopy.com/study-material/a&amp;b</loc><lastmod>2026-12-01</lastmod>",
     );
   });
 });
@@ -74,13 +74,13 @@ describe("collectSitemapEntries", () => {
     );
     const paths = entries.map((e) => e.path);
     expect(paths).toEqual(
-      expect.arrayContaining(["/", "/exams", "/pdfs", "/about-us", "/pages/privacy-policy"]),
+      expect.arrayContaining(["/", "/exams", "/study-material", "/about-us", "/pages/privacy-policy"]),
     );
     expect(paths).toEqual(
       expect.arrayContaining([
         "/exams/s1",
-        "/pdfs/cgl-paper",
-        "/typing/ssc-english",
+        "/study-material/cgl-paper",
+        "/typing-test/ssc-english",
         "/current-affairs/a1",
         "/exam-info/ssc-cgl-result-6a87506728f2f81710d4187b",
       ]),
@@ -101,10 +101,10 @@ describe("collectSitemapEntries", () => {
       }
       return { data: [] };
     });
-    expect(entries.filter((e) => e.path.startsWith("/pdfs/")).map((e) => e.path)).toEqual([
-      "/pdfs/p1",
-      "/pdfs/p2",
-      "/pdfs/p3",
+    expect(entries.filter((e) => e.path.startsWith("/study-material/")).map((e) => e.path)).toEqual([
+      "/study-material/p1",
+      "/study-material/p2",
+      "/study-material/p3",
     ]);
   });
 

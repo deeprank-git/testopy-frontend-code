@@ -28,7 +28,7 @@ const SECTIONS = [
         <li>To provide, operate, and improve our mock tests, question banks, and analytics features.</li>
         <li>To personalise your study experience and recommend relevant exams or content.</li>
         <li>To send transactional emails such as account verification, password reset, and test results.</li>
-        <li>To send promotional communications about new features or exams — you may opt out at any time.</li>
+        <li>To send promotional communications about new features or exams - you may opt out at any time.</li>
         <li>To monitor platform security, detect fraud, and enforce our Terms of Service.</li>
         <li>To comply with legal obligations.</li>
       </ul>
@@ -78,7 +78,7 @@ const SECTIONS = [
         <p className="mb-3">We implement industry-standard security measures including:</p>
         <ul className="space-y-2">
           <li>HTTPS encryption for all data in transit.</li>
-          <li>Hashed and salted password storage — passwords are never stored in plain text.</li>
+          <li>Hashed and salted password storage - passwords are never stored in plain text.</li>
           <li>Access controls ensuring staff can only access data necessary for their role.</li>
           <li>Regular security reviews of our infrastructure.</li>
         </ul>

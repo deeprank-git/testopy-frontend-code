@@ -9,10 +9,10 @@ import { NotFoundState } from "@/components/admin/NotFoundState";
 import { ResultView } from "@/components/site/typing/ResultView";
 import { useAuth } from "@/hooks/use-auth";
 import { testOf } from "@/lib/typing/types";
-import type { ApiError } from "@/lib/pdfs";
+import type { ApiError } from "@/lib/study-material";
 import { getTypingAttempt } from "@/services/typingService";
 
-export const Route = createFileRoute("/typing_/result/$attemptId")({
+export const Route = createFileRoute("/typing-test_/result/$attemptId")({
   head: () => ({
     meta: [{ title: "Typing Test Result | Testopy" }, { name: "robots", content: "noindex" }],
   }),
@@ -39,11 +39,11 @@ function TypingResultPage() {
     <SiteShell>
       <div className="container mx-auto max-w-5xl px-4 pb-16 pt-6 lg:px-6">
         <Breadcrumbs
-          items={[{ label: "Typing Test", to: "/typing" }, { label: test?.title ?? "Result" }]}
+          items={[{ label: "Typing Test", to: "/typing-test" }, { label: test?.title ?? "Result" }]}
         />
         {status === 404 || status === 403 || (attempt && attempt.status !== "submitted") ? (
           <div className="mt-8">
-            <NotFoundState what="Result" backHref="/typing" backLabel="Back to typing tests" />
+            <NotFoundState what="Result" backHref="/typing-test" backLabel="Back to typing tests" />
           </div>
         ) : error ? (
           <Card className="mt-8 p-10 text-center">

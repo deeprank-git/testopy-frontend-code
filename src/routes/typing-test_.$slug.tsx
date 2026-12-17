@@ -4,7 +4,7 @@ import { TypingDetails } from "@/components/site/typing/TypingDetails";
 import { typingTestQuery } from "@/lib/typing/queries";
 import { loadHeadData, pageHead, typingSeo } from "@/lib/page-meta";
 
-export const Route = createFileRoute("/typing_/$slug")({
+export const Route = createFileRoute("/typing-test_/$slug")({
   // Loads the test into the query cache for the page below, and builds the
   // page title from it (lib/page-meta.ts).
   loader: ({ params, context: { queryClient } }) =>
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/typing_/$slug")({
         ...typingTestQuery(params.slug),
         revalidateIfStale: true,
       });
-      return test ? typingSeo(test, `/typing/${params.slug}`) : null;
+      return test ? typingSeo(test, `/typing-test/${params.slug}`) : null;
     }),
   head: ({ loaderData, params }) =>
     pageHead({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/typing_/$slug")({
         title: "Typing Test",
         description: "Free online typing test with exam-style scoring on Testopy.",
       }),
-      path: `/typing/${params.slug}`,
+      path: `/typing-test/${params.slug}`,
       noindex: loaderData?.notFound,
     }),
   component: TypingDetailPage,

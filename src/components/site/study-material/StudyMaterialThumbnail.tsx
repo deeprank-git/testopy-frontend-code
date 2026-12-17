@@ -8,7 +8,7 @@ import { resolveMediaUrl } from "@/services/mediaService";
  * with a PDF icon and the category name, so cards never show a broken image.
  * The caller sets the size/aspect via `className`.
  */
-export function PdfThumbnail({
+export function StudyMaterialThumbnail({
   thumbnail,
   title,
   categoryName,

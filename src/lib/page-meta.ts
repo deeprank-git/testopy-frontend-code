@@ -91,7 +91,7 @@ export const jsonLdScripts = (items: JsonLd[]) =>
   }));
 
 // Formats every sharing app displays (WebP and SVG are not shown by some).
-const SHAREABLE_IMAGE = /\.(png|jpe?g|gif)(\?|#|$)/i;
+export const SHAREABLE_IMAGE = /\.(png|jpe?g|gif)(\?|#|$)/i;
 
 /**
  * head() result for one page. Without an image, or with one in another format,
@@ -269,7 +269,7 @@ export function pdfSeo(pdf: Doc, path?: string): SeoInfo {
       plainExcerpt(field(pdf, "description")) ||
       `Download ${title} free: study material for government exams on Testopy.`,
     image: media(field(pdf, "thumbnail")),
-    jsonLd: crumbs({ name: "Study Material", path: "/pdfs" }, title, path),
+    jsonLd: crumbs({ name: "Study Material", path: "/study-material" }, title, path),
   };
 }
 
@@ -281,7 +281,7 @@ export function typingSeo(test: Doc, path?: string): SeoInfo {
       plainExcerpt(field(test, "description")) ||
       `Take the ${title} free online, with exam-style speed and accuracy scoring on Testopy.`,
     image: media(field(test, "thumbnail")),
-    jsonLd: crumbs({ name: "Typing Test", path: "/typing" }, title, path),
+    jsonLd: crumbs({ name: "Typing Test", path: "/typing-test" }, title, path),
   };
 }
 

@@ -11,7 +11,6 @@ import * as testAttemptService from "@/services/testAttemptService";
 import * as testService from "@/services/testService";
 import * as questionService from "@/services/questionService";
 import * as reportService from "@/services/reportService";
-import * as mediaService from "@/services/mediaService";
 import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
 import { isTestVisible } from "@/lib/publish";
 import { Logo } from "@/components/site/Logo";
@@ -25,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { seriesLogoUrl } from "@/lib/series-logo";
 
 export const Route = createFileRoute("/_authenticated/test/$testId")({
   component: TestEngine,
@@ -74,7 +74,7 @@ function TestEngine() {
   });
   const test = unwrapItem<any>(testRes);
   const sections: any[] = test?.sections ?? [];
-  const seriesLogoUrl = test?.testSeries?.image ? mediaService.resolveMediaUrl(test.testSeries.image) : undefined;
+  const logoUrl = seriesLogoUrl(test?.testSeries);
   // Backend documents that GET /tests/:id already 404s for a test that isn't
   // visible to the caller, but that hasn't held up in practice for a real
   // student session, so re-check here too — this test's own attempt-start
@@ -283,7 +283,7 @@ function TestEngine() {
     setReporting(true);
     try {
       await reportService.reportQuestion({ questionId: question._id, reason: reportReason });
-      toast.success("Thanks — we'll take a look at this question.");
+      toast.success("Thanks - we'll take a look at this question.");
       setReportOpen(false);
       setReportReason("");
     } catch (err: any) {
@@ -481,8 +481,8 @@ function TestEngine() {
           <div className="h-full bg-brand-green transition-[width] duration-300" style={{ width: `${progressPct}%` }} />
         </div>
         <div className="flex items-center gap-2 min-w-0">
-          {seriesLogoUrl ? (
-            <img src={seriesLogoUrl} alt="" className="h-8 w-8 rounded-md object-cover shrink-0" />
+          {logoUrl ? (
+            <img src={logoUrl} alt="" className="h-8 w-8 rounded-md object-cover shrink-0" />
           ) : (
             <span className="h-8 w-8 rounded-md bg-primary/10 text-primary grid place-items-center shrink-0">
               <FileText className="h-4 w-4" />
@@ -495,8 +495,8 @@ function TestEngine() {
         </div>
         <div className="flex items-center gap-4 text-xs text-muted-foreground ml-auto flex-wrap">
           <span className="flex items-center gap-1.5"><FileText className="h-3.5 w-3.5" /> {test?.totalQuestions ?? totalQuestions} Questions</span>
-          <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5" /> {test?.totalMarks ?? "—"} Marks</span>
-          <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {test?.duration ?? "—"} Minutes</span>
+          <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5" /> {test?.totalMarks ?? "-"} Marks</span>
+          <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {test?.duration ?? "-"} Minutes</span>
           {test?.negativeMarking && (
             <span className="flex items-center gap-1.5"><AlertTriangle className="h-3.5 w-3.5" /> +{Number(test?.negativeMarksPerQuestion ?? 0).toFixed(2)} Negative</span>
           )}
@@ -650,7 +650,7 @@ function TestEngine() {
                     per-section value is the section's configured duration
                     shown as a static initial allotment, not a live countdown.
                     Confirm with backend before treating it as authoritative. */}
-                <span className="text-right" title="Initial allotment from the section's duration field — not a live per-section timer">Time</span>
+                <span className="text-right" title="Initial allotment from the section's duration field - not a live per-section timer">Time</span>
               </div>
               <div className="space-y-2">
                 {sectionBuckets.map((b, i) => {

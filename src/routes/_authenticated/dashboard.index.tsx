@@ -34,9 +34,9 @@ import { TypingThumb } from "@/components/site/typing/TypingTestCard";
 import * as typingService from "@/services/typingService";
 import { LANGUAGE_LABELS, formatDuration } from "@/lib/typing/types";
 import { isPublishedVisible } from "@/lib/publish";
-import { PdfThumbnail } from "@/components/site/pdfs/PdfThumbnail";
-import * as pdfService from "@/services/pdfService";
-import { contentTypeLabel } from "@/lib/pdfs";
+import { StudyMaterialThumbnail } from "@/components/site/study-material/StudyMaterialThumbnail";
+import * as studyMaterialService from "@/services/studyMaterialService";
+import { contentTypeLabel } from "@/lib/study-material";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Dashboard,
@@ -178,7 +178,7 @@ function ScoreBars({ attempts }: { attempts: Attempt[] }) {
             to="/result/$attemptId"
             params={{ attemptId: a._id }}
             className="group relative flex h-full flex-1 flex-col justify-end"
-            title={`${a.test?.title ?? "Test"} — ${v}%`}
+            title={`${a.test?.title ?? "Test"} - ${v}%`}
           >
             <span className="mb-1 text-center text-[10px] font-semibold text-muted-foreground opacity-0 transition group-hover:opacity-100 tabular">
               {v}%
@@ -247,7 +247,7 @@ function Dashboard() {
   // Default sort is newest first.
   const { data: pdfRes } = useQuery({
     queryKey: ["dashboard-home-pdfs"],
-    queryFn: () => pdfService.listPdfs({}),
+    queryFn: () => studyMaterialService.listPdfs({}),
   });
   const studyMaterial = (pdfRes?.data ?? []).slice(0, 3);
 
@@ -293,7 +293,7 @@ function Dashboard() {
   const testedToday = activeDayKeys.has(todayKey);
   const plan = [
     { label: "Complete a mock test", done: testedToday, to: "/dashboard/mock-tests" as const },
-    { label: "Practise a typing passage", done: typedToday, to: "/dashboard/typing" as const },
+    { label: "Practise a typing passage", done: typedToday, to: "/dashboard/typing-test" as const },
     {
       label: "Read today's current affairs",
       done: readToday,
@@ -503,7 +503,7 @@ function Dashboard() {
           <h2 className="font-display text-lg font-bold">Recent activity</h2>
           {allAttempts.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
-              No attempts yet — your history will appear here.
+              No attempts yet - your history will appear here.
             </p>
           ) : (
             <ul className="mt-3 divide-y divide-border">
@@ -611,11 +611,11 @@ function Dashboard() {
 
       {/* Continue learning */}
       <section className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-3">
-        <MiniList title="Typing tests" icon={Keyboard} to="/dashboard/typing">
+        <MiniList title="Typing tests" icon={Keyboard} to="/dashboard/typing-test">
           {typingTests.map((t) => (
             <Link
               key={t._id}
-              to="/dashboard/typing/$slug"
+              to="/dashboard/typing-test/$slug"
               params={{ slug: t.slug }}
               className="group flex items-center gap-3"
             >
@@ -635,15 +635,15 @@ function Dashboard() {
             </Link>
           ))}
         </MiniList>
-        <MiniList title="Study material" icon={BookOpen} to="/pdfs">
+        <MiniList title="Study material" icon={BookOpen} to="/study-material">
           {studyMaterial.map((p) => (
             <Link
               key={p._id}
-              to="/pdfs/$slug"
+              to="/study-material/$slug"
               params={{ slug: p.slug }}
               className="group flex items-center gap-3"
             >
-              <PdfThumbnail
+              <StudyMaterialThumbnail
                 thumbnail={p.thumbnail}
                 title={p.title}
                 compact

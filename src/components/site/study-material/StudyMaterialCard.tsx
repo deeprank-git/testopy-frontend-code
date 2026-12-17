@@ -9,8 +9,8 @@ import {
   formatCount,
   languageLabel,
   type PdfItem,
-} from "@/lib/pdfs";
-import { pdfDownloadUrl } from "@/services/pdfService";
+} from "@/lib/study-material";
+import { pdfDownloadUrl } from "@/services/studyMaterialService";
 import { resolveMediaUrl } from "@/services/mediaService";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +53,7 @@ const DEFAULT_TONE = {
   cover: "from-slate-600 to-slate-800",
 };
 
-export function PdfCard({ pdf }: { pdf: PdfItem }) {
+export function StudyMaterialCard({ pdf }: { pdf: PdfItem }) {
   const tone = TYPE_TONES[pdf.contentType] ?? DEFAULT_TONE;
   const thumb = pdf.thumbnail ? resolveMediaUrl(pdf.thumbnail) : null;
   const meta = [
@@ -64,7 +64,7 @@ export function PdfCard({ pdf }: { pdf: PdfItem }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_12px_32px_-16px_rgb(112_71_245/0.35)] motion-reduce:transform-none">
       <Link
-        to="/pdfs/$slug"
+        to="/study-material/$slug"
         params={{ slug: pdf.slug }}
         className="relative block aspect-[16/9] overflow-hidden border-b border-border bg-white"
       >
@@ -112,7 +112,7 @@ export function PdfCard({ pdf }: { pdf: PdfItem }) {
           {pdf.subCategory && <span>· {pdf.subCategory}</span>}
         </div>
         <Link
-          to="/pdfs/$slug"
+          to="/study-material/$slug"
           params={{ slug: pdf.slug }}
           className="mt-1.5 font-display text-[17px] font-bold leading-snug line-clamp-2 hover:text-primary"
           title={pdf.title}
@@ -139,7 +139,7 @@ export function PdfCard({ pdf }: { pdf: PdfItem }) {
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button variant="outline" size="sm" className="rounded-full" asChild>
-            <Link to="/pdfs/$slug" params={{ slug: pdf.slug }}>
+            <Link to="/study-material/$slug" params={{ slug: pdf.slug }}>
               <Eye className="mr-1 h-4 w-4" /> Preview
             </Link>
           </Button>

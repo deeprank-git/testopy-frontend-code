@@ -22,12 +22,12 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
-import * as mediaService from "@/services/mediaService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries, seriesCategoryId, testSeriesIdOf } from "@/lib/categories";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seriesLogo, seriesLogoUrl } from "@/lib/series-logo";
 
 // Loaded by the route loader too, so the server sends the page filled in
 // (lib/page-meta.ts).
@@ -60,13 +60,13 @@ export const Route = createFileRoute("/exams")({
   head: () =>
     withCanonical("/exams", {
       meta: [
-        { title: "All Government Exams — Testopy" },
+        { title: "All Government Exams - Testopy" },
         {
           name: "description",
           content:
-            "Browse government exams across SSC, Banking, Railways, UPSC and more — free mock tests, previous year papers and exam details.",
+            "Browse government exams across SSC, Banking, Railways, UPSC and more - free mock tests, previous year papers and exam details.",
         },
-        { property: "og:title", content: "All Government Exams — Testopy" },
+        { property: "og:title", content: "All Government Exams - Testopy" },
         {
           property: "og:description",
           content: "Find the right exam, syllabus and free mock tests.",
@@ -271,7 +271,7 @@ function ExamsPage() {
                   className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur"
                 >
                   <dd className="font-display text-2xl font-extrabold tabular md:text-3xl">
-                    {isLoading ? "—" : s.value.toLocaleString("en-IN")}
+                    {isLoading ? "-" : s.value.toLocaleString("en-IN")}
                   </dd>
                   <dt className="text-xs text-muted-foreground">{s.label}</dt>
                 </div>
@@ -284,7 +284,7 @@ function ExamsPage() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search 1,500+ exams — e.g. SSC CGL, IBPS PO, RRB NTPC"
+              placeholder="Search 1,500+ exams - e.g. SSC CGL, IBPS PO, RRB NTPC"
               aria-label="Search exams"
               className="h-14 w-full rounded-2xl border border-border bg-card pl-13 pr-12 text-base shadow-card outline-none transition placeholder:text-muted-foreground focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
               style={{ paddingLeft: "3.25rem" }}
@@ -523,7 +523,7 @@ function examLink(s: Series, categoryName: string) {
     search: {
       name: s.name,
       category: categoryName || undefined,
-      image: s.image || undefined,
+      image: seriesLogo(s),
       description: s.description || undefined,
     },
   };
@@ -532,7 +532,7 @@ function examLink(s: Series, categoryName: string) {
 function ExamLogo({ s, className }: { s: Series; className?: string }) {
   return (
     <SmartImage
-      src={s.image ? mediaService.resolveMediaUrl(s.image) : null}
+      src={seriesLogoUrl(s) ?? null}
       alt=""
       fit="contain"
       className={cn("shrink-0 rounded-xl bg-white ring-1 ring-border", className)}

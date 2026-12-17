@@ -112,7 +112,7 @@ function PagesPage() {
             <TableRow key={p._id}>
               <TableCell>{p.title}</TableCell>
               <TableCell>{p.status === "published" ? <Badge className="bg-success/15 text-success-foreground border-transparent">Published</Badge> : <Badge variant="outline">Draft</Badge>}</TableCell>
-              <TableCell>{p.updatedBy?.name ?? "—"}</TableCell>
+              <TableCell>{p.updatedBy?.name ?? "-"}</TableCell>
               <TableCell className="text-right space-x-2">
                 <Button size="sm" variant="outline" onClick={() => openEdit(p)}>Edit</Button>
                 <Button size="sm" variant="outline" onClick={() => setDeleteTarget(p._id)} disabled={deleteMut.isPending}>Delete</Button>

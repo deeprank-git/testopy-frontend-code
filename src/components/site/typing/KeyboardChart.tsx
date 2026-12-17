@@ -61,7 +61,7 @@ export function KeyboardChart({
                 <div
                   key={code}
                   className="relative flex h-12 w-[calc((100%-48px)/13)] min-w-[44px] flex-col justify-between rounded-md border bg-background px-1 py-0.5 shadow-sm"
-                  title={`${usLabel(code)}: ${normal || "—"}${shift ? ` · Shift: ${shift}` : ""}`}
+                  title={`${usLabel(code)}: ${normal || "-"}${shift ? ` · Shift: ${shift}` : ""}`}
                 >
                   <div className="flex items-start justify-between text-[10px] leading-none">
                     <span className="font-mono text-muted-foreground/70">{usLabel(code)}</span>

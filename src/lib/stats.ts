@@ -9,7 +9,7 @@ const UNITS = [
 ];
 
 export function formatCount(n: number | null | undefined): string {
-  if (n == null || !Number.isFinite(n) || n < 0) return "—";
+  if (n == null || !Number.isFinite(n) || n < 0) return "-";
   const v = Math.floor(n);
   const unit = UNITS.find((u) => v >= u.size);
   if (!unit) return String(v);

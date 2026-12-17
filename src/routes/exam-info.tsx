@@ -20,8 +20,8 @@ import {
 import { isPublishedVisible } from "@/lib/publish";
 import * as examAlertService from "@/services/examAlertService";
 import * as testSeriesService from "@/services/testSeriesService";
-import * as mediaService from "@/services/mediaService";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seriesLogoUrl } from "@/lib/series-logo";
 
 // Public exam alerts page (footer "Exam Alerts"). Everything here is real
 // data: upcoming alerts from GET /exam-alerts (public, auth optional) and
@@ -53,13 +53,13 @@ export const Route = createFileRoute("/exam-info")({
   head: () =>
     withCanonical("/exam-info", {
       meta: [
-        { title: "Exam Alerts — Exam Dates, Registrations, Admit Cards & Results | Testopy" },
+        { title: "Exam Alerts - Exam Dates, Registrations, Admit Cards & Results | Testopy" },
         {
           name: "description",
           content:
             "Upcoming government exam dates, registrations, admit cards and results in one place.",
         },
-        { property: "og:title", content: "Exam Alerts — Testopy" },
+        { property: "og:title", content: "Exam Alerts - Testopy" },
         {
           property: "og:description",
           content: "Upcoming exam dates, registrations, admit cards and results.",
@@ -95,7 +95,7 @@ function ExamInfoPage() {
           <div className="mt-6 max-w-2xl">
             <h1 className="text-3xl md:text-4xl font-display font-extrabold">Exam Alerts</h1>
             <p className="mt-2 text-muted-foreground">
-              Upcoming exam dates, registrations, admit cards and results — all in one place.
+              Upcoming exam dates, registrations, admit cards and results - all in one place.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button asChild>
@@ -176,7 +176,7 @@ function ExamInfoPage() {
               <h3 className="font-display font-bold mb-3">Exams</h3>
               <ul className="space-y-2">
                 {popular.map((s) => {
-                  const logoUrl = s.image ? mediaService.resolveMediaUrl(s.image) : undefined;
+                  const logoUrl = seriesLogoUrl(s);
                   return (
                     <li key={s._id}>
                       <Link

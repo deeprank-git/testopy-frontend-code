@@ -13,6 +13,7 @@ import * as mediaService from "@/services/mediaService";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 // Temporarily disabled - Media section temporarily hidden (2026-08-04).
 // Route intentionally left unregistered so /admin-dashboard/media is no
@@ -77,6 +78,7 @@ function MediaPage() {
               <SelectItem value="document">Document</SelectItem>
             </SelectContent>
           </Select>
+          <UploadInfo spec="media" />
           <input ref={fileInputRef} type="file" className="hidden" onChange={onFileSelected} />
           <Button size="sm" onClick={() => fileInputRef.current?.click()} disabled={uploadMut.isPending}>
             <Upload className="h-4 w-4 mr-1" /> {uploadMut.isPending ? "Uploading…" : "Upload"}

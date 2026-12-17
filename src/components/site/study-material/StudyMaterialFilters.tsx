@@ -19,7 +19,7 @@ import {
   type PdfFacets,
   type PdfFilterKey,
   type PdfSearch,
-} from "@/lib/pdfs";
+} from "@/lib/study-material";
 
 const VISIBLE_OPTIONS = 6;
 
@@ -109,7 +109,7 @@ function FilterGroup({
   );
 }
 
-export function PdfFilters({
+export function StudyMaterialFilters({
   facets,
   search,
   total,

@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { colorFor } from "@/lib/admin/ui-helpers";
-import { resolveMediaUrl } from "@/services/mediaService";
 
 export function PageHeader({
   title,
@@ -20,7 +18,8 @@ export function PageHeader({
       <div className="flex min-w-0 items-start gap-4">
         {media}
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-extrabold text-foreground md:text-3xl">
+          {/* Same title style as the student dashboard pages. */}
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-gradient-primary">
             {title}
           </h1>
           {description && (
@@ -34,23 +33,6 @@ export function PageHeader({
         </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
-    </div>
-  );
-}
-
-/** Square thumbnail for page headers: image if present, otherwise a coloured initial. */
-export function HeaderMedia({ image, name }: { image?: string; name: string }) {
-  return image ? (
-    <img
-      src={resolveMediaUrl(image)}
-      alt=""
-      className="size-14 shrink-0 rounded-xl border border-border object-cover"
-    />
-  ) : (
-    <div
-      className={`flex size-14 shrink-0 items-center justify-center rounded-xl text-xl font-semibold text-white ${colorFor(name)}`}
-    >
-      {name.trim().charAt(0).toUpperCase() || "?"}
     </div>
   );
 }

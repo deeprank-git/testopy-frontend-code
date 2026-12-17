@@ -59,7 +59,7 @@ export function parseArticleContent(
   const flush = () => {
     if (list) blocks.push({ type: "list", items: buildTree(list) });
     if (table) {
-      if (table.length === 1) blocks.push({ type: "paragraph", text: table[0].join(" — ") });
+      if (table.length === 1) blocks.push({ type: "paragraph", text: table[0].join(" - ") });
       else blocks.push({ type: "table", header: table[0], rows: table.slice(1) });
     }
     if (para) blocks.push({ type: "paragraph", text: tidyInline(para.join(" ")) });

@@ -35,6 +35,7 @@ import { examPageLinks } from "@/lib/exam-links";
 import { testStage } from "@/lib/exam-tests";
 import type { ExamDetails } from "@/lib/exam-details";
 import { ExamDetailSections } from "@/components/site/ExamDetailSections";
+import { seriesLogo } from "@/lib/series-logo";
 
 type SeriesApiData = {
   name: string;
@@ -200,7 +201,7 @@ function TestSeriesDetailPage() {
     : { mocks: mockTests.filter(isReady).length, pyp: pypTests.filter(isReady).length };
 
   const displayName = series?.name ?? name ?? "Test Series";
-  const rawImage = series?.image ?? image;
+  const rawImage = seriesLogo(series) ?? image;
   const logoUrl = rawImage ? mediaService.resolveMediaUrl(rawImage) : undefined;
   const displayDescription = (series?.description ?? description ?? "").trim();
   const notificationPdfUrl = series?.notificationPdf

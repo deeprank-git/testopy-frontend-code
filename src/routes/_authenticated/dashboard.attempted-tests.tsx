@@ -27,6 +27,7 @@ import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import type { DateRange } from "react-day-picker";
+import { seriesLogo } from "@/lib/series-logo";
 
 export const Route = createFileRoute("/_authenticated/dashboard/attempted-tests")({
   component: AttemptedTests,
@@ -118,7 +119,7 @@ function AttemptedTests() {
   const stats = [
     { label: "Total Tests", value: total, sub: "Tests Attempted", icon: ClipboardList, tint: "from-blue-500/10 to-blue-500/5", iconClr: "text-blue-600" },
     { label: "Avg Accuracy", value: `${avg}%`, sub: "Average Accuracy", icon: Target, tint: "from-emerald-500/10 to-emerald-500/5", iconClr: "text-emerald-600" },
-    { label: "Highest Score", value: `${best}%`, sub: best ? "Best Performance" : "—", icon: Trophy, tint: "from-violet-500/10 to-violet-500/5", iconClr: "text-violet-600" },
+    { label: "Highest Score", value: `${best}%`, sub: best ? "Best Performance" : "-", icon: Trophy, tint: "from-violet-500/10 to-violet-500/5", iconClr: "text-violet-600" },
     { label: "Improvement", value: `${improvement >= 0 ? "+" : ""}${improvement}%`, sub: "Recent vs Previous", icon: TrendingUp, tint: "from-amber-500/10 to-amber-500/5", iconClr: "text-amber-600" },
   ];
 
@@ -221,7 +222,7 @@ function AttemptedTests() {
         <div className="divide-y divide-border">
           {pageItems.map((a: any) => {
             const scorePct = a.test?.totalMarks ? Math.round((Number(a.score) / Number(a.test.totalMarks)) * 1000) / 10 : 0;
-            const seriesImage = a.test?.testSeries?.image;
+            const seriesImage = seriesLogo(a.test?.testSeries);
             const logoUrl = seriesImage ? mediaService.resolveMediaUrl(seriesImage) : undefined;
             const logo = logoUrl ? (
               <img src={logoUrl} alt="" className="h-10 w-10 rounded-lg object-cover shrink-0" />

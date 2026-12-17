@@ -28,11 +28,12 @@ import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
-import { HeaderMedia, PageHeader } from "@/components/admin/PageHeader";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { ExamLogo } from "@/components/brand/ExamLogo";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { DataCard, SearchInput } from "@/components/admin/DataCard";
 import { FilterChips } from "@/components/admin/FilterChips";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { PublishBadge, StatusBadge } from "@/components/admin/StatusBadge";
 import { LoadingRows } from "@/components/admin/LoadingRows";
@@ -41,6 +42,7 @@ import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { SeriesDrawer, type Series } from "@/components/admin/exams/SeriesDrawer";
 import { TestDrawer } from "@/components/admin/exams/TestDrawer";
 import type { AdminTest } from "@/components/admin/exams/types";
+import { seriesLogo } from "@/lib/series-logo";
 
 export const Route = createFileRoute("/admin-dashboard/exams/$categoryId/$seriesId/")({
   component: SeriesPage,
@@ -152,7 +154,7 @@ function SeriesPage() {
   const restore = useMutation({
     mutationFn: (id: string) => testService.restoreTest(id),
     onSuccess: () => {
-      toast.success("Test restored — it stays unpublished until you publish it");
+      toast.success("Test restored - it stays unpublished until you publish it");
       invalidate();
     },
     onError: onError("Could not restore test"),
@@ -166,6 +168,9 @@ function SeriesPage() {
         backLabel={`Back to ${category?.name ?? "category"}`}
       />
     );
+  }
+  if (seriesQuery.isError) {
+    return <ErrorState what="this test series" onRetry={() => seriesQuery.refetch()} />;
   }
 
   const openTest = (t: AdminTest) =>
@@ -184,7 +189,7 @@ function SeriesPage() {
     <>
       {series ? (
         <PageHeader
-          media={<HeaderMedia image={series.image} name={series.name} />}
+          media={<ExamLogo name={series.name} image={seriesLogo(series)} className="h-14 w-14" />}
           title={series.name}
           description={series.description}
           meta={
@@ -262,7 +267,11 @@ function SeriesPage() {
           ) : undefined
         }
       >
-        {!testsQuery.isLoading && rows.length === 0 ? (
+        {testsQuery.isError ? (
+          <div className="p-6">
+            <ErrorState what="tests" onRetry={() => testsQuery.refetch()} />
+          </div>
+        ) : !testsQuery.isLoading && rows.length === 0 ? (
           <div className="p-6">
             {search ? (
               <EmptyState icon={ClipboardList} title={`No tests match "${search}"`} />
