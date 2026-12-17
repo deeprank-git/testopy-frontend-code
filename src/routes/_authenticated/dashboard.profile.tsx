@@ -71,7 +71,9 @@ type ProfileState = {
 function ProfilePage() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ProfileState>({});
+  // Picture changes wait for Save Changes: at most one of these is set.
   const [pictureFile, setPictureFile] = useState<File | null>(null);
+  const [pendingAvatar, setPendingAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>("Profile Information");
@@ -136,11 +138,13 @@ function ProfilePage() {
         city: profile.city,
         gender: isGender(profile.gender) ? profile.gender : undefined,
         profilePicture: pictureFile ?? undefined,
+        avatar: pendingAvatar ?? undefined,
       });
       const updated = unwrapItem<any>(res);
       if (updated) {
         setProfile((p) => ({ ...p, ...updated }));
         setPictureFile(null);
+        setPendingAvatar(null);
         const token = getToken();
         const current = getUser();
         if (token && current) {
@@ -222,10 +226,14 @@ function ProfilePage() {
                     <ProfileAvatar
                       user={profile}
                       pendingPhoto={pictureFile}
-                      onPhotoSelected={setPictureFile}
-                      onSaved={(updated) => {
+                      onPhotoSelected={(file) => {
+                        setPictureFile(file);
+                        setPendingAvatar(null);
+                      }}
+                      pendingAvatar={pendingAvatar}
+                      onAvatarSelected={(id) => {
+                        setPendingAvatar(id);
                         setPictureFile(null);
-                        setProfile((p) => ({ ...p, ...updated }));
                       }}
                     />
                   )}

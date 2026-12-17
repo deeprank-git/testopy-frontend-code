@@ -56,7 +56,9 @@ const emptyForm: FormState = {
 function AdminProfilePage() {
   useBreadcrumbs([{ label: "Profile" }]);
   const [form, setForm] = useState<FormState>(emptyForm);
+  // Picture changes wait for Save Changes: at most one of these is set.
   const [pictureFile, setPictureFile] = useState<File | null>(null);
+  const [pendingAvatar, setPendingAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   // A failed load must not leave an empty form that Save would write back
   // over the real values.
@@ -100,7 +102,10 @@ function AdminProfilePage() {
   const onFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (file) setPictureFile(file);
+    if (file) {
+      setPictureFile(file);
+      setPendingAvatar(null);
+    }
   };
 
   const saveMut = useMutation({
@@ -114,6 +119,7 @@ function AdminProfilePage() {
         city: form.city,
         country: form.country,
         profilePicture: pictureFile ?? undefined,
+        avatar: pendingAvatar ?? undefined,
       }),
     onSuccess: (res) => {
       const updated = unwrapItem<any>(res);
@@ -124,6 +130,7 @@ function AdminProfilePage() {
           profilePicture: updated.profilePicture ?? f.profilePicture,
         }));
         setPictureFile(null);
+        setPendingAvatar(null);
         const token = getToken();
         const current = getUser();
         if (token && current) {
@@ -178,10 +185,14 @@ function AdminProfilePage() {
             size="md"
             user={form}
             pendingPhoto={pictureFile}
-            onPhotoSelected={setPictureFile}
-            onSaved={(updated) => {
+            onPhotoSelected={(file) => {
+              setPictureFile(file);
+              setPendingAvatar(null);
+            }}
+            pendingAvatar={pendingAvatar}
+            onAvatarSelected={(id) => {
+              setPendingAvatar(id);
               setPictureFile(null);
-              setForm((f) => ({ ...f, ...(updated as Partial<FormState>) }));
             }}
           />
           <div>
