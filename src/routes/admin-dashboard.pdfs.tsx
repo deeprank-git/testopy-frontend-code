@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DataCard } from "@/components/admin/DataCard";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -314,124 +315,126 @@ function AdminPdfsPage() {
         </Select>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-16" />
-            <TableHead>Title</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Language</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Published</TableHead>
-            <TableHead>Featured</TableHead>
-            <TableHead className="text-right">Views / Downloads</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading ? (
-            <LoadingRows colSpan={9} />
-          ) : items.length === 0 ? (
+      <DataCard>
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
-                No study material yet. Click “Upload Study Material” to add one.
-              </TableCell>
+              <TableHead className="w-16" />
+              <TableHead>Title</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Language</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Published</TableHead>
+              <TableHead>Featured</TableHead>
+              <TableHead className="text-right">Views / Downloads</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
-          ) : (
-            items.map((p) => (
-              <TableRow key={p._id}>
-                <TableCell>
-                  <PdfThumbnail
-                    thumbnail={p.thumbnail}
-                    title={p.title}
-                    compact
-                    className="h-9 w-12 rounded"
-                  />
-                </TableCell>
-                <TableCell className="max-w-xs">
-                  <div className="line-clamp-1 font-medium" title={p.title}>
-                    {p.title}
-                  </div>
-                  <div className="line-clamp-1 text-xs text-muted-foreground">/{p.slug}</div>
-                </TableCell>
-                <TableCell className="text-sm">
-                  {p.category?.name ?? "—"}
-                  {p.subCategory && (
-                    <div className="text-xs text-muted-foreground">{p.subCategory}</div>
-                  )}
-                </TableCell>
-                <TableCell className="text-sm">{languageLabel(p.language)}</TableCell>
-                <TableCell className="text-sm">{contentTypeLabel(p.contentType)}</TableCell>
-                <TableCell>
-                  <Switch
-                    checked={p.isActive !== false}
-                    onCheckedChange={(v) => toggleMut.mutate({ id: p._id, patch: { isActive: v } })}
-                    aria-label="Published"
-                  />
-                </TableCell>
-                <TableCell>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-8 w-8"
-                    aria-label={p.isFeatured ? "Unfeature" : "Feature"}
-                    onClick={() =>
-                      toggleMut.mutate({ id: p._id, patch: { isFeatured: !p.isFeatured } })
-                    }
-                  >
-                    <Star
-                      className={cn(
-                        "h-4 w-4",
-                        p.isFeatured ? "fill-amber-400 text-amber-500" : "text-muted-foreground",
-                      )}
-                    />
-                  </Button>
-                </TableCell>
-                <TableCell className="text-right text-sm tabular-nums">
-                  {formatCount(p.views)} / {formatCount(p.downloads)}
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8"
-                      asChild
-                      aria-label="Open public page"
-                    >
-                      <a
-                        href={`/pdfs/${encodeURIComponent(p.slug)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8"
-                      onClick={() => openEdit(p)}
-                      aria-label="Edit"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-destructive"
-                      onClick={() => setDeleteTarget(p)}
-                      aria-label="Delete"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <LoadingRows colSpan={9} />
+            ) : items.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
+                  No study material yet. Click “Upload Study Material” to add one.
                 </TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+            ) : (
+              items.map((p) => (
+                <TableRow key={p._id}>
+                  <TableCell>
+                    <PdfThumbnail
+                      thumbnail={p.thumbnail}
+                      title={p.title}
+                      compact
+                      className="h-9 w-12 rounded"
+                    />
+                  </TableCell>
+                  <TableCell className="max-w-xs">
+                    <div className="line-clamp-1 font-medium" title={p.title}>
+                      {p.title}
+                    </div>
+                    <div className="line-clamp-1 text-xs text-muted-foreground">/{p.slug}</div>
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {p.category?.name ?? "—"}
+                    {p.subCategory && (
+                      <div className="text-xs text-muted-foreground">{p.subCategory}</div>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-sm">{languageLabel(p.language)}</TableCell>
+                  <TableCell className="text-sm">{contentTypeLabel(p.contentType)}</TableCell>
+                  <TableCell>
+                    <Switch
+                      checked={p.isActive !== false}
+                      onCheckedChange={(v) => toggleMut.mutate({ id: p._id, patch: { isActive: v } })}
+                      aria-label="Published"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8"
+                      aria-label={p.isFeatured ? "Unfeature" : "Feature"}
+                      onClick={() =>
+                        toggleMut.mutate({ id: p._id, patch: { isFeatured: !p.isFeatured } })
+                      }
+                    >
+                      <Star
+                        className={cn(
+                          "h-4 w-4",
+                          p.isFeatured ? "fill-amber-400 text-amber-500" : "text-muted-foreground",
+                        )}
+                      />
+                    </Button>
+                  </TableCell>
+                  <TableCell className="text-right text-sm tabular-nums">
+                    {formatCount(p.views)} / {formatCount(p.downloads)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8"
+                        asChild
+                        aria-label="Open public page"
+                      >
+                        <a
+                          href={`/pdfs/${encodeURIComponent(p.slug)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8"
+                        onClick={() => openEdit(p)}
+                        aria-label="Edit"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 text-destructive"
+                        onClick={() => setDeleteTarget(p)}
+                        aria-label="Delete"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </DataCard>
       <AdminPager page={page} totalPages={data?.pages ?? 1} onPageChange={setPage} />
 
       <FormDrawer

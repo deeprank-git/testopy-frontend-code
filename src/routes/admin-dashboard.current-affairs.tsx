@@ -1,4 +1,5 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { DataCard } from "@/components/admin/DataCard";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -137,40 +138,42 @@ function CurrentAffairsPage() {
           className="max-w-xs"
         />
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Title</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Published</TableHead>
-            <TableHead>Views</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading && <LoadingRows colSpan={7} />}
-          {!isLoading && paginated.map((c) => {
-            const deleted = !c.isActive;
-            return (
-              <TableRow key={c._id}>
-                <TableCell className="max-w-xs truncate">{c.title}</TableCell>
-                <TableCell>{c.category}</TableCell>
-                <TableCell>{new Date(c.date).toLocaleDateString()}</TableCell>
-                <TableCell>{c.isPublished ? "Published" : "Draft"}</TableCell>
-                <TableCell>{c.views ?? 0}</TableCell>
-                <TableCell>{deleted ? <Badge variant="destructive">Deleted</Badge> : <Badge variant="outline">Active</Badge>}</TableCell>
-                <TableCell className="text-right space-x-2">
-                  <Button size="sm" variant="outline" onClick={() => openEdit(c)} disabled={deleted}>Edit</Button>
-                  <Button size="sm" variant="outline" onClick={() => setDeleteTarget(c._id)} disabled={deleted || deleteMut.isPending}>Delete</Button>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-          {!isLoading && items.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-6">No articles yet.</TableCell></TableRow>}
-        </TableBody>
-      </Table>
+      <DataCard>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Title</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead>Published</TableHead>
+              <TableHead>Views</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading && <LoadingRows colSpan={7} />}
+            {!isLoading && paginated.map((c) => {
+              const deleted = !c.isActive;
+              return (
+                <TableRow key={c._id}>
+                  <TableCell className="max-w-xs truncate">{c.title}</TableCell>
+                  <TableCell>{c.category}</TableCell>
+                  <TableCell>{new Date(c.date).toLocaleDateString()}</TableCell>
+                  <TableCell>{c.isPublished ? "Published" : "Draft"}</TableCell>
+                  <TableCell>{c.views ?? 0}</TableCell>
+                  <TableCell>{deleted ? <Badge variant="destructive">Deleted</Badge> : <Badge variant="outline">Active</Badge>}</TableCell>
+                  <TableCell className="text-right space-x-2">
+                    <Button size="sm" variant="outline" onClick={() => openEdit(c)} disabled={deleted}>Edit</Button>
+                    <Button size="sm" variant="outline" onClick={() => setDeleteTarget(c._id)} disabled={deleted || deleteMut.isPending}>Delete</Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+            {!isLoading && items.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-6">No articles yet.</TableCell></TableRow>}
+          </TableBody>
+        </Table>
+      </DataCard>
       <AdminPager page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <Dialog open={open} onOpenChange={setOpen}>

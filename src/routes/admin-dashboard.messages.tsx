@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DataCard } from "@/components/admin/DataCard";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -127,55 +128,57 @@ function MessagesPage() {
           className="max-w-xs"
         />
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>From</TableHead>
-            <TableHead>Phone</TableHead>
-            <TableHead>Message</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Received</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading && <LoadingRows colSpan={6} />}
-          {!isLoading &&
-            paginated.map((m) => (
-              <TableRow key={m._id}>
-                <TableCell>
-                  {m.name}
-                  <div className="text-xs text-muted-foreground">{m.email}</div>
-                </TableCell>
-                <TableCell>{m.phone || "—"}</TableCell>
-                <TableCell className="max-w-xs">
-                  {m.subject && (
-                    <div className="truncate text-xs font-medium text-primary">{m.subject}</div>
-                  )}
-                  <div className="truncate">{m.message}</div>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={STATUS_TINT[m.status]}>
-                    {m.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>{new Date(m.createdAt).toLocaleDateString()}</TableCell>
-                <TableCell className="text-right">
-                  <Button size="sm" variant="outline" onClick={() => open(m)}>
-                    View
-                  </Button>
+      <DataCard>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>From</TableHead>
+              <TableHead>Phone</TableHead>
+              <TableHead>Message</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Received</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading && <LoadingRows colSpan={6} />}
+            {!isLoading &&
+              paginated.map((m) => (
+                <TableRow key={m._id}>
+                  <TableCell>
+                    {m.name}
+                    <div className="text-xs text-muted-foreground">{m.email}</div>
+                  </TableCell>
+                  <TableCell>{m.phone || "—"}</TableCell>
+                  <TableCell className="max-w-xs">
+                    {m.subject && (
+                      <div className="truncate text-xs font-medium text-primary">{m.subject}</div>
+                    )}
+                    <div className="truncate">{m.message}</div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={STATUS_TINT[m.status]}>
+                      {m.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{new Date(m.createdAt).toLocaleDateString()}</TableCell>
+                  <TableCell className="text-right">
+                    <Button size="sm" variant="outline" onClick={() => open(m)}>
+                      View
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            {!isLoading && messages.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-6">
+                  No messages yet.
                 </TableCell>
               </TableRow>
-            ))}
-          {!isLoading && messages.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-6">
-                No messages yet.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+            )}
+          </TableBody>
+        </Table>
+      </DataCard>
       <AdminPager page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>

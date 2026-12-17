@@ -1,4 +1,5 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { DataCard } from "@/components/admin/DataCard";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -74,43 +75,45 @@ function UsersPage() {
           className="max-w-xs"
         />
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Mobile</TableHead><TableHead>Role</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead></TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading && <LoadingRows colSpan={6} />}
-          {!isLoading && paginated.map((u) => (
-            <TableRow key={u._id}>
-              <TableCell>{u.name}</TableCell>
-              <TableCell>{u.email}</TableCell>
-              <TableCell>{u.mobile || "—"}</TableCell>
-              <TableCell>
-                <Select value={u.role} onValueChange={(v) => roleMut.mutate({ id: u._id, role: v })}>
-                  <SelectTrigger className="w-32 h-8"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="student">student</SelectItem>
-                    <SelectItem value="instructor">instructor</SelectItem>
-                    <SelectItem value="admin">admin</SelectItem>
-                  </SelectContent>
-                </Select>
-              </TableCell>
-              <TableCell>{u.isActive ? "Active" : "Deactivated"}</TableCell>
-              <TableCell className="text-right">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setDeactivateTarget({ id: u._id, isActive: !u.isActive })}
-                  disabled={activeMut.isPending}
-                >
-                  {u.isActive ? "Deactivate" : "Activate"}
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-          {!isLoading && users.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-6">No users found.</TableCell></TableRow>}
-        </TableBody>
-      </Table>
+      <DataCard>
+        <Table>
+          <TableHeader>
+            <TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Mobile</TableHead><TableHead>Role</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading && <LoadingRows colSpan={6} />}
+            {!isLoading && paginated.map((u) => (
+              <TableRow key={u._id}>
+                <TableCell>{u.name}</TableCell>
+                <TableCell>{u.email}</TableCell>
+                <TableCell>{u.mobile || "—"}</TableCell>
+                <TableCell>
+                  <Select value={u.role} onValueChange={(v) => roleMut.mutate({ id: u._id, role: v })}>
+                    <SelectTrigger className="w-32 h-8"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="student">student</SelectItem>
+                      <SelectItem value="instructor">instructor</SelectItem>
+                      <SelectItem value="admin">admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </TableCell>
+                <TableCell>{u.isActive ? "Active" : "Deactivated"}</TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setDeactivateTarget({ id: u._id, isActive: !u.isActive })}
+                    disabled={activeMut.isPending}
+                  >
+                    {u.isActive ? "Deactivate" : "Activate"}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+            {!isLoading && users.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-6">No users found.</TableCell></TableRow>}
+          </TableBody>
+        </Table>
+      </DataCard>
       <AdminPager page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <ConfirmDeleteDialog

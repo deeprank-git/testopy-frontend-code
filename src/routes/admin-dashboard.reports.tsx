@@ -1,4 +1,5 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { DataCard } from "@/components/admin/DataCard";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -93,36 +94,38 @@ function ReportsPage() {
           className="max-w-xs"
         />
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Reported By</TableHead>
-            <TableHead>Question</TableHead>
-            <TableHead>Test</TableHead>
-            <TableHead>Reason</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Reported At</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading && <LoadingRows colSpan={7} />}
-          {!isLoading && paginated.map((r) => (
-            <TableRow key={r._id}>
-              <TableCell>{r.user?.name}<div className="text-xs text-muted-foreground">{r.user?.email}</div></TableCell>
-              <TableCell className="max-w-xs truncate">{r.question?.questionText}</TableCell>
-              <TableCell>{r.test?.title ?? "—"}</TableCell>
-              <TableCell className="max-w-xs truncate">{r.reason}</TableCell>
-              <TableCell><Badge variant="outline" className={STATUS_TINT[r.status]}>{r.status}</Badge></TableCell>
-              <TableCell>{new Date(r.createdAt).toLocaleDateString()}</TableCell>
-              <TableCell className="text-right">
-                <Button size="sm" variant="outline" onClick={() => openReview(r)}>Review</Button>
-              </TableCell>
+      <DataCard>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Reported By</TableHead>
+              <TableHead>Question</TableHead>
+              <TableHead>Test</TableHead>
+              <TableHead>Reason</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Reported At</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
-          ))}
-          {!isLoading && reports.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-6">No reports found.</TableCell></TableRow>}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {isLoading && <LoadingRows colSpan={7} />}
+            {!isLoading && paginated.map((r) => (
+              <TableRow key={r._id}>
+                <TableCell>{r.user?.name}<div className="text-xs text-muted-foreground">{r.user?.email}</div></TableCell>
+                <TableCell className="max-w-xs truncate">{r.question?.questionText}</TableCell>
+                <TableCell>{r.test?.title ?? "—"}</TableCell>
+                <TableCell className="max-w-xs truncate">{r.reason}</TableCell>
+                <TableCell><Badge variant="outline" className={STATUS_TINT[r.status]}>{r.status}</Badge></TableCell>
+                <TableCell>{new Date(r.createdAt).toLocaleDateString()}</TableCell>
+                <TableCell className="text-right">
+                  <Button size="sm" variant="outline" onClick={() => openReview(r)}>Review</Button>
+                </TableCell>
+              </TableRow>
+            ))}
+            {!isLoading && reports.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-6">No reports found.</TableCell></TableRow>}
+          </TableBody>
+        </Table>
+      </DataCard>
       <AdminPager page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <Dialog open={!!reviewing} onOpenChange={(open) => !open && setReviewing(null)}>

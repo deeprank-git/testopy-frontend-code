@@ -1,4 +1,5 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useEffect, useRef, useState } from "react";
@@ -144,94 +145,95 @@ function AdminProfilePage() {
         title="Profile Settings"
         description="Manage your personal admin account details."
       />
-
-      <div className="flex items-center gap-4 mb-6">
-        <ProfileAvatar
-          size="md"
-          user={form}
-          pendingPhoto={pictureFile}
-          onPhotoSelected={setPictureFile}
-          onSaved={(updated) => {
-            setPictureFile(null);
-            setForm((f) => ({ ...f, ...(updated as Partial<FormState>) }));
-          }}
-        />
-        <div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={onFileSelected}
+      <Card className="p-6 shadow-sm">
+        <div className="flex items-center gap-4 mb-6">
+          <ProfileAvatar
+            size="md"
+            user={form}
+            pendingPhoto={pictureFile}
+            onPhotoSelected={setPictureFile}
+            onSaved={(updated) => {
+              setPictureFile(null);
+              setForm((f) => ({ ...f, ...(updated as Partial<FormState>) }));
+            }}
           />
-          <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
-            Change Picture
-          </Button>
+          <div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={onFileSelected}
+            />
+            <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+              Change Picture
+            </Button>
+          </div>
         </div>
-      </div>
 
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label>Name</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Name</Label>
+              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </div>
+            <div>
+              <Label>Email</Label>
+              <Input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Username</Label>
+              <Input
+                value={form.username}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                placeholder="e.g. admin_jane"
+              />
+            </div>
+            <div>
+              <Label>Mobile Number</Label>
+              <Input
+                value={form.mobile}
+                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                placeholder="e.g. +91 98765 43210"
+              />
+            </div>
           </div>
           <div>
-            <Label>Email</Label>
+            <Label>Address</Label>
             <Input
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
             />
           </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label>Username</Label>
-            <Input
-              value={form.username}
-              onChange={(e) => setForm({ ...form, username: e.target.value })}
-              placeholder="e.g. admin_jane"
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>City</Label>
+              <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+            </div>
+            <div>
+              <Label>Country</Label>
+              <Input
+                value={form.country}
+                onChange={(e) => setForm({ ...form, country: e.target.value })}
+              />
+            </div>
           </div>
-          <div>
-            <Label>Mobile Number</Label>
-            <Input
-              value={form.mobile}
-              onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-              placeholder="e.g. +91 98765 43210"
-            />
-          </div>
-        </div>
-        <div>
-          <Label>Address</Label>
-          <Input
-            value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label>City</Label>
-            <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-          </div>
-          <div>
-            <Label>Country</Label>
-            <Input
-              value={form.country}
-              onChange={(e) => setForm({ ...form, country: e.target.value })}
-            />
+          <div className="flex gap-2 pt-2">
+            <Button onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
+              {saveMut.isPending ? "Saving…" : "Save Changes"}
+            </Button>
+            <Button variant="outline" onClick={load}>
+              Reset
+            </Button>
           </div>
         </div>
-        <div className="flex gap-2 pt-2">
-          <Button onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
-            {saveMut.isPending ? "Saving…" : "Save Changes"}
-          </Button>
-          <Button variant="outline" onClick={load}>
-            Reset
-          </Button>
-        </div>
-      </div>
+      </Card>
     </div>
   );
 }

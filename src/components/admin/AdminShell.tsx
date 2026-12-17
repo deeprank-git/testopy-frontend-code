@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
+  Eye,
   BookOpen,
   CalendarClock,
   FileText,
@@ -19,6 +20,7 @@ import {
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -27,6 +29,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import {
   DropdownMenu,
@@ -39,6 +42,12 @@ import {
 import { UserAvatar } from "@/components/brand/UserAvatar";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/site/Logo";
+import { NotificationBell } from "@/components/site/NotificationBell";
+import { SearchTrigger, useSearchHotkey } from "@/components/site/CommandSearch";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { AdminCommandSearch } from "./AdminCommandSearch";
 import { SIDEBAR_ITEM_CLASS, SIDEBAR_MENU_CLASS } from "@/components/site/sidebar-styles";
 import { getUser } from "@/lib/auth-store";
 import * as authService from "@/services/authService";
@@ -72,6 +81,8 @@ export function AdminShell() {
   const { user: liveUser } = useAuth();
   const user = liveUser ?? getUser();
   const name = user?.name || user?.email?.split("@")[0] || "Admin";
+  const [searchOpen, setSearchOpen] = useState(false);
+  useSearchHotkey(setSearchOpen);
 
   const logOut = () => {
     authService.logout();
@@ -113,50 +124,79 @@ export function AdminShell() {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
+          <AdminSidebarFooter />
         </Sidebar>
 
         <div className="flex min-w-0 flex-1 flex-col">
           <BreadcrumbsProvider>
             <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-xl lg:px-6">
               <SidebarTrigger />
-              <div className="min-w-0 flex-1">
-                <AdminBreadcrumbs />
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-muted">
-                    <UserAvatar user={user} className="h-8 w-8" eager />
-                    <span className="hidden text-sm font-medium sm:inline">
-                      {name.split(" ")[0]}
-                    </span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="flex items-center gap-3 font-normal">
-                    <UserAvatar user={user} className="h-10 w-10" />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {user?.email}
+              <SearchTrigger
+                onOpen={() => setSearchOpen(true)}
+                label="Search admin sections…"
+              />
+              <div className="ml-auto flex items-center gap-2">
+                <NotificationBell />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-muted">
+                      <UserAvatar user={user} className="h-8 w-8" eager />
+                      <span className="hidden text-sm font-medium sm:inline">
+                        {name.split(" ")[0]}
                       </span>
-                    </span>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => navigate({ to: "/admin-dashboard/profile" })}>
-                    <User className="mr-2 h-4 w-4" /> My profile
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={logOut}>
-                    <LogOut className="mr-2 h-4 w-4" /> Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel className="flex items-center gap-3 font-normal">
+                      <UserAvatar user={user} className="h-10 w-10" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium">{name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {user?.email}
+                        </span>
+                      </span>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => navigate({ to: "/admin-dashboard/profile" })}>
+                      <User className="mr-2 h-4 w-4" /> My profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={logOut}>
+                      <LogOut className="mr-2 h-4 w-4" /> Sign out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </header>
             <main className="w-full flex-1 p-4 lg:p-8">
+              <AdminBreadcrumbs className="mb-4" />
               <Outlet />
             </main>
+            <AdminCommandSearch open={searchOpen} onOpenChange={setSearchOpen} items={NAV} />
           </BreadcrumbsProvider>
         </div>
       </div>
     </SidebarProvider>
+  );
+}
+
+/** Footer card, like the student sidebar's: a way over to the student view. */
+function AdminSidebarFooter() {
+  const { state } = useSidebar();
+  if (state === "collapsed") return null;
+  return (
+    <SidebarFooter className="p-3">
+      <Card className="border-primary/20 bg-primary/5 p-3 text-center">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10">
+          <Eye className="h-7 w-7 text-primary" />
+        </div>
+        <div className="mt-2 font-display text-sm font-semibold">See what students see</div>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          Open the student dashboard with your account.
+        </p>
+        <Button asChild size="sm" className="mt-3 w-full">
+          <Link to="/dashboard">Student dashboard</Link>
+        </Button>
+      </Card>
+    </SidebarFooter>
   );
 }

@@ -1,4 +1,5 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useEffect, useState } from "react";
@@ -106,7 +107,7 @@ function SettingsPage() {
   return (
     <div className="max-w-xl">
       <PageHeader title="Settings" />
-      <div className="space-y-4">
+      <Card className="space-y-4 p-6 shadow-sm">
         {/*
           Hidden: the name "Testopy" is built into the pages and their search
           titles, so changing it here would only rename part of the site.
@@ -150,7 +151,7 @@ function SettingsPage() {
           <Button onClick={() => saveMut.mutate()} disabled={loading || saveMut.isPending}>{saveMut.isPending ? "Saving…" : "Save Settings"}</Button>
           <Button variant="outline" onClick={load} disabled={loading}>Reset</Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

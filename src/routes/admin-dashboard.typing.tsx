@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DataCard } from "@/components/admin/DataCard";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -333,130 +334,132 @@ function AdminTypingPage() {
         </Select>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-16" />
-            <TableHead>Title</TableHead>
-            <TableHead>Language / keyboard</TableHead>
-            <TableHead>Exam</TableHead>
-            <TableHead>Time / target</TableHead>
-            <TableHead>Published</TableHead>
-            <TableHead>Featured</TableHead>
-            <TableHead className="text-right">Attempts</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading ? (
-            <LoadingRows colSpan={9} />
-          ) : items.length === 0 ? (
+      <DataCard>
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
-                No typing tests yet. Click “New typing test”, or run “Add starter typing tests” on
-                the Scripts page.
-              </TableCell>
+              <TableHead className="w-16" />
+              <TableHead>Title</TableHead>
+              <TableHead>Language / keyboard</TableHead>
+              <TableHead>Exam</TableHead>
+              <TableHead>Time / target</TableHead>
+              <TableHead>Published</TableHead>
+              <TableHead>Featured</TableHead>
+              <TableHead className="text-right">Attempts</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
-          ) : (
-            items.map((t) => (
-              <TableRow key={t._id}>
-                <TableCell>
-                  <TypingThumb test={t} className="h-9 w-12 rounded [&_span]:text-lg" />
-                </TableCell>
-                <TableCell className="max-w-xs">
-                  <div className="line-clamp-1 font-medium" title={t.title} lang={t.language}>
-                    {t.title}
-                  </div>
-                  <div className="line-clamp-1 text-xs text-muted-foreground">
-                    /{t.slug} · {t.wordCount} words
-                  </div>
-                </TableCell>
-                <TableCell className="text-sm">
-                  {LANGUAGE_LABELS[t.language]}
-                  <div className="text-xs text-muted-foreground">
-                    {LAYOUT_LABELS[t.keyboardLayout]}
-                  </div>
-                </TableCell>
-                <TableCell className="max-w-[10rem] truncate text-sm">
-                  {t.examName || "—"}
-                </TableCell>
-                <TableCell className="text-sm">
-                  {formatDuration(t.durationSeconds)}
-                  <div className="text-xs text-muted-foreground">
-                    {t.targetWpm} WPM · {t.passAccuracy}%
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <Switch
-                    checked={t.isActive !== false}
-                    onCheckedChange={(v) => toggleMut.mutate({ id: t._id, patch: { isActive: v } })}
-                    aria-label="Published"
-                  />
-                </TableCell>
-                <TableCell>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-8 w-8"
-                    aria-label={t.isFeatured ? "Unfeature" : "Feature"}
-                    onClick={() =>
-                      toggleMut.mutate({ id: t._id, patch: { isFeatured: !t.isFeatured } })
-                    }
-                  >
-                    <Star
-                      className={cn(
-                        "h-4 w-4",
-                        t.isFeatured ? "fill-amber-400 text-amber-500" : "text-muted-foreground",
-                      )}
-                    />
-                  </Button>
-                </TableCell>
-                <TableCell className="text-right text-sm tabular-nums">
-                  {formatCount(t.attemptCount)}
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8"
-                      asChild
-                      aria-label="Open public page"
-                    >
-                      <a
-                        href={`/typing/${encodeURIComponent(t.slug)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8"
-                      onClick={() => openEdit(t)}
-                      disabled={loadingId === t._id}
-                      aria-label="Edit"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-destructive"
-                      onClick={() => setDeleteTarget(t)}
-                      aria-label="Delete"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <LoadingRows colSpan={9} />
+            ) : items.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
+                  No typing tests yet. Click “New typing test”, or run “Add starter typing tests” on
+                  the Scripts page.
                 </TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+            ) : (
+              items.map((t) => (
+                <TableRow key={t._id}>
+                  <TableCell>
+                    <TypingThumb test={t} className="h-9 w-12 rounded [&_span]:text-lg" />
+                  </TableCell>
+                  <TableCell className="max-w-xs">
+                    <div className="line-clamp-1 font-medium" title={t.title} lang={t.language}>
+                      {t.title}
+                    </div>
+                    <div className="line-clamp-1 text-xs text-muted-foreground">
+                      /{t.slug} · {t.wordCount} words
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {LANGUAGE_LABELS[t.language]}
+                    <div className="text-xs text-muted-foreground">
+                      {LAYOUT_LABELS[t.keyboardLayout]}
+                    </div>
+                  </TableCell>
+                  <TableCell className="max-w-[10rem] truncate text-sm">
+                    {t.examName || "—"}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {formatDuration(t.durationSeconds)}
+                    <div className="text-xs text-muted-foreground">
+                      {t.targetWpm} WPM · {t.passAccuracy}%
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Switch
+                      checked={t.isActive !== false}
+                      onCheckedChange={(v) => toggleMut.mutate({ id: t._id, patch: { isActive: v } })}
+                      aria-label="Published"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8"
+                      aria-label={t.isFeatured ? "Unfeature" : "Feature"}
+                      onClick={() =>
+                        toggleMut.mutate({ id: t._id, patch: { isFeatured: !t.isFeatured } })
+                      }
+                    >
+                      <Star
+                        className={cn(
+                          "h-4 w-4",
+                          t.isFeatured ? "fill-amber-400 text-amber-500" : "text-muted-foreground",
+                        )}
+                      />
+                    </Button>
+                  </TableCell>
+                  <TableCell className="text-right text-sm tabular-nums">
+                    {formatCount(t.attemptCount)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8"
+                        asChild
+                        aria-label="Open public page"
+                      >
+                        <a
+                          href={`/typing/${encodeURIComponent(t.slug)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8"
+                        onClick={() => openEdit(t)}
+                        disabled={loadingId === t._id}
+                        aria-label="Edit"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 text-destructive"
+                        onClick={() => setDeleteTarget(t)}
+                        aria-label="Delete"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </DataCard>
       <AdminPager page={page} totalPages={data?.pages ?? 1} onPageChange={setPage} />
 
       <FormDrawer
