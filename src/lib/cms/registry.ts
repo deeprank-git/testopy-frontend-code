@@ -1,0 +1,23 @@
+// Every CMS section, in admin display order. Section definitions live in
+// ./sections/<page>.ts (added page by page); register each one here.
+// registry.test.ts checks the rules every section must follow.
+import type { CmsPage, SectionDef } from "./types";
+
+export const SECTIONS: SectionDef[] = [];
+
+/** Admin CMS tabs, in order. "Legal & Pages" and "Emails" are added by the list route. */
+export const CMS_TABS: { id: CmsPage; label: string }[] = [
+  { id: "home", label: "Home" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+  { id: "listings", label: "Listing pages" },
+  { id: "auth", label: "Login/Signup" },
+  { id: "layout", label: "Header & Footer" },
+  { id: "announcement", label: "Announcement" },
+  { id: "system", label: "System pages" },
+  { id: "seo", label: "SEO" },
+];
+
+const BY_KEY = new Map(SECTIONS.map((s) => [s.key, s]));
+
+export const sectionByKey = (key: string): SectionDef | undefined => BY_KEY.get(key);
