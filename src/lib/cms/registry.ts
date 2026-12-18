@@ -2,8 +2,11 @@
 // ./sections/<page>.ts (added page by page); register each one here.
 // registry.test.ts checks the rules every section must follow.
 import type { CmsPage, SectionDef } from "./types";
+import { HOME_SECTIONS } from "./sections/home";
+import { ABOUT_SECTIONS } from "./sections/about";
+import { CONTACT_SECTIONS } from "./sections/contact";
 
-export const SECTIONS: SectionDef[] = [];
+export const SECTIONS: SectionDef[] = [...HOME_SECTIONS, ...ABOUT_SECTIONS, ...CONTACT_SECTIONS];
 
 /** Admin CMS tabs, in order. "Legal & Pages" and "Emails" are added by the list route. */
 export const CMS_TABS: { id: CmsPage; label: string }[] = [

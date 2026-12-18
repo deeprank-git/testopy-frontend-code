@@ -15,6 +15,10 @@ import { getToken, getUser } from "@/lib/auth-store";
 import { SiteShell } from "@/components/site/SiteShell";
 import { categoriesWithSeries, seriesCategoryId, testSeriesIdOf } from "@/lib/categories";
 import { HomeHero } from "@/components/site/home/HomeHero";
+import { HomeFaqs } from "@/components/site/home/HomeFaqs";
+import { HomeTestimonials } from "@/components/site/home/HomeTestimonials";
+import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
+import { HOME_SECTIONS, homeSections } from "@/lib/cms/sections/home";
 import {
   CurrentAffairsHomeCard,
   ExamDirectory,
@@ -114,11 +118,13 @@ export const Route = createFileRoute("/")({
       throw redirect({ to: "/dashboard" });
     }
   },
-  // Returns the site title and description from the admin SEO page.
+  // Returns the site title and description from the admin SEO page. The CMS
+  // text is prefetched too, so the server sends the edited copy.
   loader: async ({ context: { queryClient } }) => {
     const [seo] = await Promise.all([
       loadSiteSeo(queryClient),
       prefetchPageData(queryClient, Object.values(HOME_QUERIES)),
+      prefetchSiteContent(queryClient, HOME_SECTIONS),
     ]);
     return seo;
   },
@@ -130,7 +136,8 @@ export const Route = createFileRoute("/")({
           "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
         og: {
           title: "Testopy - Prepare. Practice. Succeed.",
-          description: "Prepare with mock tests, previous year papers, current affairs and analytics.",
+          description:
+            "Prepare with mock tests, previous year papers, current affairs and analytics.",
         },
       }),
       scripts: jsonLdScripts([ORGANIZATION_JSON_LD, WEBSITE_JSON_LD]),
@@ -141,6 +148,8 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  // Section titles and "Explore all" cards (admin CMS, "home.sections").
+  const t = useSiteContent(homeSections);
 
   // See beforeLoad: the server can't see the session, so redirect here.
   useEffect(() => {
@@ -265,23 +274,25 @@ function HomePage() {
       <HomeHero />
 
       {examTabs.length > 0 && (
-        <HomeSection
-          title="All Exams"
-          description="Pick your exam to see its mock tests, previous papers and syllabus."
-          className="pt-4"
-        >
-          <ExamDirectory tabs={examTabs} totalExams={stats?.exams ?? series.length} />
+        <HomeSection title={t.examsTitle} description={t.examsSubtitle} className="pt-4">
+          <ExamDirectory
+            tabs={examTabs}
+            totalExams={stats?.exams ?? series.length}
+            viewAllLabel={t.examsViewAll}
+            exploreAllLabel={t.examsExploreAll}
+          />
         </HomeSection>
       )}
 
       {popularMocks.length > 0 && (
         <HomeCardRow
-          title="Popular Mock Tests"
-          description="Full-length tests in the real exam pattern, most attempted first."
+          title={t.mocksTitle}
+          description={t.mocksSubtitle}
+          viewAll={t.viewAll}
           explore={{
             to: "/dashboard/mock-tests",
-            title: "Explore all mock tests",
-            subtitle: "Full-length tests for every exam",
+            title: t.mocksExploreTitle,
+            subtitle: t.mocksExploreSubtitle,
             icon: NotebookPen,
             count: plural(mockTests.length, "mock test available", "mock tests available"),
           }}
@@ -299,12 +310,13 @@ function HomePage() {
 
       {latestTyping.length > 0 && (
         <HomeCardRow
-          title="Latest Typing Tests"
-          description="Practise for skill tests in English, Hindi and Bengali."
+          title={t.typingTitle}
+          description={t.typingSubtitle}
+          viewAll={t.viewAll}
           explore={{
             to: "/typing-test",
-            title: "Explore all typing tests",
-            subtitle: "English, Hindi and Bengali passages",
+            title: t.typingExploreTitle,
+            subtitle: t.typingExploreSubtitle,
             icon: Keyboard,
             count: typingTotal ? plural(typingTotal, "typing test", "typing tests") : undefined,
           }}
@@ -317,30 +329,36 @@ function HomePage() {
 
       {/* A sample card stands in until PDFs are uploaded. */}
       <HomeCardRow
-        title="Study Material"
-        description="Question papers, notes and practice sets to download."
+        title={t.studyTitle}
+        description={t.studySubtitle}
+        viewAll={t.viewAll}
         explore={{
           to: "/study-material",
-          title: "Explore all study material",
-          subtitle: "Question papers, notes and study material",
+          title: t.studyExploreTitle,
+          subtitle: t.studyExploreSubtitle,
           icon: FileText,
         }}
       >
         {latestPdfs.length > 0 ? (
           latestPdfs.map((pdf) => <StudyMaterialCard key={pdf._id} pdf={pdf} />)
         ) : (
-          <StudyMaterialSampleCard />
+          <StudyMaterialSampleCard
+            title={t.studySampleTitle}
+            text={t.studySampleText}
+            button={t.studySampleButton}
+          />
         )}
       </HomeCardRow>
 
       {currentAffairs.length > 0 && (
         <HomeCardRow
-          title="Current Affairs"
-          description="Daily news that matters for government exams."
+          title={t.currentAffairsTitle}
+          description={t.currentAffairsSubtitle}
+          viewAll={t.viewAll}
           explore={{
             to: "/current-affairs",
-            title: "Explore all current affairs",
-            subtitle: "Daily news for exam preparation",
+            title: t.currentAffairsExploreTitle,
+            subtitle: t.currentAffairsExploreSubtitle,
             icon: Newspaper,
             count: stats?.currentAffairs.total
               ? plural(stats.currentAffairs.total, "article", "articles")
@@ -355,12 +373,13 @@ function HomePage() {
 
       {popularPapers.length > 0 && (
         <HomeCardRow
-          title="Previous Year Papers"
-          description="Actual papers from past exams, attempted like a real test."
+          title={t.papersTitle}
+          description={t.papersSubtitle}
+          viewAll={t.viewAll}
           explore={{
             to: "/dashboard/previous-year-papers",
-            title: "Explore all previous papers",
-            subtitle: "SSC, Banking and more",
+            title: t.papersExploreTitle,
+            subtitle: t.papersExploreSubtitle,
             icon: ScrollText,
             count: plural(papers.length, "paper available", "papers available"),
           }}
@@ -370,6 +389,10 @@ function HomePage() {
           ))}
         </HomeCardRow>
       )}
+
+      {/* Optional blocks, off until an admin turns them on in CMS → Home. */}
+      <HomeTestimonials />
+      <HomeFaqs />
     </SiteShell>
   );
 }

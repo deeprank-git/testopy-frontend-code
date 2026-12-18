@@ -239,6 +239,14 @@
     background-clip: text;
     color: transparent;
   }
+  /* CMS rich text (RichText): <strong> shows as the gradient highlight, e.g. the founder's quote. */
+  .rich-gradient-strong strong {
+    background: linear-gradient(110deg, var(--brand-violet) 5%, var(--brand-lilac) 50%, var(--brand-blue) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 600;
+  }
   .text-gradient-lime {
     background: linear-gradient(110deg, var(--brand-lime), var(--brand-green));
     -webkit-background-clip: text;
