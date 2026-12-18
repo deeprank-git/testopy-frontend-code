@@ -39,6 +39,9 @@ function toFormItem(field: ListField, raw: Record<string, unknown>): FormItem {
   return item;
 }
 
+/** A blank row for "Add item" (item fields at their defaults, usually empty). */
+export const newFormItem = (field: ListField): FormItem => toFormItem(field, {});
+
 /** One list's rows for the form. */
 export function listToForm(field: ListField, value: unknown): FormItem[] {
   const saved = Array.isArray(value) ? value : null;

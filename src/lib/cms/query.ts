@@ -11,6 +11,9 @@ import type { SectionContent, SectionDef } from "./types";
 
 export const CONTENT_STALE_MS = 5 * 60 * 1000;
 
+/** The admin CMS list (every saved section), shared by the list and editor routes. */
+export const ADMIN_CONTENT_KEY = ["admin-content"];
+
 export const siteContentQuery = (key: string) =>
   queryOptions({
     queryKey: ["site-content", key],

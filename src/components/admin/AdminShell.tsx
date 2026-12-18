@@ -12,6 +12,7 @@ import {
   Eye,
   BookOpen,
   CalendarClock,
+  FilePenLine,
   FileText,
   Keyboard,
   Flag,
@@ -80,6 +81,7 @@ type NavItem = {
 // left out: nothing on the student site reads them yet (their routes still
 // exist under /admin-dashboard/*). Settings holds the WhatsApp / Telegram
 // links and contact email used by the site's "Join Our Groups" chat button.
+// CMS manages the site's static text and images (page copy, legal pages, emails).
 const NAV: NavItem[] = [
   { to: "/admin-dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin-dashboard/exams", label: "Exams", icon: BookOpen },
@@ -92,6 +94,7 @@ const NAV: NavItem[] = [
   { to: "/admin-dashboard/messages", label: "Messages", icon: Mail, count: "newMessages" },
   { to: "/admin-dashboard/notifications", label: "Notifications", icon: Bell },
   { to: "/admin-dashboard/scripts", label: "Scripts", icon: TerminalSquare },
+  { to: "/admin-dashboard/cms", label: "CMS", icon: FilePenLine },
   { to: "/admin-dashboard/seo", label: "SEO", icon: Search },
   { to: "/admin-dashboard/settings", label: "Settings", icon: Settings },
 ];
