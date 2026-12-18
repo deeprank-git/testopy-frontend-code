@@ -1,5 +1,6 @@
 import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Eye, EyeOff, Loader2, type LucideIcon } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
   PiBooksDuotone,
@@ -9,10 +10,17 @@ import {
 } from "react-icons/pi";
 import { cn } from "@/lib/utils";
 import { avatarUrl, type Gender } from "@/lib/avatars";
+import { Button } from "@/components/ui/button";
+import { fillToken } from "@/lib/cms/template";
+import type { authPanel } from "@/lib/cms/sections/auth";
+import type { SectionContent } from "@/lib/cms/types";
 
 // Building blocks shared by the login and sign-up forms on /auth: a labelled
 // field with a leading icon, a password field with show/hide, the visual
 // panel and the community strip. Purely presentational — no auth logic here.
+// Their text is admin CMS "auth.panel" / "auth.forms", passed in as props.
+
+type PanelContent = SectionContent<typeof authPanel>;
 
 // ─── Fields ─────────────────────────────────────────────────────────────────
 
@@ -161,7 +169,13 @@ const AVATAR_TONES = [
  * line: the real student count once it is large enough to mean something,
  * otherwise the exams Testopy covers.
  */
-export function AuthCommunity({ students }: { students?: number }) {
+export function AuthCommunity({
+  students,
+  content: c,
+}: {
+  students?: number;
+  content: PanelContent;
+}) {
   const showCount = typeof students === "number" && students >= 1000;
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-[#efedf6] bg-[#fafaff] px-4 py-3">
@@ -185,15 +199,15 @@ export function AuthCommunity({ students }: { students?: number }) {
         {showCount ? (
           <>
             <span className="font-semibold text-[#11152e]">
-              {students!.toLocaleString("en-IN")}+ aspirants
+              {fillToken(c.communityCount, "count", students!.toLocaleString("en-IN"))}
             </span>{" "}
-            are preparing on Testopy
+            {c.communityCountAfter}
           </>
         ) : (
           <>
-            Join aspirants preparing for{" "}
-            <span className="font-medium text-[#11152e]">SSC, Banking, Railways</span> and state
-            exams
+            {c.communityBefore}{" "}
+            <span className="font-medium text-[#11152e]">{c.communityHighlight}</span>{" "}
+            {c.communityAfter}
           </>
         )}
       </p>
@@ -203,11 +217,12 @@ export function AuthCommunity({ students }: { students?: number }) {
 
 // ─── Visual panel ───────────────────────────────────────────────────────────
 
-const FEATURES: { label: string; icon: IconType }[] = [
-  { label: "Mock Tests", icon: PiExamDuotone },
-  { label: "Study Material", icon: PiFilePdfDuotone },
-  { label: "Previous Papers", icon: PiBooksDuotone },
-  { label: "Current Affairs", icon: PiNewspaperClippingDuotone },
+// Feature bar icons, by slot (their labels are the CMS "features" list).
+const FEATURE_ICONS: IconType[] = [
+  PiExamDuotone,
+  PiFilePdfDuotone,
+  PiBooksDuotone,
+  PiNewspaperClippingDuotone,
 ];
 
 /** OMR-style answer sheet: a row of four bubbles, one filled. */
@@ -233,7 +248,7 @@ function OmrRow({ filled }: { filled: number }) {
  * with floating exam papers, the headline, and a glass feature bar. All
  * decoration is aria-hidden; motion stops for reduced-motion users.
  */
-export function AuthVisual() {
+export function AuthVisual({ content: c }: { content: PanelContent }) {
   return (
     <div className="relative isolate flex h-full flex-col overflow-hidden rounded-[26px] bg-linear-to-br from-[#f6f3ff] via-[#f0ecff] to-[#e8deff] p-7 lg:p-10">
       {/* Abstract flowing shapes. */}
@@ -262,17 +277,17 @@ export function AuthVisual() {
       </div>
 
       <div className="relative">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary/80">Testopy</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary/80">
+          {c.eyebrow}
+        </p>
         <h2 className="mt-3 text-[2rem] font-bold leading-[1.08] tracking-[-0.03em] text-[#11152e] lg:text-[2.6rem]">
-          Prepare. Practice.
+          {c.titleLine1}
           <br />
           <span className="bg-linear-to-r from-[#713cf5] to-[#3975f5] bg-clip-text text-transparent">
-            Succeed.
+            {c.titleLine2}
           </span>
         </h2>
-        <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#727b91]">
-          Everything you need to move closer to your dream career.
-        </p>
+        <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#727b91]">{c.subtitle}</p>
       </div>
 
       {/* Illustration with floating exam papers. */}
@@ -335,15 +350,86 @@ export function AuthVisual() {
 
       {/* Glass feature bar */}
       <ul className="relative mt-6 grid grid-cols-2 sm:mt-0 gap-y-3 rounded-2xl border border-white/80 bg-white/55 px-3 py-3.5 shadow-[0_12px_32px_-18px_rgb(76_45_180/0.4)] backdrop-blur-xl sm:grid-cols-4 sm:divide-x sm:divide-[#e3ddf5] sm:gap-y-0">
-        {FEATURES.map(({ label, icon: Icon }) => (
-          <li key={label} className="flex items-center justify-center gap-2 px-2">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-primary shadow-[0_2px_6px_-2px_rgb(76_45_180/0.25)]">
-              <Icon className="h-[18px] w-[18px]" />
-            </span>
-            <span className="text-[13px] font-medium leading-tight text-[#11152e]">{label}</span>
-          </li>
-        ))}
+        {c.features.map(({ slot, label }) => {
+          const Icon = FEATURE_ICONS[slot];
+          return (
+            <li key={slot} className="flex items-center justify-center gap-2 px-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-primary shadow-[0_2px_6px_-2px_rgb(76_45_180/0.25)]">
+                <Icon className="h-[18px] w-[18px]" />
+              </span>
+              <span className="text-[13px] font-medium leading-tight text-[#11152e]">{label}</span>
+            </li>
+          );
+        })}
       </ul>
     </div>
+  );
+}
+
+// ─── Form chrome ────────────────────────────────────────────────────────────
+
+/** Headline + supporting line above each form. */
+export function FormHeading({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <header>
+      <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-[#11152e] sm:text-[2rem]">
+        {title}
+      </h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#727b91]">{subtitle}</p>
+    </header>
+  );
+}
+
+export function SubmitButton({
+  busy,
+  busyLabel,
+  children,
+}: {
+  busy: boolean;
+  busyLabel: string;
+  children: string;
+}) {
+  return (
+    <Button
+      type="submit"
+      disabled={busy}
+      aria-busy={busy}
+      className="group h-12 w-full rounded-xl bg-linear-to-r from-[#713cf5] to-[#6a42f0] text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgb(113_60_245/0.9)] hover:from-[#6532ea] hover:to-[#5f37e6]"
+    >
+      {busy ? (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" /> {busyLabel}
+        </>
+      ) : (
+        <>
+          {children}
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </>
+      )}
+    </Button>
+  );
+}
+
+/** "Don't have an account? Sign Up" under a form: switches /auth's mode. */
+export function SwitchMode({
+  to,
+  prompt,
+  label,
+}: {
+  to: "login" | "signup";
+  prompt: string;
+  label: string;
+}) {
+  return (
+    <p className="mt-6 text-center text-sm text-[#727b91]">
+      {prompt}{" "}
+      <Link
+        to="/auth"
+        search={((prev: Record<string, unknown>) => ({ ...prev, mode: to })) as never}
+        className="font-semibold text-primary underline-offset-4 hover:underline"
+      >
+        {label}
+      </Link>
+    </p>
   );
 }

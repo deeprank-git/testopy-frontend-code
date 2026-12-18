@@ -6,6 +6,14 @@ import type { ReactNode } from "react";
 import { HomeHeroView } from "@/components/site/home/HomeHero";
 import { HomeSectionsPreview, OffWhenHidden } from "./HomePreviews";
 import { AnnouncementPreview, CommunityPreview } from "./LayoutPreviews";
+import {
+  CurrentAffairsPreview,
+  ExamInfoPreview,
+  ExamsPreview,
+  StudyMaterialPreview,
+  TypingTestPreview,
+} from "./ListingPreviews";
+import { AuthFormsPreview, AuthPanelPreview } from "./AuthPreviews";
 import { NavbarView } from "@/components/site/Navbar";
 import { FooterView } from "@/components/site/Footer";
 import { MaintenanceScreen } from "@/components/site/MaintenanceGate";
@@ -51,6 +59,15 @@ export const PREVIEWS: Record<string, (content: any) => ReactNode> = {
   "contact.cards": (c) => <ContactCardsView content={c} />,
   "contact.form": (c) => <ContactFormView content={c} />,
   "contact.faqs": (c) => <ContactFaqsView content={c} />,
+
+  "listings.exams": (c) => <ExamsPreview content={c} />,
+  "listings.currentAffairs": (c) => <CurrentAffairsPreview content={c} />,
+  "listings.studyMaterial": (c) => <StudyMaterialPreview content={c} />,
+  "listings.typingTest": (c) => <TypingTestPreview content={c} />,
+  "listings.examInfo": (c) => <ExamInfoPreview content={c} />,
+
+  "auth.panel": (c) => <AuthPanelPreview content={c} />,
+  "auth.forms": (c) => <AuthFormsPreview content={c} />,
 
   "layout.navbar": (c) => <NavbarView content={c} />,
   "layout.footer": (c) => <FooterView content={c} />,

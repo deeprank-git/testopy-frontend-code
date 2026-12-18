@@ -5,6 +5,8 @@ import type { CmsPage, SectionDef } from "./types";
 import { HOME_SECTIONS } from "./sections/home";
 import { ABOUT_SECTIONS } from "./sections/about";
 import { CONTACT_SECTIONS } from "./sections/contact";
+import { LISTING_SECTIONS } from "./sections/listings";
+import { AUTH_SECTIONS } from "./sections/auth";
 import { LAYOUT_SECTIONS } from "./sections/layout";
 import { ANNOUNCEMENT_SECTIONS } from "./sections/announcement";
 import { SYSTEM_SECTIONS } from "./sections/system";
@@ -13,6 +15,8 @@ export const SECTIONS: SectionDef[] = [
   ...HOME_SECTIONS,
   ...ABOUT_SECTIONS,
   ...CONTACT_SECTIONS,
+  ...LISTING_SECTIONS,
+  ...AUTH_SECTIONS,
   ...LAYOUT_SECTIONS,
   ...ANNOUNCEMENT_SECTIONS,
   ...SYSTEM_SECTIONS,

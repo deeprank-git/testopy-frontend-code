@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { TypingEmpty, TypingHeading } from "@/components/site/listings/ListingCopy";
+import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
+import { listingsTypingTest } from "@/lib/cms/sections/listings";
 import { TypingTestCard } from "@/components/site/typing/TypingTestCard";
 import { MiniKeyboard } from "@/components/brand/MiniKeyboard";
 import { AdminPager } from "@/components/admin/AdminPager";
@@ -43,8 +46,12 @@ export const Route = createFileRoute("/typing-test")({
     return { ...parseTypingSearch(search), ...(page > 1 ? { page: Math.floor(page) } : {}) };
   },
   loaderDeps: ({ search }) => search,
-  loader: ({ deps, context: { queryClient } }) =>
-    prefetchPageData(queryClient, [typingListQuery(deps)]),
+  loader: async ({ deps, context: { queryClient } }) => {
+    await Promise.all([
+      prefetchPageData(queryClient, [typingListQuery(deps)]),
+      prefetchSiteContent(queryClient, [listingsTypingTest]),
+    ]);
+  },
   head: () =>
     withCanonical("/typing-test", {
       meta: [
@@ -65,6 +72,7 @@ export const Route = createFileRoute("/typing-test")({
 });
 
 function TypingListPage() {
+  const copy = useSiteContent(listingsTypingTest);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const setSearch = (next: Search) => navigate({ search: next, replace: true });
@@ -118,20 +126,13 @@ function TypingListPage() {
           />
           <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
             <div>
-              <div className="eyebrow text-brand-lime">Typing lab</div>
-              <h1 className="type-display-lg mt-3 text-white">
-                Practise at exam speed<span className="animate-caret text-brand-lime">_</span>
-              </h1>
-              <p className="mt-4 max-w-md text-white/60">
-                Real exam passages with live WPM, accuracy and a full error review - in English,{" "}
-                <span lang="hi">हिन्दी</span> and <span lang="bn">বাংলা</span>.
-              </p>
+              <TypingHeading content={copy} />
               <div className="relative mt-7 max-w-md">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
                 <input
                   value={qInput}
                   onChange={(e) => setQInput(e.target.value)}
-                  placeholder="Search by title or exam…"
+                  placeholder={copy.searchPlaceholder}
                   aria-label="Search typing tests"
                   className="h-12 w-full rounded-2xl border border-white/10 bg-white/5 pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/40 focus:border-brand-lime/50 focus:ring-4 focus:ring-brand-lime/10"
                 />
@@ -213,25 +214,17 @@ function TypingListPage() {
               </Button>
             </Card>
           ) : items.length === 0 ? (
-            <Card className="flex flex-col items-center p-12 text-center">
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-muted">
-                <Keyboard className="h-6 w-6 text-muted-foreground" />
-              </div>
-              <p className="mt-4 font-semibold">No typing tests found</p>
-              <p className="mt-1 text-sm text-muted-foreground">Try another language or search.</p>
-              {(search.q || search.language) && (
-                <Button
-                  variant="outline"
-                  className="mt-4"
-                  onClick={() => {
-                    setQInput("");
-                    setSearch({});
-                  }}
-                >
-                  Show all tests
-                </Button>
-              )}
-            </Card>
+            <TypingEmpty
+              content={copy}
+              onShowAll={
+                search.q || search.language
+                  ? () => {
+                      setQInput("");
+                      setSearch({});
+                    }
+                  : undefined
+              }
+            />
           ) : (
             <>
               <div className="grid gap-5 lg:grid-cols-2">

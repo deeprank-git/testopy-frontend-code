@@ -1,12 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { Bell, CalendarDays, ChevronRight, ExternalLink, FileText, GraduationCap, Newspaper } from "lucide-react";
+import {
+  Bell,
+  CalendarDays,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  GraduationCap,
+  Newspaper,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { ExamInfoHeading } from "@/components/site/listings/ListingCopy";
+import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
+import { listingsExamInfo } from "@/lib/cms/sections/listings";
 import { ExamIcon } from "@/components/site/ExamIcon";
 import { AppLink } from "@/components/site/AppLink";
 import { unwrapList } from "@/lib/api-unwrap";
@@ -48,8 +59,15 @@ const popularSeriesQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/exam-info")({
-  loader: ({ context: { queryClient } }) =>
-    prefetchPageData(queryClient, [upcomingAlertsQuery(localYmd(new Date())), popularSeriesQuery]),
+  loader: async ({ context: { queryClient } }) => {
+    await Promise.all([
+      prefetchPageData(queryClient, [
+        upcomingAlertsQuery(localYmd(new Date())),
+        popularSeriesQuery,
+      ]),
+      prefetchSiteContent(queryClient, [listingsExamInfo]),
+    ]);
+  },
   head: () =>
     withCanonical("/exam-info", {
       meta: [
@@ -69,7 +87,13 @@ export const Route = createFileRoute("/exam-info")({
   component: ExamInfoPage,
 });
 
-type SeriesLite = { _id: string; name: string; image?: string; isPublished?: boolean; isActive?: boolean };
+type SeriesLite = {
+  _id: string;
+  name: string;
+  image?: string;
+  isPublished?: boolean;
+  isActive?: boolean;
+};
 
 const QUICK_LINKS = [
   { label: "All Exams", to: "/exams", icon: GraduationCap },
@@ -79,42 +103,30 @@ const QUICK_LINKS = [
 ] as const;
 
 function ExamInfoPage() {
+  const copy = useSiteContent(listingsExamInfo);
   const today = localYmd(new Date());
 
   const alertsQuery = useQuery(upcomingAlertsQuery(today));
   const alerts = unwrapList<ExamAlert>(alertsQuery.data);
 
   const seriesQuery = useQuery(popularSeriesQuery);
-  const popular = unwrapList<SeriesLite>(seriesQuery.data).filter(isPublishedVisible).slice(0, POPULAR_LIMIT);
+  const popular = unwrapList<SeriesLite>(seriesQuery.data)
+    .filter(isPublishedVisible)
+    .slice(0, POPULAR_LIMIT);
 
   return (
     <SiteShell>
       <section className="bg-hero-radial">
         <div className="container mx-auto px-4 lg:px-6 pt-6 pb-12">
           <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Exam Alerts" }]} />
-          <div className="mt-6 max-w-2xl">
-            <h1 className="text-3xl md:text-4xl font-display font-extrabold">Exam Alerts</h1>
-            <p className="mt-2 text-muted-foreground">
-              Upcoming exam dates, registrations, admit cards and results - all in one place.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button asChild>
-                <Link to="/exams" search={{ q: undefined }}>
-                  Browse all exams
-                </Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link to="/dashboard/exam-alerts">See all alerts</Link>
-              </Button>
-            </div>
-          </div>
+          <ExamInfoHeading content={copy} />
         </div>
       </section>
 
       <div className="container mx-auto px-4 lg:px-6 py-10 grid lg:grid-cols-[1fr_340px] gap-8">
         <Card className="p-5 h-fit">
           <h2 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
-            <CalendarDays className="h-5 w-5 text-primary" /> Upcoming
+            <CalendarDays className="h-5 w-5 text-primary" /> {copy.upcomingTitle}
           </h2>
           {alertsQuery.isLoading ? (
             <div className="space-y-3">
@@ -123,16 +135,20 @@ function ExamInfoPage() {
               ))}
             </div>
           ) : alertsQuery.isError ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">Couldn't load exam alerts. Please try again later.</p>
+            <p className="text-sm text-muted-foreground py-6 text-center">
+              Couldn't load exam alerts. Please try again later.
+            </p>
           ) : alerts.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">No upcoming exam alerts right now.</p>
+            <p className="text-sm text-muted-foreground py-6 text-center">{copy.emptyText}</p>
           ) : (
             <ul className="divide-y divide-border">
               {alerts.map((a) => {
                 const meta = ALERT_TYPE_META[a.type] ?? ALERT_TYPE_META.other;
                 return (
                   <li key={a._id} className="py-3 flex items-start gap-3">
-                    <span className={`h-10 w-10 rounded-lg grid place-items-center shrink-0 ${meta.iconBg}`}>
+                    <span
+                      className={`h-10 w-10 rounded-lg grid place-items-center shrink-0 ${meta.iconBg}`}
+                    >
                       <CalendarDays className="h-4 w-4" />
                     </span>
                     <div className="flex-1 min-w-0">
@@ -144,14 +160,18 @@ function ExamInfoPage() {
                         >
                           {a.title}
                         </Link>
-                        <Badge className={`border-transparent text-[10px] ${meta.badge}`}>{meta.label}</Badge>
+                        <Badge className={`border-transparent text-[10px] ${meta.badge}`}>
+                          {meta.label}
+                        </Badge>
                       </div>
                       <div className="text-xs text-muted-foreground mt-0.5">
                         {formatAlertDate(a.date)}
                         {a.category?.name ? ` · ${a.category.name}` : ""}
                       </div>
                       {a.description && (
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{a.description}</p>
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                          {a.description}
+                        </p>
                       )}
                     </div>
                     {a.link && (
@@ -186,7 +206,11 @@ function ExamInfoPage() {
                         className="flex items-center gap-3 rounded-md px-1 py-1.5 text-sm hover:bg-muted transition-colors"
                       >
                         {logoUrl ? (
-                          <img src={logoUrl} alt="" className="h-8 w-8 rounded-full object-cover shrink-0" />
+                          <img
+                            src={logoUrl}
+                            alt=""
+                            className="h-8 w-8 rounded-full object-cover shrink-0"
+                          />
                         ) : (
                           <ExamIcon name={s.name} />
                         )}

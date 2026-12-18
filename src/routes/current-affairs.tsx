@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { CurrentAffairsEmpty, CurrentAffairsHeading } from "@/components/site/listings/ListingCopy";
+import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
+import { listingsCurrentAffairs } from "@/lib/cms/sections/listings";
 import { ArticleImage } from "@/components/site/ArticleImage";
 import { useCurrentAffairsBookmarks } from "@/hooks/use-current-affairs-bookmarks";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -37,7 +40,12 @@ const articlesQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/current-affairs")({
-  loader: ({ context: { queryClient } }) => prefetchPageData(queryClient, [articlesQuery]),
+  loader: async ({ context: { queryClient } }) => {
+    await Promise.all([
+      prefetchPageData(queryClient, [articlesQuery]),
+      prefetchSiteContent(queryClient, [listingsCurrentAffairs]),
+    ]);
+  },
   head: () =>
     withCanonical("/current-affairs", {
       meta: [
@@ -120,6 +128,7 @@ type Article = {
 const fmtDate = (d: string) => format(new Date(d), "d MMM yyyy");
 
 function CADashboard() {
+  const copy = useSiteContent(listingsCurrentAffairs);
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState<"latest" | "oldest">("latest");
   const [query, setQuery] = useState("");
@@ -194,14 +203,7 @@ function CADashboard() {
         {/* Masthead */}
         <header className="mt-8 border-b-2 border-foreground pb-6">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="eyebrow text-primary">{format(new Date(), "EEEE, d MMMM yyyy")}</div>
-              <h1 className="type-display-xl mt-3">Current Affairs</h1>
-              <p className="mt-3 max-w-xl text-muted-foreground">
-                Exam-relevant news, organised by topic and state - updated daily for SSC, Banking,
-                Railways, UPSC and State PSC aspirants.
-              </p>
-            </div>
+            <CurrentAffairsHeading content={copy} date={format(new Date(), "EEEE, d MMMM yyyy")} />
             <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border bg-border text-center">
               {[
                 { v: caStats?.total, l: "Articles" },
@@ -231,7 +233,7 @@ function CADashboard() {
                   setQuery(e.target.value);
                   setShown(PAGE);
                 }}
-                placeholder="Search news…"
+                placeholder={copy.searchPlaceholder}
                 aria-label="Search current affairs"
                 className="h-10 w-full rounded-full border border-border bg-card pl-10 pr-9 text-sm outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
               />
@@ -442,16 +444,7 @@ function CADashboard() {
                 ))}
               </div>
             ) : visibleFeed.length === 0 ? (
-              <div className="mt-6 grid place-items-center rounded-3xl border border-dashed border-border px-6 py-16 text-center">
-                <p className="font-display text-lg font-semibold">
-                  {savedOnly ? "No saved stories yet" : "No stories found"}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {savedOnly
-                    ? "Tap the bookmark on any story to keep it here."
-                    : "Try another topic or a different search."}
-                </p>
-              </div>
+              <CurrentAffairsEmpty content={copy} saved={savedOnly} />
             ) : (
               <ul className="divide-y divide-border">
                 {visibleFeed.map((a) => (
