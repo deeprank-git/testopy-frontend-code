@@ -21,7 +21,13 @@ export type TextField = Base & {
 };
 export type RichTextField = Base & { type: "richText"; default: string };
 export type BoolField = Base & { type: "bool"; default: boolean };
-export type ScalarField = TextField | RichTextField | BoolField;
+/** One of a fixed set of values (shown as a dropdown); `default` must be one of them. */
+export type SelectField = Base & {
+  type: "select";
+  options: { value: string; label: string }[];
+  default: string;
+};
+export type ScalarField = TextField | RichTextField | BoolField | SelectField;
 export type ListField = Base & {
   type: "list";
   itemLabel: string;

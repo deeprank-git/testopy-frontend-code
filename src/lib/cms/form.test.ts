@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { testDef as def } from "./test-fixtures";
+import { selectDef, testDef as def } from "./test-fixtures";
 import { fromForm, isDirty, toForm, type FormItem } from "./form";
 
 const items = (v: unknown) => v as FormItem[];
@@ -56,5 +56,14 @@ describe("cms form", () => {
     expect(isDirty(def, a, { ...a })).toBe(false);
     expect(isDirty(def, a, { ...a, title: "x" })).toBe(true);
     expect(isDirty(def, a, { ...a, title: "" })).toBe(false);
+  });
+});
+
+describe("cms form: select fields", () => {
+  it("shows the default option and saves only a change", () => {
+    const f = toForm(selectDef, {});
+    expect(f.tone).toBe("info");
+    expect(fromForm(selectDef, f)).toEqual({});
+    expect(fromForm(selectDef, { ...f, tone: "warning" })).toEqual({ tone: "warning" });
   });
 });

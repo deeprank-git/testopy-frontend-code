@@ -5,6 +5,11 @@
 import type { ReactNode } from "react";
 import { HomeHeroView } from "@/components/site/home/HomeHero";
 import { HomeSectionsPreview, OffWhenHidden } from "./HomePreviews";
+import { AnnouncementPreview, CommunityPreview } from "./LayoutPreviews";
+import { NavbarView } from "@/components/site/Navbar";
+import { FooterView } from "@/components/site/Footer";
+import { MaintenanceScreen } from "@/components/site/MaintenanceGate";
+import { ErrorView, NotFoundView } from "@/components/site/SystemPages";
 import { HomeFaqsView } from "@/components/site/home/HomeFaqs";
 import { HomeTestimonialsView } from "@/components/site/home/HomeTestimonials";
 import { AboutHeroView } from "@/components/site/about/AboutHero";
@@ -46,4 +51,13 @@ export const PREVIEWS: Record<string, (content: any) => ReactNode> = {
   "contact.cards": (c) => <ContactCardsView content={c} />,
   "contact.form": (c) => <ContactFormView content={c} />,
   "contact.faqs": (c) => <ContactFaqsView content={c} />,
+
+  "layout.navbar": (c) => <NavbarView content={c} />,
+  "layout.footer": (c) => <FooterView content={c} />,
+  "layout.community": (c) => <CommunityPreview content={c} />,
+  announcement: (c) => <AnnouncementPreview content={c} />,
+
+  "system.maintenance": (c) => <MaintenanceScreen content={c} showSignIn />,
+  "system.notFound": (c) => <NotFoundView content={c} />,
+  "system.error": (c) => <ErrorView content={c} onRetry={() => {}} />,
 };

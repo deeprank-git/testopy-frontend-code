@@ -8,6 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageField } from "@/components/admin/ImageField";
 import { unwrapItem } from "@/lib/api-unwrap";
@@ -29,8 +36,10 @@ export function FieldInput({
   onChange: (value: string | boolean) => void;
 }) {
   const isBool = field.type === "bool";
-  const changed = isBool ? value !== field.default : value !== "";
-  const resetTo = () => onChange(isBool ? field.default : "");
+  // Bools and selects always hold a value; "changed" means "not the default".
+  const hasValue = isBool || field.type === "select";
+  const changed = hasValue ? value !== field.default : value !== "";
+  const resetTo = () => onChange(hasValue ? field.default : "");
   const text = typeof value === "string" ? value : "";
 
   return (
@@ -54,6 +63,19 @@ export function FieldInput({
 
       {field.type === "bool" ? (
         <Switch id={id} checked={value === true} onCheckedChange={(v) => onChange(v)} />
+      ) : field.type === "select" ? (
+        <Select value={text || field.default} onValueChange={(v) => onChange(v)}>
+          <SelectTrigger id={id}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {field.options.map((o) => (
+              <SelectItem key={o.value} value={o.value}>
+                {o.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       ) : field.type === "longText" || field.type === "richText" ? (
         // richText gets the TipTap editor in Stage 6; a textarea until then.
         <Textarea
@@ -77,10 +99,10 @@ export function FieldInput({
         />
       )}
 
-      {(field.help || (field.maxLength && !isBool)) && (
+      {(field.help || (field.maxLength && !hasValue)) && (
         <p className="flex justify-between gap-2 text-xs text-muted-foreground">
           <span>{field.help}</span>
-          {field.maxLength && !isBool && (
+          {field.maxLength && !hasValue && (
             <span>
               {text.length}/{field.maxLength}
             </span>

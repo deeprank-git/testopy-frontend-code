@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { testDef as def } from "./test-fixtures";
+import { selectDef, testDef as def } from "./test-fixtures";
 import { resolveSection } from "./resolve";
 
 describe("resolveSection", () => {
@@ -59,5 +59,13 @@ describe("resolveSection", () => {
   });
   it("ignores non-object saved data", () => {
     expect(resolveSection(def, "nope").title).toBe("Default title");
+  });
+});
+
+describe("resolveSection: select fields", () => {
+  it("uses a saved option and falls back for anything not in the list", () => {
+    expect(resolveSection(selectDef, { tone: "warning" }).tone).toBe("warning");
+    expect(resolveSection(selectDef, { tone: "purple" }).tone).toBe("info");
+    expect(resolveSection(selectDef, {}).tone).toBe("info");
   });
 });

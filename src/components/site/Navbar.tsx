@@ -34,25 +34,29 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/brand/UserAvatar";
 import { cn } from "@/lib/utils";
+import { useSiteContent } from "@/lib/cms/query";
+import { layoutNavbar } from "@/lib/cms/sections/layout";
+import type { SectionContent } from "@/lib/cms/types";
 
-const NAV: {
-  to: "/" | "/exams" | "/current-affairs" | "/study-material" | "/typing-test" | "/about-us" | "/contact-us";
-  label: string;
-  icon: LucideIcon;
-  hint: string;
-}[] = [
-  { to: "/", label: "Home", icon: Home, hint: "Start here" },
-  { to: "/exams", label: "Exams", icon: Layers, hint: "Every exam, by category" },
-  {
-    to: "/current-affairs",
-    label: "Current Affairs",
-    icon: Newspaper,
-    hint: "Daily exam-ready news",
-  },
-  { to: "/study-material", label: "Study Material", icon: FileText, hint: "Papers, notes & PDFs" },
-  { to: "/typing-test", label: "Typing Test", icon: Keyboard, hint: "English · Hindi · Bengali" },
-  { to: "/about-us", label: "About Us", icon: Info, hint: "Our story" },
-  { to: "/contact-us", label: "Contact Us", icon: Mail, hint: "Questions, feedback & support" },
+type NavTo =
+  | "/"
+  | "/exams"
+  | "/current-affairs"
+  | "/study-material"
+  | "/typing-test"
+  | "/about-us"
+  | "/contact-us";
+
+// Each menu entry's page and icon, by slot. Their labels and hints are the
+// admin CMS "layout.navbar" entries (a fixed list: entry i is NAV_LINKS[i]).
+const NAV_LINKS: { to: NavTo; icon: LucideIcon }[] = [
+  { to: "/", icon: Home },
+  { to: "/exams", icon: Layers },
+  { to: "/current-affairs", icon: Newspaper },
+  { to: "/study-material", icon: FileText },
+  { to: "/typing-test", icon: Keyboard },
+  { to: "/about-us", icon: Info },
+  { to: "/contact-us", icon: Mail },
 ];
 
 function isActive(pathname: string, to: string) {
@@ -60,6 +64,12 @@ function isActive(pathname: string, to: string) {
 }
 
 export function Navbar() {
+  return <NavbarView content={useSiteContent(layoutNavbar)} />;
+}
+
+export function NavbarView({ content: c }: { content: SectionContent<typeof layoutNavbar> }) {
+  // Visible entries only, each paired with its page and icon by slot.
+  const nav = c.entries.map((e) => ({ ...NAV_LINKS[e.slot], label: e.label, hint: e.hint }));
   const { user } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -104,7 +114,7 @@ export function Navbar() {
 
           <nav aria-label="Main" className="hidden min-w-0 flex-1 justify-center xl:flex">
             <div className="flex shrink-0 flex-nowrap items-center gap-0.5 rounded-full border border-border/70 bg-card/70 p-1 shadow-card backdrop-blur">
-              {NAV.map((item) => {
+              {nav.map((item) => {
                 const active = isActive(pathname, item.to);
                 return (
                   <Link
@@ -136,11 +146,11 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search"
+              aria-label={c.searchLabel}
               className="group hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card/70 pl-3.5 pr-2 text-sm text-muted-foreground shadow-card backdrop-blur transition hover:border-primary/40 hover:text-foreground md:flex"
             >
               <Search className="h-4 w-4" />
-              <span className="pr-6">Search</span>
+              <span className="pr-6">{c.searchLabel}</span>
               <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
                 {isMac ? "⌘K" : "Ctrl K"}
               </kbd>
@@ -150,7 +160,7 @@ export function Navbar() {
               size="icon"
               className="rounded-full md:hidden"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search"
+              aria-label={c.searchLabel}
             >
               <Search className="h-5 w-5" />
             </Button>
@@ -181,10 +191,10 @@ export function Navbar() {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={() => navigate({ to: "/dashboard" })}>
-                      <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
+                      <LayoutDashboard className="mr-2 h-4 w-4" /> {c.dashboardLabel}
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => navigate({ to: "/dashboard/profile" })}>
-                      <UserIcon className="mr-2 h-4 w-4" /> Profile
+                      <UserIcon className="mr-2 h-4 w-4" /> {c.profileLabel}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -193,7 +203,7 @@ export function Navbar() {
                         navigate({ to: "/" });
                       }}
                     >
-                      <LogOut className="mr-2 h-4 w-4" /> Sign out
+                      <LogOut className="mr-2 h-4 w-4" /> {c.signOutLabel}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -205,13 +215,13 @@ export function Navbar() {
                   className="rounded-full px-4"
                   onClick={() => navigate({ to: "/auth", search: { mode: "login" } as never })}
                 >
-                  Log in
+                  {c.loginLabel}
                 </Button>
                 <Button
                   className="group rounded-full px-4"
                   onClick={() => navigate({ to: "/auth", search: { mode: "signup" } as never })}
                 >
-                  Sign up free
+                  {c.signupLabel}
                   <ArrowRight className="ml-0.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Button>
               </div>
@@ -242,7 +252,7 @@ export function Navbar() {
               className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background xl:hidden"
             >
               <div className="container mx-auto flex flex-col gap-1.5 px-4 py-4">
-                {NAV.map(({ to, label, icon: Icon, hint }) => {
+                {nav.map(({ to, label, icon: Icon, hint }) => {
                   const active = isActive(pathname, to);
                   return (
                     <Link
@@ -282,7 +292,7 @@ export function Navbar() {
                         {user.name || "Aspirant"}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        Profile &amp; settings
+                        {c.profileSettingsLabel}
                       </span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -295,13 +305,13 @@ export function Navbar() {
                       className="h-12 rounded-xl"
                       onClick={() => navigate({ to: "/auth", search: { mode: "login" } as never })}
                     >
-                      Log in
+                      {c.loginLabel}
                     </Button>
                     <Button
                       className="h-12 rounded-xl bg-brand-gradient text-white"
                       onClick={() => navigate({ to: "/auth", search: { mode: "signup" } as never })}
                     >
-                      Sign up free
+                      {c.signupLabel}
                     </Button>
                   </div>
                 )}

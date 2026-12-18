@@ -47,6 +47,16 @@ describe("cms registry", () => {
         expect([s.key, name, isLink]).toEqual([s.key, name, LINK_NAME.test(name)]);
       }
   });
+  it("select fields default to one of their options", () => {
+    for (const s of SECTIONS)
+      for (const [name, f] of all(s.fields))
+        if (f.type === "select")
+          expect([s.key, name, f.options.some((o) => o.value === f.default)]).toEqual([
+            s.key,
+            name,
+            true,
+          ]);
+  });
   it("lists don't declare `hidden` (it is built in) and fixed lists have slots", () => {
     for (const s of SECTIONS)
       for (const f of Object.values(s.fields)) {

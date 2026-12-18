@@ -59,6 +59,10 @@ export function toForm(def: SectionDef, saved: unknown): FormState {
     const v = data[name];
     if (field.type === "list") form[name] = listToForm(field, v);
     else if (field.type === "bool") form[name] = typeof v === "boolean" ? v : field.default;
+    // A select always shows an option: the saved one, else the default.
+    else if (field.type === "select")
+      form[name] =
+        typeof v === "string" && field.options.some((o) => o.value === v) ? v : field.default;
     else form[name] = typeof v === "string" ? v : "";
   }
   return form;
@@ -87,8 +91,9 @@ export function fromForm(def: SectionDef, form: FormState): Record<string, unkno
       const items = (Array.isArray(v) ? v : []).map((i) => storedItem(field, i));
       const defaults = field.default.map((d) => storedItem(field, d));
       if (JSON.stringify(items) !== JSON.stringify(defaults)) out[name] = items;
-    } else if (field.type === "bool") {
-      if (typeof v === "boolean" && v !== field.default) out[name] = v;
+    } else if (field.type === "bool" || field.type === "select") {
+      if (v !== field.default && (typeof v === "boolean" || (typeof v === "string" && v)))
+        out[name] = v;
     } else if (typeof v === "string" && v.trim()) {
       out[name] = v;
     }

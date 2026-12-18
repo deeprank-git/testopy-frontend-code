@@ -4,6 +4,7 @@
 // is down or slow, components fall back to the built-in defaults.
 import { useMemo } from "react";
 import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { getContent } from "@/services/contentService";
 import { loadHeadData } from "@/lib/page-meta";
 import { resolveSection } from "./resolve";
@@ -41,4 +42,22 @@ export async function prefetchSiteContent(queryClient: QueryClient, defs: Sectio
 export function useSiteContent<S extends SectionDef>(def: S): SectionContent<S> {
   const { data } = useQuery(siteContentQuery(def.key));
   return useMemo(() => resolveSection(def, data), [def, data]);
+}
+
+/**
+ * For screens that may render outside the QueryClientProvider (the root
+ * route's error and not-found screens): reads what the root loader prefetched
+ * from the router's query client, without subscribing. Never throws; falls
+ * back to the defaults.
+ */
+export function useCachedSiteContent<S extends SectionDef>(def: S): SectionContent<S> {
+  const router = useRouter();
+  let data: unknown;
+  try {
+    const qc = (router.options.context as { queryClient?: QueryClient } | undefined)?.queryClient;
+    data = qc?.getQueryData(["site-content", def.key]);
+  } catch {
+    data = undefined;
+  }
+  return resolveSection(def, data);
 }

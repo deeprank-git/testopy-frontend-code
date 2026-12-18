@@ -25,3 +25,20 @@ export const testDef = defineSection({
     },
   },
 });
+
+export const selectDef = defineSection({
+  key: "test.select",
+  label: "Select test",
+  page: "home",
+  fields: {
+    tone: {
+      type: "select",
+      label: "Tone",
+      options: [
+        { value: "info", label: "Info" },
+        { value: "warning", label: "Warning" },
+      ],
+      default: "info",
+    },
+  },
+});

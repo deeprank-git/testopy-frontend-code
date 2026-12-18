@@ -7,6 +7,10 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
 
 function scalar(field: ScalarField, value: unknown): string | boolean {
   if (field.type === "bool") return typeof value === "boolean" ? value : field.default;
+  if (field.type === "select")
+    return typeof value === "string" && field.options.some((o) => o.value === value)
+      ? value
+      : field.default;
   return typeof value === "string" && value.trim() ? value : field.default;
 }
 
