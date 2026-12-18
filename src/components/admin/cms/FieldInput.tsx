@@ -16,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { RichText } from "@/components/site/RichText";
 import { ImageField } from "@/components/admin/ImageField";
 import { unwrapItem } from "@/lib/api-unwrap";
 import { apiError } from "@/lib/admin/ui-helpers";
@@ -76,11 +78,30 @@ export function FieldInput({
             ))}
           </SelectContent>
         </Select>
-      ) : field.type === "longText" || field.type === "richText" ? (
-        // richText gets the TipTap editor in Stage 6; a textarea until then.
+      ) : field.type === "richText" ? (
+        !text && field.default ? (
+          // Empty = the built-in text. An editor can't show that as a
+          // placeholder, so show it here, with a button to edit a copy.
+          <div className="rounded-md border border-dashed border-input p-3">
+            <RichText html={field.default} className="rich-content text-sm opacity-80" />
+            <Button
+              id={id}
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              onClick={() => onChange(field.default)}
+            >
+              Edit this text
+            </Button>
+          </div>
+        ) : (
+          <RichTextEditor id={id} value={text} onChange={(html) => onChange(html)} />
+        )
+      ) : field.type === "longText" ? (
         <Textarea
           id={id}
-          rows={field.type === "richText" ? 8 : 3}
+          rows={3}
           value={text}
           maxLength={field.maxLength}
           placeholder={field.default}

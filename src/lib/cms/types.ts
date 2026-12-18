@@ -12,6 +12,7 @@ export type CmsPage =
   | "layout"
   | "announcement"
   | "system"
+  | "legal"
   | "seo";
 
 type Base = { label: string; help?: string; maxLength?: number };

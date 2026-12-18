@@ -10,96 +10,100 @@ import { unwrapItem } from "@/lib/api-unwrap";
 import { DETAIL_STALE_MS, loadHeadData, pageHead, pageSeo } from "@/lib/page-meta";
 import { PrivacyPolicy } from "@/components/site/PrivacyPolicy";
 import { TermsAndConditions } from "@/components/site/TermsAndConditions";
+import { RichText } from "@/components/site/RichText";
+import { pageBody } from "@/lib/page-content";
+import type { ReactNode } from "react";
 
 const pageQuery = (slug: string) =>
   queryOptions({
     queryKey: ["page", slug],
-    queryFn: () => pageService.getPageBySlug(slug),
+    // A missing (or unpublished) page is null, not an error: errors aren't
+    // sent from the server to the browser, so a 404 would render one thing
+    // in SSR and "Loading…" while hydrating.
+    queryFn: async () => {
+      try {
+        return await pageService.getPageBySlug(slug);
+      } catch (err) {
+        if ((err as { response?: { status?: number } })?.response?.status === 404) return null;
+        throw err;
+      }
+    },
     staleTime: DETAIL_STALE_MS,
   });
 
-const HARDCODED_TITLES: Record<string, string> = {
-  "privacy-policy": "Privacy Policy",
-  "terms-and-conditions": "Terms & Conditions",
+// Built in to the app: shown when the CMS page is missing, unpublished (the
+// public API then returns 404) or empty, so these never go blank.
+const BUILT_IN: Record<string, { title: string; Page: () => ReactNode }> = {
+  "privacy-policy": { title: "Privacy Policy", Page: () => <PrivacyPolicy /> },
+  "terms-and-conditions": { title: "Terms & Conditions", Page: () => <TermsAndConditions /> },
 };
 
 export const Route = createFileRoute("/pages/$slug")({
   // Loads the CMS page into the query cache for the page below, and builds the
-  // page title from it (lib/page-meta.ts). Privacy policy and terms are built
-  // into the app, so need no fetch.
+  // page title from it (lib/page-meta.ts).
   loader: ({ params, context: { queryClient } }) =>
-    HARDCODED_TITLES[params.slug]
-      ? null
-      : loadHeadData(async () => {
-          const page = unwrapItem<Record<string, unknown>>(
-            await queryClient.ensureQueryData({
-              ...pageQuery(params.slug),
-              revalidateIfStale: true,
-            }),
-          );
-          return page ? pageSeo(page) : null;
+    loadHeadData(async () => {
+      const page = unwrapItem<Record<string, unknown>>(
+        await queryClient.ensureQueryData({
+          ...pageQuery(params.slug),
+          revalidateIfStale: true,
         }),
-  head: ({ loaderData, params }) =>
-    pageHead({
-      ...(loaderData?.item ?? { title: HARDCODED_TITLES[params.slug] ?? "Testopy" }),
-      path: `/pages/${params.slug}`,
-      noindex: loaderData?.notFound,
+      );
+      return page && pageBody(page.content).kind !== "empty" ? pageSeo(page) : null;
     }),
+  head: ({ loaderData, params }) => {
+    const builtIn = BUILT_IN[params.slug];
+    return pageHead({
+      ...(loaderData?.item ?? { title: builtIn?.title ?? "Testopy" }),
+      path: `/pages/${params.slug}`,
+      noindex: !builtIn && loaderData?.notFound,
+    });
+  },
   component: StaticPage,
 });
 
 function StaticPage() {
   const { slug } = Route.useParams();
-
-  const isPrivacyPolicy = slug === "privacy-policy";
-  const isTerms = slug === "terms-and-conditions";
-  const isHardcoded = isPrivacyPolicy || isTerms;
-
-  const { data: res, isLoading } = useQuery({
-    ...pageQuery(slug),
-    enabled: !isHardcoded,
-  });
-  const page = unwrapItem<any>(res);
-
-  if (isHardcoded) {
-    const label = isPrivacyPolicy ? "Privacy Policy" : "Terms & Conditions";
-    return (
-      <SiteShell>
-        <div className="container mx-auto px-4 lg:px-6 py-10 max-w-3xl">
-          <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: label }]} />
-          <Button variant="ghost" size="sm" asChild className="mt-4 -ml-2">
-            <Link to="/"><ArrowLeft className="h-4 w-4 mr-1" />Back to Home</Link>
-          </Button>
-          <Card className="p-6 lg:p-8 mt-6">
-            {isPrivacyPolicy ? <PrivacyPolicy /> : <TermsAndConditions />}
-          </Card>
-        </div>
-      </SiteShell>
-    );
-  }
+  const builtIn = BUILT_IN[slug];
+  const { data: res, isLoading } = useQuery(pageQuery(slug));
+  const page = unwrapItem<{ title?: string; content?: unknown }>(res);
+  const body = pageBody(page?.content);
+  const useBuiltIn = builtIn && !isLoading && (!page || body.kind === "empty");
+  const title = useBuiltIn ? builtIn.title : (page?.title ?? builtIn?.title ?? slug);
 
   return (
     <SiteShell>
       <div className="container mx-auto px-4 lg:px-6 py-10 max-w-3xl">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: page?.title ?? slug }]} />
+        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: title }]} />
         <Button variant="ghost" size="sm" asChild className="mt-4 -ml-2">
-          <Link to="/"><ArrowLeft className="h-4 w-4 mr-1" />Back to Home</Link>
+          <Link to="/">
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Back to Home
+          </Link>
         </Button>
 
         {isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading…</p>}
 
-        {!isLoading && !page && (
+        {useBuiltIn && (
+          <Card className="p-6 lg:p-8 mt-6">
+            <builtIn.Page />
+          </Card>
+        )}
+
+        {!isLoading && !builtIn && (!page || body.kind === "empty") && (
           <Card className="p-8 text-center mt-6">
             <p className="text-sm text-muted-foreground">This page doesn't exist.</p>
           </Card>
         )}
 
-        {page && (
+        {!useBuiltIn && page && body.kind !== "empty" && (
           <Card className="p-6 lg:p-8 mt-6">
             <h1 className="text-2xl md:text-3xl font-display font-extrabold">{page.title}</h1>
-            <div className="mt-5 text-[15px] leading-7 whitespace-pre-line">
-              {typeof page.content === "string" ? page.content : JSON.stringify(page.content)}
-            </div>
+            {body.kind === "html" ? (
+              <RichText html={body.value} className="rich-content mt-5" />
+            ) : (
+              <div className="mt-5 text-[15px] leading-7 whitespace-pre-line">{body.value}</div>
+            )}
           </Card>
         )}
       </div>

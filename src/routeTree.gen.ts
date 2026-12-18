@@ -46,6 +46,7 @@ import { Route as AdminDashboardReportsRouteImport } from './routes/admin-dashbo
 import { Route as AdminDashboardQuestionsRouteImport } from './routes/admin-dashboard.questions'
 import { Route as AdminDashboardProfileRouteImport } from './routes/admin-dashboard.profile'
 import { Route as AdminDashboardPdfsRouteImport } from './routes/admin-dashboard.pdfs'
+import { Route as AdminDashboardPagesRouteImport } from './routes/admin-dashboard.pages'
 import { Route as AdminDashboardNotificationsRouteImport } from './routes/admin-dashboard.notifications'
 import { Route as AdminDashboardMessagesRouteImport } from './routes/admin-dashboard.messages'
 import { Route as AdminDashboardInboxRouteImport } from './routes/admin-dashboard.inbox'
@@ -270,6 +271,11 @@ const AdminDashboardProfileRoute = AdminDashboardProfileRouteImport.update({
 const AdminDashboardPdfsRoute = AdminDashboardPdfsRouteImport.update({
   id: '/pdfs',
   path: '/pdfs',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
+const AdminDashboardPagesRoute = AdminDashboardPagesRouteImport.update({
+  id: '/pages',
+  path: '/pages',
   getParentRoute: () => AdminDashboardRoute,
 } as any)
 const AdminDashboardNotificationsRoute =
@@ -517,6 +523,7 @@ export interface FileRoutesByFullPath {
   '/admin-dashboard/inbox': typeof AdminDashboardInboxRoute
   '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pages': typeof AdminDashboardPagesRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
@@ -591,6 +598,7 @@ export interface FileRoutesByTo {
   '/admin-dashboard/inbox': typeof AdminDashboardInboxRoute
   '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pages': typeof AdminDashboardPagesRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
@@ -669,6 +677,7 @@ export interface FileRoutesById {
   '/admin-dashboard/inbox': typeof AdminDashboardInboxRoute
   '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pages': typeof AdminDashboardPagesRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
@@ -747,6 +756,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/inbox'
     | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pages'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
@@ -821,6 +831,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/inbox'
     | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pages'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
@@ -898,6 +909,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/inbox'
     | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pages'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
@@ -1239,6 +1251,13 @@ declare module '@tanstack/react-router' {
       path: '/pdfs'
       fullPath: '/admin-dashboard/pdfs'
       preLoaderRoute: typeof AdminDashboardPdfsRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/pages': {
+      id: '/admin-dashboard/pages'
+      path: '/pages'
+      fullPath: '/admin-dashboard/pages'
+      preLoaderRoute: typeof AdminDashboardPagesRouteImport
       parentRoute: typeof AdminDashboardRoute
     }
     '/admin-dashboard/notifications': {
@@ -1600,6 +1619,7 @@ interface AdminDashboardRouteChildren {
   AdminDashboardInboxRoute: typeof AdminDashboardInboxRoute
   AdminDashboardMessagesRoute: typeof AdminDashboardMessagesRoute
   AdminDashboardNotificationsRoute: typeof AdminDashboardNotificationsRoute
+  AdminDashboardPagesRoute: typeof AdminDashboardPagesRoute
   AdminDashboardPdfsRoute: typeof AdminDashboardPdfsRoute
   AdminDashboardProfileRoute: typeof AdminDashboardProfileRoute
   AdminDashboardQuestionsRoute: typeof AdminDashboardQuestionsRoute
@@ -1629,6 +1649,7 @@ const AdminDashboardRouteChildren: AdminDashboardRouteChildren = {
   AdminDashboardInboxRoute: AdminDashboardInboxRoute,
   AdminDashboardMessagesRoute: AdminDashboardMessagesRoute,
   AdminDashboardNotificationsRoute: AdminDashboardNotificationsRoute,
+  AdminDashboardPagesRoute: AdminDashboardPagesRoute,
   AdminDashboardPdfsRoute: AdminDashboardPdfsRoute,
   AdminDashboardProfileRoute: AdminDashboardProfileRoute,
   AdminDashboardQuestionsRoute: AdminDashboardQuestionsRoute,

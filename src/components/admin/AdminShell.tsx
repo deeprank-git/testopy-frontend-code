@@ -77,9 +77,10 @@ type NavItem = {
   count?: "pendingReports" | "newMessages";
 };
 
-// Same flat list style as the student DashboardSidebar. Pages and Media are
-// left out: nothing on the student site reads them yet (their routes still
-// exist under /admin-dashboard/*). Settings holds the WhatsApp / Telegram
+// Same flat list style as the student DashboardSidebar. Media is left out:
+// nothing on the student site reads it yet (its route still exists under
+// /admin-dashboard/*). Pages (legal and other /pages/<slug> pages) is reached
+// from CMS → "Legal & Pages". Settings holds the WhatsApp / Telegram
 // links and contact email used by the site's "Join Our Groups" chat button.
 // CMS manages the site's static text and images (page copy, legal pages, emails).
 const NAV: NavItem[] = [

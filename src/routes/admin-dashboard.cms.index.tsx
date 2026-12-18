@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, FilePenLine, Search } from "lucide-react";
+import { ChevronRight, FilePenLine, FileText, Search, type LucideIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -17,6 +17,24 @@ import { timeAgo } from "@/lib/notifications";
 import { adminListContent, type ContentDoc } from "@/services/contentService";
 
 export const Route = createFileRoute("/admin-dashboard/cms/")({ component: CmsIndex });
+
+// Tabs whose text is edited on another admin screen: a link card at the top.
+const LINK_CARDS: Partial<
+  Record<string, { to: string; icon: LucideIcon; title: string; text: string }>
+> = {
+  legal: {
+    to: "/admin-dashboard/pages",
+    icon: FileText,
+    title: "Privacy Policy, Terms & other pages",
+    text: "Edit them, or add new pages (e.g. a refund policy), on the Pages screen.",
+  },
+  seo: {
+    to: "/admin-dashboard/seo",
+    icon: Search,
+    title: "Home page & site-wide defaults",
+    text: "Edit them on the SEO screen.",
+  },
+};
 
 const isEdited = (doc?: ContentDoc) => !!doc && Object.keys(doc.data ?? {}).length > 0;
 
@@ -75,23 +93,13 @@ function CmsIndex() {
           </TabsList>
           {CMS_TABS.map((t) => (
             <TabsContent key={t.id} value={t.id} className="space-y-4">
-              {t.id === "seo" && (
-                <Link
-                  to="/admin-dashboard/seo"
-                  className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50"
-                >
-                  <Search className="size-5 text-primary" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">Home page & site-wide defaults</p>
-                    <p className="text-xs text-muted-foreground">Edit them on the SEO screen.</p>
-                  </div>
-                  <ChevronRight className="size-4 text-muted-foreground" />
-                </Link>
-              )}
-              {list(
-                SECTIONS.filter((s) => s.page === t.id),
-                "No sections yet",
-              )}
+              {LINK_CARDS[t.id] && <LinkCard {...LINK_CARDS[t.id]!} />}
+              {/* A link-card tab with no sections shows just the card. */}
+              {!(LINK_CARDS[t.id] && !SECTIONS.some((s) => s.page === t.id)) &&
+                list(
+                  SECTIONS.filter((s) => s.page === t.id),
+                  "No sections yet",
+                )}
             </TabsContent>
           ))}
         </Tabs>
@@ -132,5 +140,31 @@ function SectionRow({ def, doc }: { def: SectionDef; doc?: ContentDoc }) {
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
       </Link>
     </li>
+  );
+}
+
+function LinkCard({
+  to,
+  icon: Icon,
+  title,
+  text,
+}: {
+  to: string;
+  icon: LucideIcon;
+  title: string;
+  text: string;
+}) {
+  return (
+    <Link
+      to={to as never}
+      className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50"
+    >
+      <Icon className="size-5 text-primary" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium">{title}</p>
+        <p className="text-xs text-muted-foreground">{text}</p>
+      </div>
+      <ChevronRight className="size-4 text-muted-foreground" />
+    </Link>
   );
 }

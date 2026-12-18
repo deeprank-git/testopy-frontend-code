@@ -32,6 +32,8 @@ export const CMS_TABS: { id: CmsPage; label: string }[] = [
   { id: "layout", label: "Header & Footer" },
   { id: "announcement", label: "Announcement" },
   { id: "system", label: "System pages" },
+  // No sections: the tab links to the Pages screen (legal and other pages).
+  { id: "legal", label: "Legal & Pages" },
   { id: "seo", label: "SEO" },
 ];
 
