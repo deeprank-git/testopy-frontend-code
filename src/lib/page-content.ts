@@ -1,5 +1,6 @@
 // What a CMS Page (/pages/<slug>) holds: editor HTML, older plain text (from
 // the old textarea; shown with its line breaks), or nothing.
+import { BUILT_IN_LEGAL } from "./legal-pages";
 export type PageBody = { kind: "html" | "text"; value: string } | { kind: "empty" };
 
 const HAS_TAG = /<([a-z][a-z0-9]*)\b[^>]*>/i;
@@ -25,4 +26,25 @@ export function textToHtml(text: string): string {
     .filter(Boolean)
     .map((p) => `<p>${p.replace(/[&<>"]/g, (c) => ESC[c]).replace(/\n/g, "<br>")}</p>`)
     .join("");
+}
+
+export type PageDoc = { content?: unknown; format?: string } | null | undefined;
+
+/** A record saved before page HTML was sanitized on save (the backend marks newer ones "html"). */
+export const isOlderRecord = (page: PageDoc) => !!page && page.format !== "html";
+
+/**
+ * What /pages/<slug> shows from a CMS page. Built-in pages (privacy, terms)
+ * ignore older records, whose text predates the editor (some are damaged),
+ * so the built-in text shows instead. Other pages show older records as before.
+ */
+export function shownBody(slug: string, page: PageDoc): PageBody {
+  if (!page) return { kind: "empty" };
+  const builtIn = BUILT_IN_LEGAL.some((b) => b.slug === slug);
+  if (builtIn && isOlderRecord(page)) return { kind: "empty" };
+  const body = pageBody(page.content);
+  // Saved content is sanitized HTML, even when it has no tags ("Fish &amp; chips").
+  return page.format === "html" && body.kind === "text"
+    ? { kind: "html", value: body.value }
+    : body;
 }

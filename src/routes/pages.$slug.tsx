@@ -11,7 +11,7 @@ import { DETAIL_STALE_MS, loadHeadData, pageHead, pageSeo } from "@/lib/page-met
 import { PrivacyPolicy } from "@/components/site/PrivacyPolicy";
 import { TermsAndConditions } from "@/components/site/TermsAndConditions";
 import { RichText } from "@/components/site/RichText";
-import { pageBody } from "@/lib/page-content";
+import { shownBody } from "@/lib/page-content";
 import type { ReactNode } from "react";
 
 const pageQuery = (slug: string) =>
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/pages/$slug")({
           revalidateIfStale: true,
         }),
       );
-      return page && pageBody(page.content).kind !== "empty" ? pageSeo(page) : null;
+      return shownBody(params.slug, page).kind !== "empty" ? pageSeo(page!) : null;
     }),
   head: ({ loaderData, params }) => {
     const builtIn = BUILT_IN[params.slug];
@@ -66,8 +66,9 @@ function StaticPage() {
   const { slug } = Route.useParams();
   const builtIn = BUILT_IN[slug];
   const { data: res, isLoading } = useQuery(pageQuery(slug));
-  const page = unwrapItem<{ title?: string; content?: unknown }>(res);
-  const body = pageBody(page?.content);
+  const page = unwrapItem<{ title?: string; content?: unknown; format?: string }>(res);
+  // Older records of the built-in pages count as empty (lib/page-content.ts).
+  const body = shownBody(slug, page);
   const useBuiltIn = builtIn && !isLoading && (!page || body.kind === "empty");
   const title = useBuiltIn ? builtIn.title : (page?.title ?? builtIn?.title ?? slug);
 

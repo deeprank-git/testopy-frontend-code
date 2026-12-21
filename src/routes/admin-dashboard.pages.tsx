@@ -42,13 +42,15 @@ import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { RichText } from "@/components/site/RichText";
 import { usePaginatedSearch } from "@/hooks/use-paginated-search";
 import { BUILT_IN_LEGAL } from "@/lib/legal-pages";
-import { pageBody, textToHtml } from "@/lib/page-content";
+import { isOlderRecord, pageBody, textToHtml } from "@/lib/page-content";
 
 // Pages shown at /pages/<slug>: the legal pages and any new ones (refund
 // policy, disclaimer...). Reached from CMS → "Legal & Pages". Content is rich
 // text (the backend sanitizes it on save). Privacy Policy and Terms are built
 // in: the site shows the built-in text until their page here is published
 // with some content, and "Start from current text" copies that text in.
+// Their records from before the editor (no `format`) are ignored by the site
+// and listed as "Old text, not shown" (lib/page-content.ts shownBody).
 export const Route = createFileRoute("/admin-dashboard/pages")({
   component: PagesPage,
 });
@@ -58,12 +60,17 @@ type PageDoc = {
   slug: string;
   title: string;
   content?: unknown;
+  format?: string;
   status?: "draft" | "published";
   updatedBy?: { name?: string };
 };
 type Form = { slug: string; title: string; content: string; status: "draft" | "published" };
 
 const emptyForm: Form = { slug: "", title: "", content: "", status: "draft" };
+
+const isBuiltIn = (slug: string) => BUILT_IN_LEGAL.some((b) => b.slug === slug);
+/** A built-in page's record from before the editor: the site ignores it. */
+const isIgnored = (p: PageDoc) => isBuiltIn(p.slug) && isOlderRecord(p);
 
 /** Lowercase words joined by hyphens, as the page's address. */
 const toSlug = (s: string) =>
@@ -123,7 +130,9 @@ function PagesPage() {
     start(p, {
       slug: p.slug ?? "",
       title: p.title ?? "",
-      content: editorHtml(p.content),
+      // An ignored older record's text isn't carried over (some are damaged):
+      // start from the current text or write new text.
+      content: isIgnored(p) ? "" : editorHtml(p.content),
       status: p.status ?? "draft",
     });
   const openBuiltIn = (b: { slug: string; title: string }) =>
@@ -258,7 +267,9 @@ function PagesPage() {
                   <div className="text-xs text-muted-foreground">/pages/{p.slug}</div>
                 </TableCell>
                 <TableCell>
-                  {p.status === "published" ? (
+                  {isIgnored(p) ? (
+                    <StatusBadge tone="neutral">Old text, not shown</StatusBadge>
+                  ) : p.status === "published" ? (
                     <StatusBadge tone="success">Published</StatusBadge>
                   ) : (
                     <StatusBadge tone="warning">Draft</StatusBadge>
@@ -304,8 +315,9 @@ function PagesPage() {
             <DialogTitle>{editing ? "Edit page" : "New page"}</DialogTitle>
             {builtIn && (
               <DialogDescription>
-                The site shows the built-in {builtIn.title} until this page is published with some
-                text.
+                {editing && isIgnored(editing)
+                  ? `This page's saved text is from before the editor, so the site shows the built-in ${builtIn.title} instead. Start from the current text (or write new text) and publish it to replace it.`
+                  : `The site shows the built-in ${builtIn.title} until this page is published with some text.`}
               </DialogDescription>
             )}
           </DialogHeader>

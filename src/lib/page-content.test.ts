@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageBody, textToHtml } from "./page-content";
+import { pageBody, shownBody, textToHtml } from "./page-content";
 
 describe("pageBody", () => {
   it("treats editor HTML as html", () => {
@@ -38,5 +38,40 @@ describe("textToHtml", () => {
 
   it("gives empty text no paragraphs", () => {
     expect(textToHtml("  \n ")).toBe("");
+  });
+});
+
+describe("shownBody", () => {
+  const html = "<h2>Refunds</h2><p>Within 7 days.</p>";
+
+  it("shows any page's content when it was saved as html", () => {
+    expect(shownBody("privacy-policy", { content: html, format: "html" })).toEqual({
+      kind: "html",
+      value: html,
+    });
+    expect(shownBody("refund-policy", { content: html, format: "html" }).kind).toBe("html");
+  });
+
+  it("ignores older records (no format) of built-in pages, so the built-in text shows", () => {
+    expect(shownBody("privacy-policy", { content: html })).toEqual({ kind: "empty" });
+    expect(shownBody("terms-and-conditions", { content: "Plain old text" })).toEqual({
+      kind: "empty",
+    });
+  });
+
+  it("still shows older records of other pages, html or text", () => {
+    expect(shownBody("refund-policy", { content: html }).kind).toBe("html");
+    expect(shownBody("refund-policy", { content: "Plain\ntext" }).kind).toBe("text");
+  });
+
+  it("treats html-format content as html even without tags (it is escaped text)", () => {
+    expect(shownBody("disclaimer", { content: "Fish &amp; chips", format: "html" })).toEqual({
+      kind: "html",
+      value: "Fish &amp; chips",
+    });
+  });
+
+  it("is empty for no page", () => {
+    expect(shownBody("privacy-policy", null)).toEqual({ kind: "empty" });
   });
 });
