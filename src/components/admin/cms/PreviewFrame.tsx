@@ -184,7 +184,14 @@ export function PreviewFrame({ dirty, children }: { dirty: boolean; children: Re
           </Button>
         </div>
       </div>
-      <div ref={panelRef} className="max-h-[75vh] overflow-auto bg-muted/30 p-3">
+      {/* The scrollbar's space is always kept (scrollbar-gutter), so the width the
+          preview scales to doesn't change when a scrollbar appears. Otherwise a
+          preview whose height sits right at the limit loops: scrollbar on ->
+          narrower -> shorter -> scrollbar off -> wider -> taller -> on... */}
+      <div
+        ref={panelRef}
+        className="max-h-[75vh] overflow-auto bg-muted/30 p-3 [scrollbar-gutter:stable]"
+      >
         {full ? (
           <p className="py-10 text-center text-sm text-muted-foreground">Showing full screen…</p>
         ) : panel.width > 0 ? (
@@ -307,7 +314,7 @@ function FullScreenStage({
     <div
       ref={ref}
       className={cn(
-        "min-h-0 flex-1 overflow-auto bg-muted/40 p-6",
+        "min-h-0 flex-1 overflow-auto bg-muted/40 p-6 [scrollbar-gutter:stable]",
         zoom === "fit" && "grid place-items-center",
       )}
     >
