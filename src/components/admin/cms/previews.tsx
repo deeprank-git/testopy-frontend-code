@@ -36,7 +36,13 @@ import { ContactFaqsView } from "@/components/site/contact/ContactFaqs";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each entry knows its own section type
 export const PREVIEWS: Record<string, (content: any) => ReactNode> = {
-  "home.hero": (c) => <HomeHeroView content={c} />,
+  // The hero tucks under the site's navbar (negative top margin): leave the
+  // navbar's height above it so its top isn't cut off.
+  "home.hero": (c) => (
+    <div className="pt-16 lg:pt-[72px]">
+      <HomeHeroView content={c} />
+    </div>
+  ),
   "home.sections": (c) => <HomeSectionsPreview content={c} />,
   "home.faqs": (c) => (
     <OffWhenHidden show={c.show}>
