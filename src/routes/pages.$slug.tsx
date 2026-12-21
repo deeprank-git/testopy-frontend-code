@@ -69,7 +69,9 @@ function StaticPage() {
   const page = unwrapItem<{ title?: string; content?: unknown; format?: string }>(res);
   // Older records of the built-in pages count as empty (lib/page-content.ts).
   const body = shownBody(slug, page);
-  const useBuiltIn = builtIn && !isLoading && (!page || body.kind === "empty");
+  // Built-in pages show their text while the CMS page loads, or if the API is
+  // down or slow, and switch only when a usable CMS page arrives.
+  const useBuiltIn = builtIn && (isLoading || !page || body.kind === "empty");
   const title = useBuiltIn ? builtIn.title : (page?.title ?? builtIn?.title ?? slug);
 
   return (
@@ -83,7 +85,7 @@ function StaticPage() {
           </Link>
         </Button>
 
-        {isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading…</p>}
+        {isLoading && !builtIn && <p className="mt-6 text-sm text-muted-foreground">Loading…</p>}
 
         {useBuiltIn && (
           <Card className="p-6 lg:p-8 mt-6">

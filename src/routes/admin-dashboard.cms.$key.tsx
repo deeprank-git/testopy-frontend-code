@@ -28,6 +28,9 @@ import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { SectionForm } from "@/components/admin/cms/SectionForm";
 import { PreviewFrame } from "@/components/admin/cms/PreviewFrame";
 import { PREVIEWS } from "@/components/admin/cms/previews";
+import { EmailPreview } from "@/components/admin/cms/EmailPreview";
+import { useEmailSections } from "@/components/admin/cms/use-email-sections";
+import { isEmailSection } from "@/lib/cms/email-sections";
 import { apiError } from "@/lib/admin/ui-helpers";
 import { fromForm, isDirty, toForm, type FormState } from "@/lib/cms/form";
 import { ADMIN_CONTENT_KEY } from "@/lib/cms/query";
@@ -47,11 +50,18 @@ export const Route = createFileRoute("/admin-dashboard/cms/$key")({ component: C
 
 function CmsEditorPage() {
   const { key } = Route.useParams();
-  const def = sectionByKey(key);
+  // Email sections come from the backend (CMS → Emails).
+  const isEmail = key.startsWith("email.");
+  const emails = useEmailSections();
+  const def =
+    sectionByKey(key) ?? (isEmail ? emails.sections.find((s) => s.key === key) : undefined);
   useBreadcrumbs([
     { label: "CMS", href: "/admin-dashboard/cms" },
-    { label: def?.label ?? "Unknown section" },
+    { label: def?.label ?? (isEmail && emails.isLoading ? "Email" : "Unknown section") },
   ]);
+  if (!def && isEmail && emails.isLoading) return <Skeleton className="h-96 w-full" />;
+  if (!def && isEmail && emails.isError)
+    return <ErrorState what="the emails" onRetry={() => emails.refetch()} />;
   if (!def) {
     return (
       <EmptyState
@@ -148,7 +158,9 @@ function SectionEditor({ def }: { def: SectionDef }) {
   });
 
   const content = useMemo(() => resolveSection(def, fromForm(def, form)), [def, form]);
-  const preview = PREVIEWS[def.key];
+  const preview = isEmailSection(def)
+    ? () => <EmailPreview sectionKey={def.key} data={fromForm(def, form)} />
+    : PREVIEWS[def.key];
 
   if (isError) return <ErrorState what="this section" onRetry={() => refetch()} />;
 
@@ -184,6 +196,27 @@ function SectionEditor({ def }: { def: SectionDef }) {
       ) : (
         <div className="grid gap-6 pb-24 lg:grid-cols-2">
           <div className="min-w-0">
+            {isEmailSection(def) && (
+              <p className="mb-4 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                {def.placeholders.length ? (
+                  <>
+                    Placeholders you can use:{" "}
+                    {def.placeholders.map((p) => (
+                      <code
+                        key={p}
+                        className="mr-1.5 rounded bg-background px-1 py-0.5 text-foreground"
+                      >
+                        {`{{${p}}}`}
+                      </code>
+                    ))}
+                  </>
+                ) : (
+                  "This email has no placeholders."
+                )}{" "}
+                The code or link box, the layout and the footer are fixed. A new line becomes a line
+                break.
+              </p>
+            )}
             <SectionForm def={def} form={form} onChange={setForm} />
           </div>
           <div className="min-w-0 lg:sticky lg:top-20 lg:self-start">

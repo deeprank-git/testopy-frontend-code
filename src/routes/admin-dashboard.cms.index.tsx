@@ -10,6 +10,7 @@ import { SearchInput } from "@/components/admin/DataCard";
 import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { CMS_TABS, SECTIONS } from "@/lib/cms/registry";
+import { useEmailSections } from "@/components/admin/cms/use-email-sections";
 import { ADMIN_CONTENT_KEY } from "@/lib/cms/query";
 import { sectionMatches } from "@/lib/cms/search";
 import type { SectionDef } from "@/lib/cms/types";
@@ -45,18 +46,23 @@ function CmsIndex() {
     queryFn: adminListContent,
   });
   const docs = useMemo(() => new Map((data?.data ?? []).map((d) => [d.key, d])), [data]);
+  // Email sections come from the backend (CMS → Emails).
+  const emails = useEmailSections();
+  const all = useMemo(() => [...SECTIONS, ...emails.sections], [emails.sections]);
   const [tab, setTab] = useState<string>(CMS_TABS[0].id);
   const [search, setSearch] = useState("");
 
   const matches = useMemo(
-    () => SECTIONS.filter((s) => sectionMatches(s, docs.get(s.key)?.data, search)),
-    [docs, search],
+    () => all.filter((s) => sectionMatches(s, docs.get(s.key)?.data, search)),
+    [all, docs, search],
   );
 
-  const list = (sections: SectionDef[], empty: string) =>
+  const list = (sections: SectionDef[], empty: string, forEmails = false) =>
     isError ? (
       <ErrorState what="site content" onRetry={() => refetch()} />
-    ) : isLoading ? (
+    ) : forEmails && emails.isError ? (
+      <ErrorState what="the emails" onRetry={() => emails.refetch()} />
+    ) : isLoading || (forEmails && emails.isLoading) ? (
       <div className="space-y-2">
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-14 w-full rounded-xl" />
@@ -95,10 +101,11 @@ function CmsIndex() {
             <TabsContent key={t.id} value={t.id} className="space-y-4">
               {LINK_CARDS[t.id] && <LinkCard {...LINK_CARDS[t.id]!} />}
               {/* A link-card tab with no sections shows just the card. */}
-              {!(LINK_CARDS[t.id] && !SECTIONS.some((s) => s.page === t.id)) &&
+              {!(LINK_CARDS[t.id] && !all.some((s) => s.page === t.id)) &&
                 list(
-                  SECTIONS.filter((s) => s.page === t.id),
+                  all.filter((s) => s.page === t.id),
                   "No sections yet",
+                  t.id === "emails",
                 )}
             </TabsContent>
           ))}

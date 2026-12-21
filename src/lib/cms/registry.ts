@@ -37,6 +37,8 @@ export const CMS_TABS: { id: CmsPage; label: string }[] = [
   // No sections: the tab links to the Pages screen (legal and other pages).
   { id: "legal", label: "Legal & Pages" },
   { id: "seo", label: "SEO" },
+  // Sections come from the backend (lib/cms/email-sections.ts).
+  { id: "emails", label: "Emails" },
 ];
 
 const BY_KEY = new Map(SECTIONS.map((s) => [s.key, s]));

@@ -1,5 +1,6 @@
 // Admin CMS sections (backend: routes/contentRoutes.js, contentAdminRoutes.js).
 import axiosClient from "@/api/axiosClient";
+import type { ApiEmailSection } from "@/lib/cms/email-sections";
 
 export type ContentDoc = {
   _id: string;
@@ -49,5 +50,21 @@ export async function getRevisions(key: string) {
   return (await axiosClient.get(`/admin/content/${key}/revisions`)).data as {
     success: boolean;
     data: ContentRevision[];
+  };
+}
+
+/** Every email's text slots, defaults and placeholders (CMS → Emails). */
+export async function adminGetEmailSections() {
+  return (await axiosClient.get("/admin/content/emails")).data as {
+    success: boolean;
+    data: Record<string, ApiEmailSection>;
+  };
+}
+
+/** The email as it would be sent with this (unsaved) text and sample values. */
+export async function previewEmail(key: string, data: Record<string, unknown>) {
+  return (await axiosClient.post(`/admin/content/emails/${key}/preview`, { data })).data as {
+    success: boolean;
+    data: { subject: string; html: string; unknownPlaceholders: string[] };
   };
 }

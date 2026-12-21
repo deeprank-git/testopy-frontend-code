@@ -13,7 +13,8 @@ export type CmsPage =
   | "announcement"
   | "system"
   | "legal"
-  | "seo";
+  | "seo"
+  | "emails";
 
 type Base = { label: string; help?: string; maxLength?: number };
 export type TextField = Base & {
