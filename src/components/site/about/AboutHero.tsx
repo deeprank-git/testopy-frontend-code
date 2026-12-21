@@ -6,13 +6,15 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { EASE } from "@/components/brand/motion";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { useSiteContent } from "@/lib/cms/query";
+import { cmsImageUrl } from "@/lib/cms/image-url";
 import { aboutHero } from "@/lib/cms/sections/about";
 import type { SectionContent } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
 import { CONTAINER, EYEBROW } from "./layout";
 
 // About Us hero. Text: admin CMS "about.hero". The sample test screen on the
-// right is an illustration of the product and stays in code.
+// right is an illustration of the product and stays in code, unless an
+// admin sets their own picture ("image").
 
 export function AboutHero() {
   return <AboutHeroView content={useSiteContent(aboutHero)} />;
@@ -82,7 +84,16 @@ export function AboutHeroView({ content: c }: { content: SectionContent<typeof a
                   transition: { duration: 0.9, ease: EASE, delay: 0.15 },
                 })}
           >
-            <HeroComposition />
+            {c.image ? (
+              <img
+                src={cmsImageUrl(c.image)}
+                alt={c.imageAlt}
+                decoding="async"
+                className="w-full rounded-[26px] object-cover shadow-float"
+              />
+            ) : (
+              <HeroComposition />
+            )}
           </motion.div>
         </div>
       </div>

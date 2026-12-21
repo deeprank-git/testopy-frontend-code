@@ -8,27 +8,30 @@ import { ContactFaqs } from "@/components/site/contact/ContactFaqs";
 import { prefetchSiteContent } from "@/lib/cms/query";
 import { CONTACT_SECTIONS } from "@/lib/cms/sections/contact";
 import { withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoContact } from "@/lib/cms/sections/seo";
 
 // The page's sections live in components/site/contact/; their text is edited
 // in the admin CMS (lib/cms/sections/contact.ts).
 
 export const Route = createFileRoute("/contact-us")({
   // So the server sends the CMS-edited text with the HTML.
-  loader: ({ context: { queryClient } }) => prefetchSiteContent(queryClient, CONTACT_SECTIONS),
-  head: () =>
+  loader: async ({ context: { queryClient } }) => {
+    await prefetchSiteContent(queryClient, [...CONTACT_SECTIONS, seoContact]);
+    return cachedSeo(queryClient, seoContact.key);
+  },
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/contact-us", {
-      meta: [
-        { title: "Contact Us - Testopy" },
-        {
-          name: "description",
-          content: "Questions about Testopy? Send us a message and our team will get back to you.",
+      meta: seoMeta(loaderData, {
+        title: seoContact.fields.title.default,
+        description: seoContact.fields.description.default,
+        og: {
+          title: "Contact Testopy",
+          description: "Send us a message and our team will get back to you.",
         },
-        { property: "og:title", content: "Contact Testopy" },
-        {
-          property: "og:description",
-          content: "Send us a message and our team will get back to you.",
-        },
-      ],
+      }),
     }),
   component: ContactPage,
 });

@@ -32,6 +32,9 @@ import { isPublishedVisible } from "@/lib/publish";
 import * as examAlertService from "@/services/examAlertService";
 import * as testSeriesService from "@/services/testSeriesService";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoExamInfo } from "@/lib/cms/sections/seo";
 import { seriesLogoUrl } from "@/lib/series-logo";
 
 // Public exam alerts page (footer "Exam Alerts"). Everything here is real
@@ -65,24 +68,21 @@ export const Route = createFileRoute("/exam-info")({
         upcomingAlertsQuery(localYmd(new Date())),
         popularSeriesQuery,
       ]),
-      prefetchSiteContent(queryClient, [listingsExamInfo]),
+      prefetchSiteContent(queryClient, [listingsExamInfo, seoExamInfo]),
     ]);
+    return cachedSeo(queryClient, seoExamInfo.key);
   },
-  head: () =>
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/exam-info", {
-      meta: [
-        { title: "Exam Alerts - Exam Dates, Registrations, Admit Cards & Results | Testopy" },
-        {
-          name: "description",
-          content:
-            "Upcoming government exam dates, registrations, admit cards and results in one place.",
+      meta: seoMeta(loaderData, {
+        title: seoExamInfo.fields.title.default,
+        description: seoExamInfo.fields.description.default,
+        og: {
+          title: "Exam Alerts - Testopy",
+          description: "Upcoming exam dates, registrations, admit cards and results.",
         },
-        { property: "og:title", content: "Exam Alerts - Testopy" },
-        {
-          property: "og:description",
-          content: "Upcoming exam dates, registrations, admit cards and results.",
-        },
-      ],
+      }),
     }),
   component: ExamInfoPage,
 });

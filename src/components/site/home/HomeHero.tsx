@@ -9,6 +9,7 @@ import {
 } from "react-icons/pi";
 import { Button } from "@/components/ui/button";
 import { useSiteContent } from "@/lib/cms/query";
+import { cmsImageUrl } from "@/lib/cms/image-url";
 import { homeHero } from "@/lib/cms/sections/home";
 import type { SectionContent } from "@/lib/cms/types";
 
@@ -46,8 +47,23 @@ export function HomeHeroView({ content: c }: { content: HeroContent }) {
   return (
     <section className="relative -mt-16 overflow-hidden pt-16 lg:-mt-[72px] lg:pt-[72px]">
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-hero-radial" />
-        <div className="absolute inset-0 bg-grid opacity-40 mask-fade-radial" />
+        {c.backgroundImage ? (
+          <>
+            <img
+              src={cmsImageUrl(c.backgroundImage)}
+              alt=""
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            {/* Fades the picture so the headline stays readable. */}
+            <div className="absolute inset-0 bg-background/75" />
+          </>
+        ) : (
+          <>
+            <div className="absolute inset-0 bg-hero-radial" />
+            <div className="absolute inset-0 bg-grid opacity-40 mask-fade-radial" />
+          </>
+        )}
       </div>
 
       <div className="container relative mx-auto px-4 pb-12 pt-12 md:pt-16 lg:px-6 lg:pb-16">
@@ -116,7 +132,7 @@ function ResourceBanner({ content: c }: { content: HeroContent }) {
       <div className="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:gap-6">
         <div className="flex items-center gap-4 text-left sm:gap-5 xl:w-[38%] xl:shrink-0">
           <img
-            src="/images/home/resources-books.webp"
+            src={cmsImageUrl(c.resourcesImage)}
             alt=""
             width={320}
             height={372}

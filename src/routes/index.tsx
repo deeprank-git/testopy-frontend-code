@@ -18,7 +18,8 @@ import { HomeHero } from "@/components/site/home/HomeHero";
 import { HomeFaqs } from "@/components/site/home/HomeFaqs";
 import { HomeTestimonials } from "@/components/site/home/HomeTestimonials";
 import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
-import { HOME_SECTIONS, homeSections } from "@/lib/cms/sections/home";
+import { HOME_SECTIONS, homeCardImages, homeSections } from "@/lib/cms/sections/home";
+import { cmsImageUrl } from "@/lib/cms/image-url";
 import {
   CurrentAffairsHomeCard,
   ExamDirectory,
@@ -32,7 +33,12 @@ import {
 } from "@/components/site/home/HomeCards";
 import { StudyMaterialCard } from "@/components/site/study-material/StudyMaterialCard";
 import { summariseTestsByExam } from "@/lib/exam-tests";
-import { assignExamImages, assignTypingImages, examImageGroup } from "@/lib/card-images";
+import {
+  assignExamImages,
+  assignTypingImages,
+  cardImageSet,
+  examImageGroup,
+} from "@/lib/card-images";
 import { FileText, Keyboard, Newspaper, NotebookPen, ScrollText } from "lucide-react";
 import type { PdfListResponse } from "@/lib/study-material";
 import { toast } from "sonner";
@@ -150,6 +156,7 @@ function HomePage() {
   const navigate = useNavigate();
   // Section titles and "Explore all" cards (admin CMS, "home.sections").
   const t = useSiteContent(homeSections);
+  const cardImages = useSiteContent(homeCardImages);
 
   // See beforeLoad: the server can't see the session, so redirect here.
   useEffect(() => {
@@ -236,9 +243,13 @@ function HomePage() {
     return { _id: c._id, name: c.name, label: tabLabel(c.name), exams };
   });
 
-  // Banner photos: by exam category for tests, by language for typing.
-  const mockBanners = assignExamImages(popularMocks, (t) =>
-    examImageGroup(t.exam?.categoryName, t.exam?.name),
+  // Banner photos: by exam category for tests, by language for typing. The
+  // photo sets are admin CMS "home.cardImages".
+  const bannerSet = cardImageSet(cardImages.items, cmsImageUrl);
+  const mockBanners = assignExamImages(
+    popularMocks,
+    (t) => examImageGroup(t.exam?.categoryName, t.exam?.name),
+    bannerSet,
   );
 
   const currentAffairs = unwrapList<any>(caRes).slice(0, HOME_ROW_CARDS);
@@ -246,7 +257,7 @@ function HomePage() {
   const latestTyping = [...(typingRes?.data ?? [])]
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, HOME_ROW_CARDS);
-  const typingBanners = assignTypingImages(latestTyping);
+  const typingBanners = assignTypingImages(latestTyping, bannerSet);
   const typingTotal = typingRes?.total ?? typingRes?.data?.length ?? 0;
   // Default sort is newest first.
   const pdfList = pdfRes as PdfListResponse | undefined;

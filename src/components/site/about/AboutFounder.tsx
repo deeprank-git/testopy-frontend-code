@@ -1,6 +1,7 @@
 import { Reveal } from "@/components/brand/motion";
 import { RichText } from "@/components/site/RichText";
 import { useSiteContent } from "@/lib/cms/query";
+import { cmsImageUrl } from "@/lib/cms/image-url";
 import { aboutFounder } from "@/lib/cms/sections/about";
 import type { SectionContent } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
@@ -39,7 +40,7 @@ export function AboutFounderView({ content: c }: { content: SectionContent<typeo
                 className="absolute inset-0 translate-x-3 translate-y-3 rounded-[26px] bg-brand-gradient opacity-90 sm:translate-x-4 sm:translate-y-4"
               />
               <img
-                src="/docs/founderImage.png"
+                src={cmsImageUrl(c.photo)}
                 alt={c.photoAlt}
                 width={800}
                 height={800}

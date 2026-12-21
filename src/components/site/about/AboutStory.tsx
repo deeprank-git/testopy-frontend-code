@@ -1,5 +1,6 @@
 import { Reveal } from "@/components/brand/motion";
 import { useSiteContent } from "@/lib/cms/query";
+import { cmsImageUrl } from "@/lib/cms/image-url";
 import { aboutStory } from "@/lib/cms/sections/about";
 import type { SectionContent } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
@@ -20,9 +21,15 @@ export function AboutStoryView({ content: c }: { content: SectionContent<typeof 
           <figure className="relative">
             <div className="overflow-hidden rounded-[22px] shadow-float">
               <img
-                src="/images/cards/exam-1-960.webp"
-                srcSet="/images/cards/exam-1-480.webp 480w, /images/cards/exam-1-960.webp 960w"
-                sizes="(min-width: 1024px) 40vw, 100vw"
+                src={cmsImageUrl(c.photo)}
+                // The built-in photo has a smaller copy for phones; an admin's has one size.
+                {...(c.photo === aboutStory.fields.photo.default
+                  ? {
+                      srcSet:
+                        "/images/cards/exam-1-480.webp 480w, /images/cards/exam-1-960.webp 960w",
+                      sizes: "(min-width: 1024px) 40vw, 100vw",
+                    }
+                  : {})}
                 alt={c.photoAlt}
                 loading="lazy"
                 decoding="async"

@@ -6,7 +6,9 @@ import {
   HomeSection,
   StudyMaterialSampleCard,
 } from "@/components/site/home/HomeCards";
-import type { homeSections } from "@/lib/cms/sections/home";
+import type { homeCardImages, homeSections } from "@/lib/cms/sections/home";
+import { CARD_IMAGE_SLOTS, cardImageSet } from "@/lib/card-images";
+import { cmsImageUrl } from "@/lib/cms/image-url";
 import { fillToken } from "@/lib/cms/template";
 import type { SectionContent } from "@/lib/cms/types";
 
@@ -71,6 +73,62 @@ export function HomeSectionsPreview({
           </div>
         </HomeSection>
       ))}
+    </div>
+  );
+}
+
+const SET_LABELS: Record<string, string> = {
+  exam: "General exams",
+  banking: "Banking",
+  civil: "Civil services",
+  railway: "Railways",
+  "typing-en": "Typing: English",
+  "typing-hi": "Typing: Hindi",
+  "typing-bn": "Typing: Bengali",
+};
+
+/** Each photo set as the cards will use it (hidden photos left out). */
+export function CardImagesPreview({ content }: { content: SectionContent<typeof homeCardImages> }) {
+  const set = cardImageSet(content.items, cmsImageUrl);
+  const prefixes = [...new Set(CARD_IMAGE_SLOTS.map((s) => s.prefix))];
+  return (
+    <div className="space-y-6">
+      {prefixes.map((prefix) => {
+        const slots = CARD_IMAGE_SLOTS.filter((s) => s.prefix === prefix);
+        const shown = slots.filter((s) => set.has(`${s.prefix}:${s.index}`));
+        return (
+          <div key={prefix}>
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold">{SET_LABELS[prefix] ?? prefix}</h3>
+              {shown.length === 0 && (
+                <span className="text-xs text-muted-foreground">
+                  All hidden: the built-in photos are used.
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {(shown.length ? shown : slots).map((s) => {
+                const img = set.get(`${s.prefix}:${s.index}`) ?? s.image;
+                return (
+                  <figure
+                    key={s.index}
+                    className="overflow-hidden rounded-xl border border-border bg-card"
+                  >
+                    <img
+                      src={img.src}
+                      alt=""
+                      className="aspect-[2/1] w-full bg-muted object-cover"
+                    />
+                    <figcaption className="line-clamp-2 p-2 text-xs text-muted-foreground">
+                      {img.alt}
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

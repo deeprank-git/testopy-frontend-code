@@ -30,6 +30,9 @@ import { cn } from "@/lib/utils";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries, seriesCategoryId, testSeriesIdOf } from "@/lib/categories";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoExams } from "@/lib/cms/sections/seo";
 import { seriesLogo, seriesLogoUrl } from "@/lib/series-logo";
 
 // Loaded by the route loader too, so the server sends the page filled in
@@ -61,24 +64,21 @@ export const Route = createFileRoute("/exams")({
   loader: async ({ context: { queryClient } }) => {
     await Promise.all([
       prefetchPageData(queryClient, Object.values(EXAMS_QUERIES)),
-      prefetchSiteContent(queryClient, [listingsExams]),
+      prefetchSiteContent(queryClient, [listingsExams, seoExams]),
     ]);
+    return cachedSeo(queryClient, seoExams.key);
   },
-  head: () =>
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/exams", {
-      meta: [
-        { title: "All Government Exams - Testopy" },
-        {
-          name: "description",
-          content:
-            "Browse government exams across SSC, Banking, Railways, UPSC and more - free mock tests, previous year papers and exam details.",
+      meta: seoMeta(loaderData, {
+        title: seoExams.fields.title.default,
+        description: seoExams.fields.description.default,
+        og: {
+          title: "All Government Exams - Testopy",
+          description: "Find the right exam, syllabus and free mock tests.",
         },
-        { property: "og:title", content: "All Government Exams - Testopy" },
-        {
-          property: "og:description",
-          content: "Find the right exam, syllabus and free mock tests.",
-        },
-      ],
+      }),
     }),
   component: ExamsPage,
 });

@@ -2,6 +2,7 @@
 // Every default is today's built-in text, copied exactly.
 import { defineSection } from "../types";
 import { CONTACT_FAQ_DEFAULTS } from "./contact";
+import { CARD_IMAGE_SLOTS } from "@/lib/card-images";
 
 export const homeHero = defineSection({
   key: "home.hero",
@@ -67,6 +68,17 @@ export const homeHero = defineSection({
       label: "Resources panel: sub-line",
       default: "Everything you need to prepare better, in one place.",
       maxLength: 120,
+    },
+    resourcesImage: {
+      type: "image",
+      label: "Resources panel: picture",
+      default: "/images/home/resources-books.webp",
+    },
+    backgroundImage: {
+      type: "image",
+      label: "Background picture",
+      help: "Leave empty for the built-in soft purple background. A picture is shown faded, so the headline stays readable.",
+      default: "",
     },
     tiles: {
       type: "list",
@@ -249,4 +261,32 @@ export const homeTestimonials = defineSection({
 });
 
 /** Every home-page section, for the route loader's prefetch. */
-export const HOME_SECTIONS = [homeHero, homeSections, homeFaqs, homeTestimonials];
+export const homeCardImages = defineSection({
+  key: "home.cardImages",
+  label: "Card images",
+  page: "home",
+  description:
+    "The banner photos on the home page's test cards. Each card picks one from its set; hide a photo to stop using it.",
+  fields: {
+    items: {
+      type: "list",
+      label: "Photos",
+      help: "In sets: general exams (4), banking (4), civil services (3), railways (3), then typing in English, Hindi and Bengali (3 each). A wide picture (2:1) works best.",
+      itemLabel: "Photo",
+      fixed: true,
+      itemFields: {
+        alt: {
+          type: "text",
+          label: "Description (for screen readers)",
+          default: "",
+          maxLength: 160,
+        },
+        image: { type: "image", label: "Photo", default: "" },
+      },
+      // Alt first: the editor titles each slot with its first text.
+      default: CARD_IMAGE_SLOTS.map((s) => ({ alt: s.image.alt, image: s.image.src })),
+    },
+  },
+});
+
+export const HOME_SECTIONS = [homeHero, homeSections, homeFaqs, homeTestimonials, homeCardImages];

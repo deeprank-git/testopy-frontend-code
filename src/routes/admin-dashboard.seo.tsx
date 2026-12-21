@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ImageOff, Upload, X } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,11 +10,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { LinkPreview, SearchResultPreview } from "@/components/admin/SeoPreview";
 import { ErrorState } from "@/components/admin/EmptyState";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { UploadInfo } from "@/components/site/UploadInfo";
 import { unwrapItem } from "@/lib/api-unwrap";
-import { SITE_ORIGIN } from "@/lib/page-meta";
 import { shareImageUrl, siteSettingsQuery } from "@/lib/site-seo";
 import * as settingService from "@/services/settingService";
 import * as mediaService from "@/services/mediaService";
@@ -124,7 +124,14 @@ function SeoPage() {
     <div className="max-w-2xl">
       <PageHeader
         title="SEO"
-        description="The site's title, description and share image in search results and link previews. Used by the home page and by every page that doesn't set its own."
+        description={
+          <>
+            The site's title, description and share image in search results and link previews. Used
+            by the home page and by every page that doesn't set its own.
+            <br />
+            Other pages' titles are in CMS → SEO.
+          </>
+        }
       />
       <Card className="space-y-5 p-6 shadow-sm">
         <div className="space-y-1">
@@ -212,46 +219,14 @@ function SeoPage() {
           </p>
         </div>
 
-        <div className="rounded-md border border-border p-4">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Search result preview
-          </p>
-          <p className="truncate text-xs text-muted-foreground">
-            {SITE_ORIGIN.replace("https://", "")}
-          </p>
-          <p className="truncate text-lg text-[#1a0dab] dark:text-[#8ab4f8]">{previewTitle}</p>
-          <p className="line-clamp-2 text-sm text-muted-foreground">{previewDescription}</p>
-        </div>
-
-        <div className="rounded-md border border-border p-4">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Link preview
-          </p>
-          <div className="max-w-sm overflow-hidden rounded-lg border border-border bg-muted/30">
-            {previewImage && !imageBroken ? (
-              <img
-                src={previewImage}
-                alt=""
-                className="aspect-[1.91/1] w-full bg-muted object-cover"
-                onError={() => setImageBroken(true)}
-              />
-            ) : (
-              <div className="flex aspect-[1.91/1] w-full items-center justify-center bg-muted text-muted-foreground">
-                <ImageOff className="h-6 w-6" />
-              </div>
-            )}
-            <div className="space-y-0.5 p-3">
-              <p className="truncate text-xs uppercase text-muted-foreground">
-                {SITE_ORIGIN.replace("https://", "")}
-              </p>
-              <p className="truncate text-sm font-semibold">{previewTitle}</p>
-              <p className="line-clamp-2 text-xs text-muted-foreground">{previewDescription}</p>
-            </div>
-          </div>
-          {imageBroken && (
-            <p className="mt-2 text-xs text-destructive">This image couldn't be loaded.</p>
-          )}
-        </div>
+        <SearchResultPreview title={previewTitle} description={previewDescription} />
+        <LinkPreview
+          title={previewTitle}
+          description={previewDescription}
+          image={previewImage}
+          imageBroken={imageBroken}
+          onImageError={() => setImageBroken(true)}
+        />
 
         <div className="flex gap-2 pt-1">
           <Button

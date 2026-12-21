@@ -7,6 +7,7 @@ import { ABOUT_SECTIONS } from "./sections/about";
 import { CONTACT_SECTIONS } from "./sections/contact";
 import { LISTING_SECTIONS } from "./sections/listings";
 import { AUTH_SECTIONS } from "./sections/auth";
+import { SEO_SECTIONS } from "./sections/seo";
 import { LAYOUT_SECTIONS } from "./sections/layout";
 import { ANNOUNCEMENT_SECTIONS } from "./sections/announcement";
 import { SYSTEM_SECTIONS } from "./sections/system";
@@ -20,6 +21,7 @@ export const SECTIONS: SectionDef[] = [
   ...LAYOUT_SECTIONS,
   ...ANNOUNCEMENT_SECTIONS,
   ...SYSTEM_SECTIONS,
+  ...SEO_SECTIONS,
 ];
 
 /** Admin CMS tabs, in order. "Legal & Pages" and "Emails" are added by the list route. */

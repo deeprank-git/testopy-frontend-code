@@ -26,6 +26,9 @@ import {
 import { listTypingTests } from "@/services/typingService";
 import { cn } from "@/lib/utils";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoTypingTest } from "@/lib/cms/sections/seo";
 
 const PAGE_SIZE = 12;
 
@@ -49,24 +52,21 @@ export const Route = createFileRoute("/typing-test")({
   loader: async ({ deps, context: { queryClient } }) => {
     await Promise.all([
       prefetchPageData(queryClient, [typingListQuery(deps)]),
-      prefetchSiteContent(queryClient, [listingsTypingTest]),
+      prefetchSiteContent(queryClient, [listingsTypingTest, seoTypingTest]),
     ]);
+    return cachedSeo(queryClient, seoTypingTest.key);
   },
-  head: () =>
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/typing-test", {
-      meta: [
-        { title: "Typing Test - English, Hindi (Remington / Inscript) & Bengali | Testopy" },
-        {
-          name: "description",
-          content:
-            "Free online typing tests for SSC, court, police and WB exams: English, Hindi Remington GAIL and Inscript, and Bengali Inscript, with exam-style scoring and leaderboards.",
+      meta: seoMeta(loaderData, {
+        title: seoTypingTest.fields.title.default,
+        description: seoTypingTest.fields.description.default,
+        og: {
+          title: "Typing Test - Testopy",
+          description: "Practise typing at exam speed in English, Hindi and Bengali.",
         },
-        { property: "og:title", content: "Typing Test - Testopy" },
-        {
-          property: "og:description",
-          content: "Practise typing at exam speed in English, Hindi and Bengali.",
-        },
-      ],
+      }),
     }),
   component: TypingListPage,
 });

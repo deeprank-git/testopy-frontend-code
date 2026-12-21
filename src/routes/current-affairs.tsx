@@ -29,6 +29,9 @@ import { unwrapList } from "@/lib/api-unwrap";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { formatCount } from "@/lib/stats";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoCurrentAffairs } from "@/lib/cms/sections/seo";
 
 // Public endpoint as of 2026-07-28 — no auth needed. List cards only, without
 // each article's full text. Loaded by the route loader too, so the server sends the page filled in
@@ -43,24 +46,21 @@ export const Route = createFileRoute("/current-affairs")({
   loader: async ({ context: { queryClient } }) => {
     await Promise.all([
       prefetchPageData(queryClient, [articlesQuery]),
-      prefetchSiteContent(queryClient, [listingsCurrentAffairs]),
+      prefetchSiteContent(queryClient, [listingsCurrentAffairs, seoCurrentAffairs]),
     ]);
+    return cachedSeo(queryClient, seoCurrentAffairs.key);
   },
-  head: () =>
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/current-affairs", {
-      meta: [
-        { title: "Current Affairs - SSC, Banking, UPSC | Testopy" },
-        {
-          name: "description",
-          content:
-            "Stay updated with the latest current affairs for SSC, Banking, Railways, UPSC, State PSC, Defence and other government exams.",
+      meta: seoMeta(loaderData, {
+        title: seoCurrentAffairs.fields.title.default,
+        description: seoCurrentAffairs.fields.description.default,
+        og: {
+          title: "Latest Current Affairs - Testopy",
+          description: "Daily news, categories and trending topics for government exam aspirants.",
         },
-        { property: "og:title", content: "Latest Current Affairs - Testopy" },
-        {
-          property: "og:description",
-          content: "Daily news, categories and trending topics for government exam aspirants.",
-        },
-      ],
+      }),
     }),
   component: CADashboard,
 });

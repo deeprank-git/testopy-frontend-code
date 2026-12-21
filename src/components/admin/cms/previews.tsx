@@ -4,7 +4,7 @@
 // Each page's stage adds its sections here.
 import type { ReactNode } from "react";
 import { HomeHeroView } from "@/components/site/home/HomeHero";
-import { HomeSectionsPreview, OffWhenHidden } from "./HomePreviews";
+import { CardImagesPreview, HomeSectionsPreview, OffWhenHidden } from "./HomePreviews";
 import { AnnouncementPreview, CommunityPreview } from "./LayoutPreviews";
 import {
   CurrentAffairsPreview,
@@ -14,6 +14,8 @@ import {
   TypingTestPreview,
 } from "./ListingPreviews";
 import { AuthFormsPreview, AuthPanelPreview } from "./AuthPreviews";
+import { SeoSectionPreview } from "./SeoPreviews";
+import { SEO_PATHS } from "@/lib/cms/sections/seo";
 import { NavbarView } from "@/components/site/Navbar";
 import { FooterView } from "@/components/site/Footer";
 import { MaintenanceScreen } from "@/components/site/MaintenanceGate";
@@ -41,6 +43,7 @@ export const PREVIEWS: Record<string, (content: any) => ReactNode> = {
       <HomeFaqsView content={c} />
     </OffWhenHidden>
   ),
+  "home.cardImages": (c) => <CardImagesPreview content={c} />,
   "home.testimonials": (c) => (
     <OffWhenHidden show={c.show}>
       <HomeTestimonialsView content={c} />
@@ -78,3 +81,7 @@ export const PREVIEWS: Record<string, (content: any) => ReactNode> = {
   "system.notFound": (c) => <NotFoundView content={c} />,
   "system.error": (c) => <ErrorView content={c} onRetry={() => {}} />,
 };
+
+// One SEO preview per page section (seo.about, seo.contact, ...).
+for (const key of Object.keys(SEO_PATHS))
+  PREVIEWS[key] = (c) => <SeoSectionPreview sectionKey={key} content={c} />;

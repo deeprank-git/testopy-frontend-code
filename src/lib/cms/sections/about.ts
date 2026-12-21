@@ -32,6 +32,19 @@ export const aboutHero = defineSection({
     },
     primaryCta: { type: "text", label: "Main button", default: "Explore Exams", maxLength: 40 },
     secondaryCta: { type: "text", label: "Second button", default: "Contact Us", maxLength: 40 },
+    image: {
+      type: "image",
+      label: "Picture on the right",
+      help: "Leave empty for the built-in drawing (a sample test with exam logos).",
+      default: "",
+    },
+    imageAlt: {
+      type: "text",
+      label: "Picture description (for screen readers)",
+      help: "Only used with your own picture.",
+      default: "",
+      maxLength: 160,
+    },
   },
 });
 
@@ -106,6 +119,11 @@ export const aboutStory = defineSection({
         { label: "Exam alerts" },
       ],
     },
+    photo: {
+      type: "image",
+      label: "Photo",
+      default: "/images/cards/exam-1-960.webp",
+    },
     photoAlt: {
       type: "text",
       label: "Photo description (for screen readers)",
@@ -160,6 +178,12 @@ export const aboutFounder = defineSection({
     },
     name: { type: "text", label: "Name", default: "Debabrata Roy", maxLength: 80 },
     role: { type: "text", label: "Role", default: "Founder & CEO, Testopy", maxLength: 80 },
+    photo: {
+      type: "image",
+      label: "Photo",
+      help: "A portrait (4:5) works best.",
+      default: "/docs/founderImage.png",
+    },
     photoAlt: {
       type: "text",
       label: "Photo description (for screen readers)",

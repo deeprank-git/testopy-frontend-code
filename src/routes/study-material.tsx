@@ -36,6 +36,9 @@ import {
 import { cn } from "@/lib/utils";
 import * as studyMaterialService from "@/services/studyMaterialService";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoStudyMaterial } from "@/lib/cms/sections/seo";
 
 // Loaded by the route loader too, so the server sends the page filled in
 // (lib/page-meta.ts).
@@ -52,21 +55,21 @@ export const Route = createFileRoute("/study-material")({
   loader: async ({ deps, context: { queryClient } }) => {
     await Promise.all([
       prefetchPageData(queryClient, [pdfListQuery(deps)]),
-      prefetchSiteContent(queryClient, [listingsStudyMaterial]),
+      prefetchSiteContent(queryClient, [listingsStudyMaterial, seoStudyMaterial]),
     ]);
+    return cachedSeo(queryClient, seoStudyMaterial.key);
   },
-  head: () =>
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/study-material", {
-      meta: [
-        { title: "Free Study Material - Previous Papers, Mock Tests & Notes | Testopy" },
-        {
-          name: "description",
-          content:
-            "Download free study material for SSC, Banking, Railway, WBPSC, Police and other government exams: previous year papers, mock tests, GK and current affairs in English, Hindi and Bengali.",
+      meta: seoMeta(loaderData, {
+        title: seoStudyMaterial.fields.title.default,
+        description: seoStudyMaterial.fields.description.default,
+        og: {
+          title: "Study Material - Testopy",
+          description: "Free study material for competitive exams.",
         },
-        { property: "og:title", content: "Study Material - Testopy" },
-        { property: "og:description", content: "Free study material for competitive exams." },
-      ],
+      }),
     }),
   component: PdfsPage,
 });

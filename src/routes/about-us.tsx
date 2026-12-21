@@ -10,27 +10,30 @@ import { AboutCta } from "@/components/site/about/AboutCta";
 import { prefetchSiteContent } from "@/lib/cms/query";
 import { ABOUT_SECTIONS } from "@/lib/cms/sections/about";
 import { withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoAbout } from "@/lib/cms/sections/seo";
 
 // The page's sections live in components/site/about/; their text is edited in
 // the admin CMS (lib/cms/sections/about.ts).
 
-const DESCRIPTION =
-  "Testopy brings everything government exam aspirants need into one place: mock tests, previous year papers, current affairs, study material, typing practice and exam alerts.";
-
 export const Route = createFileRoute("/about-us")({
   // So the server sends the CMS-edited text with the HTML.
-  loader: ({ context: { queryClient } }) => prefetchSiteContent(queryClient, ABOUT_SECTIONS),
-  head: () =>
+  loader: async ({ context: { queryClient } }) => {
+    await prefetchSiteContent(queryClient, [...ABOUT_SECTIONS, seoAbout]);
+    return cachedSeo(queryClient, seoAbout.key);
+  },
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/about-us", {
-      meta: [
-        { title: "About Us - Testopy" },
-        { name: "description", content: DESCRIPTION },
-        { property: "og:title", content: "About Testopy" },
-        {
-          property: "og:description",
-          content: "Every aspirant deserves a fair chance to succeed.",
+      meta: seoMeta(loaderData, {
+        title: seoAbout.fields.title.default,
+        description: seoAbout.fields.description.default,
+        og: {
+          title: "About Testopy",
+          description: "Every aspirant deserves a fair chance to succeed.",
         },
-      ],
+      }),
     }),
   component: AboutPage,
 });
