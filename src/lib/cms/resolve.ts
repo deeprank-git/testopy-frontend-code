@@ -27,18 +27,17 @@ function list(field: Extract<Field, { type: "list" }>, value: unknown): Resolved
   source.forEach((raw, slot) => {
     // Slots are counted BEFORE dropping junk and hidden items.
     if (!isObj(raw) || raw.hidden === true) return;
+    // A fixed slot has built-in text of its own (default item `slot`): an
+    // empty field falls back to it. An ordinary list's rows have none, so an
+    // empty field there is just empty.
+    const slotDefault = field.fixed ? field.default[slot] : undefined;
     const item: ResolvedItem = { slot };
     for (const [name, f] of Object.entries(field.itemFields)) {
-      // Inside a list item, an empty field is empty (there is no per-item default).
       const v = raw[name];
-      item[name] =
-        f.type === "bool"
-          ? typeof v === "boolean"
-            ? v
-            : f.default
-          : typeof v === "string"
-            ? v
-            : f.default;
+      const fallback = slotDefault?.[name] ?? f.default;
+      if (f.type === "bool") item[name] = typeof v === "boolean" ? v : fallback;
+      else if (typeof v === "string" && (v.trim() || !slotDefault)) item[name] = v;
+      else item[name] = typeof fallback === "string" ? fallback : f.default;
     }
     out.push(item);
   });

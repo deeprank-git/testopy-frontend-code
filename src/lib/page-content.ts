@@ -36,13 +36,16 @@ export const isOlderRecord = (page: PageDoc) => !!page && page.format !== "html"
 /**
  * What /pages/<slug> shows from a CMS page. Built-in pages (privacy, terms)
  * ignore older records, whose text predates the editor (some are damaged),
- * so the built-in text shows instead. Other pages show older records as before.
+ * so the built-in text shows instead. Other pages show older records as plain
+ * text, as before: their content was never sanitized, so it must not be
+ * rendered as HTML (the server sends RichText's HTML as it is).
  */
 export function shownBody(slug: string, page: PageDoc): PageBody {
   if (!page) return { kind: "empty" };
   const builtIn = BUILT_IN_LEGAL.some((b) => b.slug === slug);
   if (builtIn && isOlderRecord(page)) return { kind: "empty" };
   const body = pageBody(page.content);
+  if (isOlderRecord(page)) return body.kind === "html" ? { kind: "text", value: body.value } : body;
   // Saved content is sanitized HTML, even when it has no tags ("Fish &amp; chips").
   return page.format === "html" && body.kind === "text"
     ? { kind: "html", value: body.value }

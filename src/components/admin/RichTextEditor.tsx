@@ -91,7 +91,15 @@ export function RichTextEditor({
       )}
     >
       <Toolbar editor={editor} />
-      <div style={{ minHeight }} className="cursor-text" onClick={() => editor?.commands.focus()}>
+      <div
+        style={{ minHeight }}
+        className="cursor-text"
+        // Clicks on the padding around the text focus the editor; clicks in
+        // the text already place the caret themselves.
+        onClick={(e) => {
+          if (e.target === e.currentTarget) editor?.commands.focus("end");
+        }}
+      >
         <EditorContent editor={editor} style={{ minHeight }} />
       </div>
     </div>

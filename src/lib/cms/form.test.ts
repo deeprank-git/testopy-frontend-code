@@ -38,6 +38,17 @@ describe("cms form", () => {
   it("an emptied normal list is saved as []", () => {
     expect(fromForm(def, { ...toForm(def, {}), items: [] }).items).toEqual([]);
   });
+  it("a cleared fixed-list field shows (and saves as) that slot's built-in text", () => {
+    const f = toForm(def, { tiles: [{}, { title: "B" }, { title: "" }] });
+    expect(items(f.tiles).map((t) => t.title)).toEqual(["T0", "B", "T2"]);
+    // Clearing a slot's text = back to its default, so nothing is saved for it.
+    const cleared = {
+      ...f,
+      tiles: items(f.tiles).map((t, i) => (i === 1 ? { ...t, title: "" } : t)),
+    };
+    expect(fromForm(def, cleared).tiles).toBeUndefined();
+  });
+
   it("fixed lists always have one row per default slot", () => {
     expect(items(toForm(def, { tiles: [{ title: "A" }] }).tiles).map((t) => t.title)).toEqual([
       "A",

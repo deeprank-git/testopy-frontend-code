@@ -23,6 +23,25 @@ const newId = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
 
+/**
+ * A fixed slot's row with empty text fields filled from that slot's built-in
+ * item (as resolveSection shows it), so clearing one means "use the default".
+ */
+function withSlotDefaults(field: ListField, raw: Record<string, unknown>, slot: number) {
+  const d = field.default[slot];
+  if (!field.fixed || !d) return raw;
+  const out: Record<string, unknown> = { ...raw };
+  for (const [name, f] of Object.entries(field.itemFields)) {
+    const v = raw[name];
+    if (f.type === "bool") {
+      if (typeof v !== "boolean" && typeof d[name] === "boolean") out[name] = d[name];
+    } else if (!(typeof v === "string" && v.trim()) && typeof d[name] === "string") {
+      out[name] = d[name];
+    }
+  }
+  return out;
+}
+
 function toFormItem(field: ListField, raw: Record<string, unknown>): FormItem {
   const item: FormItem = { _id: newId(), hidden: raw.hidden === true };
   for (const [name, f] of Object.entries(field.itemFields)) {
@@ -46,7 +65,9 @@ export const newFormItem = (field: ListField): FormItem => toFormItem(field, {})
 export function listToForm(field: ListField, value: unknown): FormItem[] {
   const saved = Array.isArray(value) ? value : null;
   if (field.fixed) {
-    return field.default.map((d, i) => toFormItem(field, saved && isObj(saved[i]) ? saved[i] : d));
+    return field.default.map((d, i) =>
+      toFormItem(field, withSlotDefaults(field, saved && isObj(saved[i]) ? saved[i] : d, i)),
+    );
   }
   const source: unknown[] = saved ?? field.default;
   return source.filter(isObj).map((raw) => toFormItem(field, raw));
@@ -88,7 +109,9 @@ export function fromForm(def: SectionDef, form: FormState): Record<string, unkno
   for (const [name, field] of Object.entries(def.fields)) {
     const v = form[name];
     if (field.type === "list") {
-      const items = (Array.isArray(v) ? v : []).map((i) => storedItem(field, i));
+      const items = (Array.isArray(v) ? v : []).map((item, slot) =>
+        storedItem(field, withSlotDefaults(field, item, slot)),
+      );
       const defaults = field.default.map((d) => storedItem(field, d));
       if (JSON.stringify(items) !== JSON.stringify(defaults)) out[name] = items;
     } else if (field.type === "bool" || field.type === "select") {

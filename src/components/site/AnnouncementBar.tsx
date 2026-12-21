@@ -6,7 +6,7 @@
 // its date window, and after mount the browser hides it if this visitor has
 // already dismissed this text. Both first renders match (no hydration error).
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { ArrowRight, Megaphone, X } from "lucide-react";
 import {
   ANNOUNCEMENT_DISMISSED_KEY,
@@ -67,10 +67,22 @@ export function AnnouncementBarView({
   const label = c.linkLabel;
   const linkCls =
     "inline-flex items-center gap-1 whitespace-nowrap font-semibold underline-offset-4 hover:underline";
-  const link = !href ? null : href.startsWith("/") && !href.startsWith("//") ? (
-    <Link to={href as never} className={linkCls}>
+  const router = useRouter();
+  // A page on this site ("/exams?q=ssc" too) opens through the router, like
+  // RichText's links: <Link to> takes a route path, not a full address.
+  const internal = href.startsWith("/") && !href.startsWith("//");
+  const link = !href ? null : internal ? (
+    <a
+      href={href}
+      className={linkCls}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        router.history.push(href);
+      }}
+    >
       {label} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-    </Link>
+    </a>
   ) : (
     <a
       href={href}

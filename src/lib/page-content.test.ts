@@ -59,9 +59,14 @@ describe("shownBody", () => {
     });
   });
 
-  it("still shows older records of other pages, html or text", () => {
-    expect(shownBody("refund-policy", { content: html }).kind).toBe("html");
-    expect(shownBody("refund-policy", { content: "Plain\ntext" }).kind).toBe("text");
+  it("shows older records of other pages as plain text, as the old site did (never unsanitized HTML)", () => {
+    const evil = "<p>Hi</p><script>alert(1)</script>";
+    expect(shownBody("refund-policy", { content: evil })).toEqual({ kind: "text", value: evil });
+    expect(shownBody("refund-policy", { content: "Plain\ntext" })).toEqual({
+      kind: "text",
+      value: "Plain\ntext",
+    });
+    expect(shownBody("refund-policy", { content: "   " })).toEqual({ kind: "empty" });
   });
 
   it("treats html-format content as html even without tags (it is escaped text)", () => {

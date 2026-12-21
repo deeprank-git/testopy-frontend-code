@@ -36,13 +36,13 @@ export const announcementBar = defineSection({
     startsAt: {
       type: "date",
       label: "Show from",
-      help: "Optional. Leave empty to show it straight away.",
+      help: "Optional, India time. Leave empty to show it straight away.",
       default: "",
     },
     endsAt: {
       type: "date",
       label: "Show until (including this day)",
-      help: "Optional. Leave empty to keep it up.",
+      help: "Optional, India time. Leave empty to keep it up.",
       default: "",
     },
   },

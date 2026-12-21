@@ -79,6 +79,8 @@ const toSlug = (s: string) =>
     .replace(/[^a-z0-9-\s]/g, "")
     .trim()
     .replace(/[\s-]+/g, "-");
+/** The address as saved: no hyphens at either end (kept while typing). */
+const finalSlug = (s: string) => s.replace(/^-+|-+$/g, "");
 
 /** Stored content as editor HTML (older pages are plain text). */
 const editorHtml = (content: unknown) => {
@@ -176,12 +178,12 @@ function PagesPage() {
         const { slug, ...rest } = form;
         return pageService.updatePage(editing._id, rest);
       }
-      return pageService.createPage(form);
+      return pageService.createPage({ ...form, slug: finalSlug(form.slug) });
     },
     onSuccess: () => {
       toast.success(editing ? "Page updated" : "Page created");
       qc.invalidateQueries({ queryKey: ["ad-pages"] });
-      qc.invalidateQueries({ queryKey: ["page", form.slug] });
+      qc.invalidateQueries({ queryKey: ["page", finalSlug(form.slug)] });
       setOpen(false);
     },
     onError: (err: { response?: { data?: { message?: string } } }) =>
@@ -341,7 +343,9 @@ function PagesPage() {
                     disabled={!!editing || !!(builtIn && !editing && baseline.slug)}
                     placeholder="e.g. refund-policy"
                   />
-                  <p className="text-xs text-muted-foreground">/pages/{form.slug || "…"}</p>
+                  <p className="text-xs text-muted-foreground">
+                    /pages/{finalSlug(form.slug) || "…"}
+                  </p>
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -408,7 +412,7 @@ function PagesPage() {
             </Button>
             <Button
               onClick={() => saveMut.mutate()}
-              disabled={saveMut.isPending || !form.slug || !form.title.trim()}
+              disabled={saveMut.isPending || !finalSlug(form.slug) || !form.title.trim()}
             >
               {saveMut.isPending ? "Saving…" : "Save"}
             </Button>

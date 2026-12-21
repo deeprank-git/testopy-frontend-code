@@ -47,6 +47,15 @@ describe("resolveSection", () => {
       { title: "C", slot: 2 },
     ]);
   });
+  it("a fixed list's empty or missing field falls back to that slot's built-in text", () => {
+    const out = resolveSection(def, { tiles: [{ title: "  " }, {}, { title: "C" }] });
+    expect(out.tiles.map((t) => t.title)).toEqual(["T0", "T1", "C"]);
+  });
+
+  it("an ordinary list's empty field stays empty (rows have no built-in text)", () => {
+    expect(resolveSection(def, { items: [{ q: "" }] }).items).toEqual([{ q: "", slot: 0 }]);
+  });
+
   it("fixed lists always have one slot per default item", () => {
     // Too short: missing slots use the default item. Too long: extras are ignored.
     expect(resolveSection(def, { tiles: [{ title: "A" }] }).tiles.map((t) => t.title)).toEqual([
