@@ -32,6 +32,7 @@ import {
 import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
 import { AUTH_SECTIONS, authForms, authPanel } from "@/lib/cms/sections/auth";
 import { fillToken } from "@/lib/cms/template";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { normalizeMobile } from "@/lib/mobile";
 import { showSessionToast } from "@/components/site/SessionToast";
@@ -130,8 +131,8 @@ function LoginForm() {
     try {
       await authService.login({ email, password });
       showSessionToast("Welcome back!");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Invalid email or password");
+    } catch (err) {
+      toast.error(authErrorMessage(err, "Invalid email or password"));
     } finally {
       setLoading(false);
     }
@@ -220,8 +221,8 @@ function ForgotPasswordDialog({
       await authService.requestPasswordReset({ email });
       toast.success("If that email is registered, a code has been sent.");
       setStep("otp");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Error sending reset code");
+    } catch (err) {
+      toast.error(authErrorMessage(err, "Error sending reset code"));
     } finally {
       setSubmitting(false);
     }
@@ -241,8 +242,8 @@ function ForgotPasswordDialog({
     try {
       await authService.resetPassword({ email, otp, newPassword: password });
       setStep("done");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Invalid or expired code");
+    } catch (err) {
+      toast.error(authErrorMessage(err, "Invalid or expired code"));
     } finally {
       setSubmitting(false);
     }
@@ -411,7 +412,7 @@ function SignupForm() {
       const data = (err as { response?: { data?: { code?: string; message?: string } } })?.response
         ?.data;
       if (data?.code === "EMAIL_REGISTERED") setEmailTaken(true);
-      toast.error(data?.message ?? "Couldn't send the verification code. Please try again.");
+      toast.error(authErrorMessage(err, "Couldn't send the verification code. Please try again."));
     } finally {
       setLoading(false);
     }

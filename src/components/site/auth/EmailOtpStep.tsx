@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import * as authService from "@/services/authService";
 import type { SignupOtpSession } from "@/services/authService";
 import { cn } from "@/lib/utils";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { useSiteContent } from "@/lib/cms/query";
 import { authForms } from "@/lib/cms/sections/auth";
 import type { SectionContent } from "@/lib/cms/types";
@@ -111,7 +112,7 @@ export function EmailOtpStep({
       }
       if (reason === "OTP_LOCKED" || reason === "OTP_EXPIRED" || reason === "OTP_USED")
         setLocked(true);
-      setError(message ?? "We couldn't verify that code. Please try again.");
+      setError(authErrorMessage(err, "We couldn't verify that code. Please try again."));
       setShake((n) => n + 1);
       setDigits(Array(LENGTH).fill(""));
       window.setTimeout(() => focus(0), 0);
@@ -206,7 +207,7 @@ export function EmailOtpStep({
         return;
       }
       if (retryAfter) setResendAt(Date.now() + retryAfter * 1000);
-      toast.error(message ?? "Couldn't send a new code. Please try again.");
+      toast.error(authErrorMessage(err, "Couldn't send a new code. Please try again."));
     } finally {
       setResending(false);
     }
