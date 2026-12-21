@@ -40,7 +40,8 @@ export function FieldInput({
   const isBool = field.type === "bool";
   // Bools and selects always hold a value; "changed" means "not the default".
   const hasValue = isBool || field.type === "select";
-  const changed = hasValue ? value !== field.default : value !== "";
+  // Text equal to the default (e.g. a fixed list row's built-in text) isn't a change.
+  const changed = hasValue ? value !== field.default : value !== "" && value !== field.default;
   const resetTo = () => onChange(hasValue ? field.default : "");
   const text = typeof value === "string" ? value : "";
 

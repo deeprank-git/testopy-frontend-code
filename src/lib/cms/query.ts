@@ -15,15 +15,59 @@ export const CONTENT_STALE_MS = 5 * 60 * 1000;
 /** The admin CMS list (every saved section), shared by the list and editor routes. */
 export const ADMIN_CONTENT_KEY = ["admin-content"];
 
+// The backend's GET /api/content reads at most this many keys per request.
+const MAX_KEYS_PER_REQUEST = 50;
+
+type Waiter = { resolve: (data: Record<string, unknown>) => void; reject: (e: unknown) => void };
+let pending: Map<string, Waiter[]> | null = null;
+
+const status = (e: unknown) => (e as { response?: { status?: number } } | null)?.response?.status;
+
+async function flush() {
+  const batch = pending!;
+  pending = null;
+  const keys = [...batch.keys()];
+  for (let i = 0; i < keys.length; i += MAX_KEYS_PER_REQUEST) {
+    const chunk = keys.slice(i, i + MAX_KEYS_PER_REQUEST);
+    try {
+      const res = await getContent(chunk);
+      for (const k of chunk) batch.get(k)!.forEach((w) => w.resolve(res.data?.[k] ?? {}));
+    } catch (e) {
+      // No content API (404, e.g. the backend isn't updated yet): nothing is
+      // saved, so the site shows its built-in text without retrying.
+      for (const k of chunk)
+        batch.get(k)!.forEach((w) => (status(e) === 404 ? w.resolve({}) : w.reject(e)));
+    }
+  }
+}
+
+/**
+ * One section's saved data. Keys asked for in the same tick (every
+ * useSiteContent on a page, or the root and page loaders together) share one
+ * request instead of one each.
+ */
+export function loadContentKey(key: string): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    if (!pending) {
+      pending = new Map();
+      setTimeout(flush, 0);
+    }
+    const waiters = pending.get(key) ?? [];
+    waiters.push({ resolve, reject });
+    pending.set(key, waiters);
+  });
+}
+
 export const siteContentQuery = (key: string) =>
   queryOptions({
     queryKey: ["site-content", key],
-    queryFn: async (): Promise<Record<string, unknown>> =>
-      (await getContent([key])).data?.[key] ?? {},
+    queryFn: () => loadContentKey(key),
     staleTime: CONTENT_STALE_MS,
+    // Pages fall back to the built-in text, so don't keep hammering a down API.
+    retry: 1,
   });
 
-/** Loader helper: fetch every missing key in one request and seed each cache entry. Never throws. */
+/** Loader helper: fetch every missing key (one request) and seed each cache entry. Never throws. */
 export async function prefetchSiteContent(queryClient: QueryClient, defs: SectionDef[]) {
   const missing = defs
     .map((d) => d.key)
@@ -33,8 +77,8 @@ export async function prefetchSiteContent(queryClient: QueryClient, defs: Sectio
     });
   if (!missing.length) return;
   await loadHeadData(async () => {
-    const res = await getContent(missing);
-    for (const k of missing) queryClient.setQueryData(["site-content", k], res.data?.[k] ?? {});
+    const data = await Promise.all(missing.map(loadContentKey));
+    missing.forEach((k, i) => queryClient.setQueryData(["site-content", k], data[i]));
     return true;
   });
 }

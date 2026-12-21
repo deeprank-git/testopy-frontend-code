@@ -116,12 +116,14 @@ function SectionEditor({ def }: { def: SectionDef }) {
     qc.invalidateQueries({ queryKey: ["content-revisions", def.key] });
   };
 
+  // `sent` is the form as it was when Save was pressed: the baseline becomes
+  // exactly what was saved, so anything typed while saving stays unsaved.
   const saveMut = useMutation({
-    mutationFn: (force: boolean) =>
-      saveContent(def.key, { data: fromForm(def, form), expectedUpdatedAt: openedAt, force }),
-    onSuccess: (res) => {
+    mutationFn: ({ force, sent }: { force: boolean; sent: FormState }) =>
+      saveContent(def.key, { data: fromForm(def, sent), expectedUpdatedAt: openedAt, force }),
+    onSuccess: (res, { sent }) => {
       toast.success("Saved. The site now shows this text.");
-      setBaseline(form);
+      setBaseline(sent);
       setOpenedAt(res.data.updatedAt);
       setConflict(false);
       afterWrite();
@@ -234,7 +236,10 @@ function SectionEditor({ def }: { def: SectionDef }) {
       )}
 
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur lg:-mx-8 lg:px-8">
-        <Button onClick={() => saveMut.mutate(false)} disabled={!dirty || busy || isLoading}>
+        <Button
+          onClick={() => saveMut.mutate({ force: false, sent: form })}
+          disabled={!dirty || busy || isLoading}
+        >
           {saveMut.isPending ? "Saving…" : "Save"}
         </Button>
         <Button variant="outline" onClick={() => setForm(baseline)} disabled={!dirty || busy}>
@@ -289,7 +294,10 @@ function SectionEditor({ def }: { def: SectionDef }) {
             <Button variant="outline" onClick={reloadTheirs} disabled={saveMut.isPending}>
               Reload
             </Button>
-            <Button onClick={() => saveMut.mutate(true)} disabled={saveMut.isPending}>
+            <Button
+              onClick={() => saveMut.mutate({ force: true, sent: form })}
+              disabled={saveMut.isPending}
+            >
               {saveMut.isPending ? "Saving…" : "Overwrite"}
             </Button>
           </AlertDialogFooter>

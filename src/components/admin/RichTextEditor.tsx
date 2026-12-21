@@ -6,7 +6,7 @@
 // A new `value` from outside (reset, reload, "Start from current text")
 // replaces the document; the editor's own changes don't, so typing never
 // loses the cursor.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -29,6 +29,26 @@ import { cleanLinkHref } from "@/lib/cms/link-href";
 
 const EMPTY_DOC = "<p></p>";
 
+// One shared list: a new array on every render makes TipTap think the options
+// changed and re-apply them (view.updateState) on every keystroke.
+const EXTENSIONS = [
+  StarterKit.configure({
+    heading: { levels: [2, 3] },
+    codeBlock: false,
+    code: false,
+    horizontalRule: false,
+    blockquote: false,
+    strike: false,
+    underline: false,
+    link: {
+      openOnClick: false,
+      autolink: true,
+      defaultProtocol: "https",
+      HTMLAttributes: { rel: "noopener noreferrer", target: null },
+    },
+  }),
+];
+
 export function RichTextEditor({
   id,
   value,
@@ -44,32 +64,23 @@ export function RichTextEditor({
 }) {
   // The HTML this editor last reported, to tell its own changes from new values.
   const emitted = useRef(value);
-  const editor = useEditor({
-    immediatelyRender: false,
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [2, 3] },
-        codeBlock: false,
-        code: false,
-        horizontalRule: false,
-        blockquote: false,
-        strike: false,
-        underline: false,
-        link: {
-          openOnClick: false,
-          autolink: true,
-          defaultProtocol: "https",
-          HTMLAttributes: { rel: "noopener noreferrer", target: null },
-        },
-      }),
-    ],
-    content: value || EMPTY_DOC,
-    editorProps: {
+  // Stable options (see EXTENSIONS): only the first `value` is the starting
+  // content; later values arrive through the effect below.
+  const [initialContent] = useState(() => value || EMPTY_DOC);
+  const editorProps = useMemo(
+    () => ({
       attributes: {
         ...(id ? { id } : {}),
         class: "rich-content min-h-[inherit] px-3 py-2.5 outline-none",
       },
-    },
+    }),
+    [id],
+  );
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: EXTENSIONS,
+    content: initialContent,
+    editorProps,
     onUpdate: ({ editor }) => {
       const html = editor.isEmpty ? "" : editor.getHTML();
       emitted.current = html;

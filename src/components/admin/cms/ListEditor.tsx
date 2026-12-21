@@ -27,7 +27,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { listToForm, newFormItem, type FormItem } from "@/lib/cms/form";
-import type { ListField } from "@/lib/cms/types";
+import type { ListField, ScalarField } from "@/lib/cms/types";
 import { FieldInput } from "./FieldInput";
 
 /** The default item's first non-empty text, e.g. "Previous Papers". */
@@ -36,6 +36,18 @@ const slotTitle = (field: ListField, slot: number) => {
   const first = d && Object.values(d).find((v) => typeof v === "string" && v.trim());
   return typeof first === "string" ? first : `${field.itemLabel} ${slot + 1}`;
 };
+
+/**
+ * In a fixed list, a field's default is its slot's built-in text (what the
+ * site shows when it is left empty, see resolveSection), not the item
+ * field's blank default.
+ */
+function slotField(field: ListField, name: string, slot: number): ScalarField {
+  const f = field.itemFields[name];
+  const d = field.fixed ? field.default[slot]?.[name] : undefined;
+  if (f.type === "bool") return typeof d === "boolean" ? { ...f, default: d } : f;
+  return typeof d === "string" ? { ...f, default: d } : f;
+}
 
 export function ListEditor({
   id,
@@ -103,7 +115,7 @@ export function ListEditor({
             <FieldInput
               key={name}
               id={`${id}-${item._id}-${name}`}
-              field={f}
+              field={slotField(field, name, i)}
               value={item[name] ?? (f.type === "bool" ? f.default : "")}
               onChange={(v) => update(i, { [name]: v })}
             />
