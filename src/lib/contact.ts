@@ -2,8 +2,9 @@
 // rules in controllers/contactController.js so most mistakes are caught
 // before a request is sent; the backend still validates everything.
 
-// Subject dropdown topics. Must match CONTACT_SUBJECTS in the backend's
-// models/ContactMessage.js, which rejects anything else.
+// The built-in subject dropdown topics. Admins can rename, add or remove them
+// in CMS → Contact (section "contact.form"); the backend stores whatever
+// subject text is sent (up to 200 characters).
 export const CONTACT_SUBJECTS = [
   "Account & Login Issues",
   "Mock Test Issues",
@@ -32,7 +33,11 @@ export const CONTACT_MESSAGE_MAX = 5000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9\s()-]{7,20}$/;
 
-export function validateContact(f: ContactForm): ContactErrors {
+/** `subjects`: the topics offered in the dropdown (the CMS list on the live site). */
+export function validateContact(
+  f: ContactForm,
+  subjects: readonly string[] = CONTACT_SUBJECTS,
+): ContactErrors {
   const e: ContactErrors = {};
   const name = f.name.trim();
   const email = f.email.trim();
@@ -43,7 +48,7 @@ export function validateContact(f: ContactForm): ContactErrors {
   if (!email) e.email = "Please enter your email";
   else if (!EMAIL_RE.test(email)) e.email = "Please enter a valid email";
   if (phone && !PHONE_RE.test(phone)) e.phone = "Please enter a valid phone number";
-  if (f.subject && !(CONTACT_SUBJECTS as readonly string[]).includes(f.subject))
+  if (f.subject && !subjects.includes(f.subject))
     e.subject = "Please choose a subject from the list";
   if (!message) e.message = "Please enter a message";
   else if (message.length > CONTACT_MESSAGE_MAX)

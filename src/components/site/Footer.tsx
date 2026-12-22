@@ -15,42 +15,38 @@ import { getSettings } from "@/services/settingService";
 import * as categoryService from "@/services/categoryService";
 import { Logo } from "./Logo";
 import { SupportEmail } from "./SupportEmail";
+import { useSiteContent } from "@/lib/cms/query";
+import { layoutFooter } from "@/lib/cms/sections/layout";
+import { fillToken } from "@/lib/cms/template";
+import type { SectionContent } from "@/lib/cms/types";
 
 type FooterLink = {
-  label: string;
   to: string;
   params?: Record<string, string>;
-  hash?: string;
 };
 
-const COLS: { title: string; links: FooterLink[] }[] = [
-  {
-    title: "Practice",
-    links: [
-      { label: "Mock Tests", to: "/dashboard/mock-tests" },
-      { label: "Previous Year Papers", to: "/dashboard/previous-year-papers" },
-      { label: "Typing Tests", to: "/typing-test" },
-      { label: "Study Material", to: "/study-material" },
-    ],
-  },
-  {
-    title: "Stay informed",
-    links: [
-      { label: "Current Affairs", to: "/current-affairs" },
-      { label: "Exam Alerts", to: "/exam-info" },
-      { label: "All Exams", to: "/exams" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About Us", to: "/about-us" },
-      { label: "Contact", to: "/contact-us" },
-      { label: "Privacy Policy", to: "/pages/$slug", params: { slug: "privacy-policy" } },
-      { label: "Terms & Conditions", to: "/pages/$slug", params: { slug: "terms-and-conditions" } },
-    ],
-  },
+// Each column's pages, by slot. Their labels (and the headings) are the admin
+// CMS "layout.footer" lists (fixed lists: label i is link i).
+const PRACTICE: FooterLink[] = [
+  { to: "/dashboard/mock-tests" },
+  { to: "/dashboard/previous-year-papers" },
+  { to: "/typing-test" },
+  { to: "/study-material" },
 ];
+const INFORMED: FooterLink[] = [{ to: "/current-affairs" }, { to: "/exam-info" }, { to: "/exams" }];
+const COMPANY: FooterLink[] = [
+  { to: "/about-us" },
+  { to: "/contact-us" },
+  { to: "/pages/$slug", params: { slug: "privacy-policy" } },
+  { to: "/pages/$slug", params: { slug: "terms-and-conditions" } },
+];
+const BOTTOM: FooterLink[] = [
+  { to: "/pages/$slug", params: { slug: "privacy-policy" } },
+  { to: "/pages/$slug", params: { slug: "terms-and-conditions" } },
+  { to: "/contact-us" },
+];
+
+type FooterContent = SectionContent<typeof layoutFooter>;
 
 // Social icons show only for the links saved in admin Settings.
 const SOCIALS: { key: string; label: string; icon: LucideIcon }[] = [
@@ -65,6 +61,15 @@ const linkCls =
   "group inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground";
 
 export function Footer() {
+  return <FooterView content={useSiteContent(layoutFooter)} />;
+}
+
+export function FooterView({ content: c }: { content: FooterContent }) {
+  const cols = [
+    { title: c.practiceTitle, links: c.practiceLinks, targets: PRACTICE },
+    { title: c.informedTitle, links: c.informedLinks, targets: INFORMED },
+    { title: c.companyTitle, links: c.companyLinks, targets: COMPANY },
+  ];
   const { data } = useQuery({
     queryKey: ["site-settings"],
     queryFn: getSettings,
@@ -93,17 +98,13 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="max-w-sm">
             <Logo size="h-10" boxClassName="justify-start" />
-            <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-              Testopy helps government job aspirants prepare smarter - free mock tests, previous
-              year papers, daily current affairs, study material and typing practice, all in one
-              place.
-            </p>
+            <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{c.blurb}</p>
             <div className="mt-6 flex items-center gap-3 rounded-2xl border border-border bg-background/60 p-3.5">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
                 <Mail className="h-4 w-4" />
               </span>
               <div className="min-w-0 text-sm">
-                <div className="text-xs text-muted-foreground">Questions or feedback?</div>
+                <div className="text-xs text-muted-foreground">{c.contactHeading}</div>
                 <SupportEmail className="font-medium text-foreground hover:text-primary" />
               </div>
             </div>
@@ -126,22 +127,25 @@ export function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
-            {COLS.map((col) => (
-              <div key={col.title}>
+            {cols.map((col, i) => (
+              <div key={i}>
                 <h4 className="eyebrow mb-4 text-foreground">{col.title}</h4>
                 <ul className="space-y-3">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <Link to={l.to as never} params={l.params as never} className={linkCls}>
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
+                  {col.links.map(({ slot, label }) => {
+                    const l = col.targets[slot];
+                    return (
+                      <li key={slot}>
+                        <Link to={l.to as never} params={l.params as never} className={linkCls}>
+                          {label}
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
             <div>
-              <h4 className="eyebrow mb-4 text-foreground">Exam categories</h4>
+              <h4 className="eyebrow mb-4 text-foreground">{c.categoriesTitle}</h4>
               <ul className="space-y-3">
                 {categories.map((c) => (
                   <li key={c._id}>
@@ -155,7 +159,7 @@ export function Footer() {
                     to="/exams"
                     className={`${linkCls} font-medium text-primary hover:text-primary`}
                   >
-                    View all{" "}
+                    {c.categoriesViewAll}{" "}
                     <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </Link>
                 </li>
@@ -165,25 +169,21 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} Testopy. All rights reserved.</p>
+          <p>{fillToken(c.copyright, "year", String(new Date().getFullYear()))}</p>
           <div className="flex items-center gap-5">
-            <Link
-              to="/pages/$slug"
-              params={{ slug: "privacy-policy" }}
-              className="hover:text-foreground"
-            >
-              Privacy
-            </Link>
-            <Link
-              to="/pages/$slug"
-              params={{ slug: "terms-and-conditions" }}
-              className="hover:text-foreground"
-            >
-              Terms
-            </Link>
-            <Link to="/contact-us" className="hover:text-foreground">
-              Contact
-            </Link>
+            {c.bottomLinks.map(({ slot, label }) => {
+              const l = BOTTOM[slot];
+              return (
+                <Link
+                  key={slot}
+                  to={l.to as never}
+                  params={l.params as never}
+                  className="hover:text-foreground"
+                >
+                  {label}
+                </Link>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -5,11 +5,18 @@ import { Button } from "@/components/ui/button";
 import * as authService from "@/services/authService";
 import type { SignupOtpSession } from "@/services/authService";
 import { cn } from "@/lib/utils";
+import { authErrorMessage } from "@/lib/auth-errors";
+import { useSiteContent } from "@/lib/cms/query";
+import { authForms } from "@/lib/cms/sections/auth";
+import type { SectionContent } from "@/lib/cms/types";
 
 const LENGTH = 6;
 
 type ApiError = {
-  response?: { status?: number; data?: { message?: string; code?: string; retryAfter?: number; attemptsLeft?: number } };
+  response?: {
+    status?: number;
+    data?: { message?: string; code?: string; retryAfter?: number; attemptsLeft?: number };
+  };
 };
 const errorOf = (err: unknown) => (err as ApiError)?.response?.data ?? {};
 
@@ -29,7 +36,8 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 /**
  * Step 2 of sign-up: the six-box code entry for the email just verified.
  * Typing moves forward, Backspace moves back, a pasted (or autofilled) code
- * fills every box and submits. All checking happens on the server.
+ * fills every box and submits. All checking happens on the server. Its
+ * headings and helper lines are admin CMS "auth.forms" (otp*).
  */
 export function EmailOtpStep({
   session,
@@ -44,6 +52,7 @@ export function EmailOtpStep({
   /** Back to the form; `expired` when the server no longer knows this sign-up. */
   onChangeEmail: (expired?: boolean) => void;
 }) {
+  const t = useSiteContent(authForms);
   const [digits, setDigits] = useState<string[]>(() => Array(LENGTH).fill(""));
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
@@ -101,8 +110,9 @@ export function EmailOtpStep({
         onChangeEmail(true);
         return;
       }
-      if (reason === "OTP_LOCKED" || reason === "OTP_EXPIRED" || reason === "OTP_USED") setLocked(true);
-      setError(message ?? "We couldn't verify that code. Please try again.");
+      if (reason === "OTP_LOCKED" || reason === "OTP_EXPIRED" || reason === "OTP_USED")
+        setLocked(true);
+      setError(authErrorMessage(err, "We couldn't verify that code. Please try again."));
       setShake((n) => n + 1);
       setDigits(Array(LENGTH).fill(""));
       window.setTimeout(() => focus(0), 0);
@@ -112,7 +122,10 @@ export function EmailOtpStep({
   };
 
   const fill = (start: number, text: string) => {
-    const incoming = text.replace(/\D/g, "").slice(0, LENGTH - start).split("");
+    const incoming = text
+      .replace(/\D/g, "")
+      .slice(0, LENGTH - start)
+      .split("");
     if (!incoming.length) return;
     const next = [...digits];
     incoming.forEach((d, k) => (next[start + k] = d));
@@ -194,7 +207,7 @@ export function EmailOtpStep({
         return;
       }
       if (retryAfter) setResendAt(Date.now() + retryAfter * 1000);
-      toast.error(message ?? "Couldn't send a new code. Please try again.");
+      toast.error(authErrorMessage(err, "Couldn't send a new code. Please try again."));
     } finally {
       setResending(false);
     }
@@ -204,18 +217,7 @@ export function EmailOtpStep({
 
   return (
     <div ref={rootRef} className="scroll-mt-6">
-      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-linear-to-br from-[#efe9ff] to-[#e6ecff] text-primary ring-1 ring-[#e3dbff]">
-        <MailCheck className="h-7 w-7" strokeWidth={1.75} />
-      </div>
-      <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-[#11152e] sm:text-[2rem]">
-        Verify Your Email
-      </h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#727b91]">
-        We've sent a 6-digit verification code to your email address.
-      </p>
-      <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-[#e9e7f2] bg-[#faf9ff] px-3 py-1.5 text-sm font-medium text-[#11152e]">
-        <span className="truncate" title={session.maskedEmail}>{session.maskedEmail}</span>
-      </p>
+      <OtpHeading content={t} maskedEmail={session.maskedEmail} />
 
       <form
         className="mt-7"
@@ -226,7 +228,10 @@ export function EmailOtpStep({
       >
         <fieldset disabled={disabled} aria-describedby="otp-help">
           <legend className="sr-only">Verification code</legend>
-          <div key={shake} className={cn("flex justify-between gap-2 sm:gap-3", shake > 0 && "otp-shake")}>
+          <div
+            key={shake}
+            className={cn("flex justify-between gap-2 sm:gap-3", shake > 0 && "otp-shake")}
+          >
             {digits.map((d, i) => (
               <input
                 key={i}
@@ -259,10 +264,15 @@ export function EmailOtpStep({
           {error ? (
             <span className="font-medium text-red-600">{error}</span>
           ) : expired ? (
-            <span className="font-medium text-amber-700">This code has expired. Request a new one below.</span>
+            <span className="font-medium text-amber-700">
+              This code has expired. Request a new one below.
+            </span>
           ) : (
             <span className="text-[#727b91]">
-              Code expires in <span className="font-semibold tabular-nums text-[#11152e]">{clock(expiresLeft)}</span>
+              Code expires in{" "}
+              <span className="font-semibold tabular-nums text-[#11152e]">
+                {clock(expiresLeft)}
+              </span>
             </span>
           )}
         </div>
@@ -279,7 +289,7 @@ export function EmailOtpStep({
             </>
           ) : (
             <>
-              Verify Email
+              {t.otpButton}
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             </>
           )}
@@ -292,12 +302,14 @@ export function EmailOtpStep({
           onClick={() => onChangeEmail()}
           className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-medium text-[#727b91] transition-colors hover:bg-[#f0ecff] hover:text-primary"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Change Email
+          <ArrowLeft className="h-3.5 w-3.5" /> {t.otpChangeEmail}
         </button>
         <span className="text-[#727b91]">
-          Didn't get it?{" "}
+          {t.otpResendPrompt}{" "}
           {resendLeft > 0 ? (
-            <span className="font-medium tabular-nums text-[#9aa1b5]">Resend in {clock(resendLeft)}</span>
+            <span className="font-medium tabular-nums text-[#9aa1b5]">
+              Resend in {clock(resendLeft)}
+            </span>
           ) : (
             <button
               type="button"
@@ -305,15 +317,43 @@ export function EmailOtpStep({
               disabled={resending}
               className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-60"
             >
-              {resending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-              Resend OTP
+              {resending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RotateCcw className="h-3.5 w-3.5" />
+              )}
+              {t.otpResendLabel}
             </button>
           )}
         </span>
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-[#9aa1b5]">
-        Check your spam or promotions folder if the email isn't in your inbox.
-      </p>
+      <p className="mt-4 text-xs leading-relaxed text-[#9aa1b5]">{t.otpSpamTip}</p>
     </div>
+  );
+}
+
+/** The verification step's icon, heading, line and the (masked) address. */
+export function OtpHeading({
+  content: t,
+  maskedEmail,
+}: {
+  content: SectionContent<typeof authForms>;
+  maskedEmail: string;
+}) {
+  return (
+    <>
+      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-linear-to-br from-[#efe9ff] to-[#e6ecff] text-primary ring-1 ring-[#e3dbff]">
+        <MailCheck className="h-7 w-7" strokeWidth={1.75} />
+      </div>
+      <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-[#11152e] sm:text-[2rem]">
+        {t.otpTitle}
+      </h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#727b91]">{t.otpText}</p>
+      <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-[#e9e7f2] bg-[#faf9ff] px-3 py-1.5 text-sm font-medium text-[#11152e]">
+        <span className="truncate" title={maskedEmail}>
+          {maskedEmail}
+        </span>
+      </p>
+    </>
   );
 }

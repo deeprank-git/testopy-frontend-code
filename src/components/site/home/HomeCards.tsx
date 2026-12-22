@@ -35,6 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 import { CategoryGlyph } from "@/components/brand/category-visuals";
 import { seriesLogo } from "@/lib/series-logo";
+import { fillToken } from "@/lib/cms/template";
 
 // Home-page building blocks. Same structure as the original homepage —
 // section heading, a row of three cards, then an "Explore all" card — with a
@@ -140,7 +141,16 @@ export type Explore = {
   count?: string;
 };
 
-export function ExploreCard({ explore, className }: { explore: Explore; className?: string }) {
+export function ExploreCard({
+  explore,
+  viewAll,
+  className,
+}: {
+  explore: Explore;
+  /** Admin CMS text ("home.sections"). */
+  viewAll: string;
+  className?: string;
+}) {
   const Icon = explore.icon;
   return (
     <Link
@@ -161,7 +171,7 @@ export function ExploreCard({ explore, className }: { explore: Explore; classNam
         )}
       </div>
       <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
-        View all
+        {viewAll}
         <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
       </span>
     </Link>
@@ -173,22 +183,21 @@ export function HomeCardRow({
   title,
   description,
   explore,
+  viewAll,
   children,
 }: {
   title: string;
   description?: string;
   explore: Explore;
+  /** The "View all" link and card label (admin CMS, "home.sections"). */
+  viewAll: string;
   children: ReactNode;
 }) {
   return (
-    <HomeSection
-      title={title}
-      description={description}
-      link={{ to: explore.to, label: "View all" }}
-    >
+    <HomeSection title={title} description={description} link={{ to: explore.to, label: viewAll }}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {children}
-        <ExploreCard explore={explore} />
+        <ExploreCard explore={explore} viewAll={viewAll} />
       </div>
     </HomeSection>
   );
@@ -210,9 +219,14 @@ export type ExamCategoryTab = { _id: string; label: string; name: string; exams:
 export function ExamDirectory({
   tabs,
   totalExams,
+  viewAllLabel,
+  exploreAllLabel,
 }: {
   tabs: ExamCategoryTab[];
   totalExams?: number;
+  /** Admin CMS text ("home.sections"). {count} is the number of exams. */
+  viewAllLabel: string;
+  exploreAllLabel: string;
 }) {
   const [active, setActive] = useState(tabs[0]?._id);
   const current = tabs.find((t) => t._id === active) ?? tabs[0];
@@ -255,7 +269,11 @@ export function ExamDirectory({
                     : "border-border bg-card text-foreground/80 hover:-translate-y-px hover:border-primary/40 hover:text-primary",
                 )}
               >
-                <CategoryGlyph name={t.name} className="h-6 w-6 rounded-full" iconClassName="h-[60%] w-[60%]" />
+                <CategoryGlyph
+                  name={t.name}
+                  className="h-6 w-6 rounded-full"
+                  iconClassName="h-[60%] w-[60%]"
+                />
                 {t.label}
               </button>
             );
@@ -271,7 +289,7 @@ export function ExamDirectory({
         </button>
         <Button className="hidden shrink-0 rounded-full px-5 lg:inline-flex" asChild>
           <Link to="/exams">
-            View All Exams <ArrowRight className="ml-1 h-4 w-4" />
+            {viewAllLabel} <ArrowRight className="ml-1 h-4 w-4" />
           </Link>
         </Button>
       </div>
@@ -315,7 +333,11 @@ export function ExamDirectory({
           to="/exams"
           className="group flex min-h-[76px] items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/30 bg-primary-soft/70 p-3.5 font-semibold text-primary transition duration-200 hover:border-primary/60 hover:bg-primary-soft"
         >
-          Explore all {totalExams ? `${totalExams.toLocaleString("en-IN")} ` : ""}exams
+          {fillToken(
+            exploreAllLabel,
+            "count",
+            totalExams ? totalExams.toLocaleString("en-IN") : "",
+          )}
           <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
         </Link>
       </div>
@@ -582,22 +604,34 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
  * Stand-in for the Study Material row while no PDFs are uploaded yet. It links
  * to the PDFs page rather than a real PDF, so it can't 404 or fail a download.
  */
-export function StudyMaterialSampleCard() {
+export function StudyMaterialSampleCard({
+  title,
+  text,
+  button,
+}: {
+  /** Admin CMS text ("home.sections"). */
+  title: string;
+  text: string;
+  button: string;
+}) {
   return (
     <article className={CARD}>
-      <Link to="/study-material" className="grid aspect-[16/9] w-full place-items-center bg-primary-soft">
+      <Link
+        to="/study-material"
+        className="grid aspect-[16/9] w-full place-items-center bg-primary-soft"
+      >
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
           <FileText className="h-7 w-7" />
         </span>
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <Link to="/study-material" className="font-semibold leading-snug hover:text-primary">
-          Previous Year Papers &amp; Notes
+          {title}
         </Link>
-        <p className="text-xs text-muted-foreground">New study material is being added.</p>
+        <p className="text-xs text-muted-foreground">{text}</p>
         <Button size="sm" asChild className={cn("mt-auto h-9 w-full rounded-xl", START_BUTTON)}>
           <Link to="/study-material">
-            <BookOpen className="mr-1 h-4 w-4" /> Browse study material
+            <BookOpen className="mr-1 h-4 w-4" /> {button}
           </Link>
         </Button>
       </div>

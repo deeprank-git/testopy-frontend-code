@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { ExamsEmpty, ExamsHeading } from "@/components/site/listings/ListingCopy";
+import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
+import { listingsExams } from "@/lib/cms/sections/listings";
 import { ExamIcon } from "@/components/site/ExamIcon";
 import { SmartImage } from "@/components/brand/SmartImage";
 import { CategoryGlyph, categoryVisual } from "@/components/brand/category-visuals";
@@ -27,6 +30,9 @@ import { cn } from "@/lib/utils";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries, seriesCategoryId, testSeriesIdOf } from "@/lib/categories";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoExams } from "@/lib/cms/sections/seo";
 import { seriesLogo, seriesLogoUrl } from "@/lib/series-logo";
 
 // Loaded by the route loader too, so the server sends the page filled in
@@ -55,23 +61,24 @@ export const Route = createFileRoute("/exams")({
   validateSearch: (search: Record<string, unknown>): { q?: string } => ({
     q: typeof search.q === "string" ? search.q : undefined,
   }),
-  loader: ({ context: { queryClient } }) =>
-    prefetchPageData(queryClient, Object.values(EXAMS_QUERIES)),
-  head: () =>
+  loader: async ({ context: { queryClient } }) => {
+    await Promise.all([
+      prefetchPageData(queryClient, Object.values(EXAMS_QUERIES)),
+      prefetchSiteContent(queryClient, [listingsExams, seoExams]),
+    ]);
+    return cachedSeo(queryClient, seoExams.key);
+  },
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/exams", {
-      meta: [
-        { title: "All Government Exams - Testopy" },
-        {
-          name: "description",
-          content:
-            "Browse government exams across SSC, Banking, Railways, UPSC and more - free mock tests, previous year papers and exam details.",
+      meta: seoMeta(loaderData, {
+        title: seoExams.fields.title.default,
+        description: seoExams.fields.description.default,
+        og: {
+          title: "All Government Exams - Testopy",
+          description: "Find the right exam, syllabus and free mock tests.",
         },
-        { property: "og:title", content: "All Government Exams - Testopy" },
-        {
-          property: "og:description",
-          content: "Find the right exam, syllabus and free mock tests.",
-        },
-      ],
+      }),
     }),
   component: ExamsPage,
 });
@@ -91,6 +98,7 @@ type Series = {
 };
 
 function ExamsPage() {
+  const copy = useSiteContent(listingsExams);
   const { q: searchQ } = Route.useSearch();
   const [activeCat, setActiveCat] = useState<string | null>(null);
   const [q, setQ] = useState(searchQ ?? "");
@@ -254,16 +262,7 @@ function ExamsPage() {
         <div className="relative container mx-auto px-4 pb-10 pt-6 lg:px-6 lg:pb-14">
           <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Exams" }]} />
           <div className="mt-8 grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
-            <div>
-              <div className="eyebrow text-primary">Exam discovery</div>
-              <h1 className="type-display-lg mt-3">
-                Every government exam, <span className="text-gradient-primary">organised.</span>
-              </h1>
-              <p className="mt-4 max-w-xl text-muted-foreground md:text-lg">
-                Pick a category, find your exam and open its syllabus, dates and free practice
-                tests.
-              </p>
-            </div>
+            <ExamsHeading content={copy} />
             <dl className="grid grid-cols-3 gap-3">
               {STATS.map((s) => (
                 <div
@@ -284,7 +283,7 @@ function ExamsPage() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search 1,500+ exams - e.g. SSC CGL, IBPS PO, RRB NTPC"
+              placeholder={copy.searchPlaceholder}
               aria-label="Search exams"
               className="h-14 w-full rounded-2xl border border-border bg-card pl-13 pr-12 text-base shadow-card outline-none transition placeholder:text-muted-foreground focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
               style={{ paddingLeft: "3.25rem" }}
@@ -440,23 +439,13 @@ function ExamsPage() {
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="mt-6 grid place-items-center rounded-3xl border border-dashed border-border bg-card px-6 py-16 text-center">
-                <Search className="h-8 w-8 text-muted-foreground/50" />
-                <p className="mt-3 font-display text-lg font-semibold">
-                  {series.length === 0 ? "No exams available yet." : "No exams match your search."}
-                </p>
-                {searching && (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Try a shorter name, like “CGL” or “PO”.
-                  </p>
-                )}
-              </div>
+              <ExamsEmpty content={copy} none={series.length === 0} searching={searching} />
             ) : (
               <>
                 {featured.length > 0 && (
                   <div className="mt-6">
                     <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                      <Sparkles className="h-4 w-4 text-brand-amber" /> Start with these
+                      <Sparkles className="h-4 w-4 text-brand-amber" /> {copy.featuredTitle}
                     </div>
                     <div className="grid gap-3 md:grid-cols-3">
                       {featured.map((s) => (

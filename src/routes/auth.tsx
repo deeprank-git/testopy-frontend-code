@@ -23,9 +23,16 @@ import {
   AuthCommunity,
   AuthField,
   AuthVisual,
+  FormHeading,
   GenderChoice,
   PasswordField,
+  SubmitButton,
+  SwitchMode,
 } from "@/components/site/auth/AuthParts";
+import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
+import { AUTH_SECTIONS, authForms, authPanel } from "@/lib/cms/sections/auth";
+import { fillToken } from "@/lib/cms/template";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { normalizeMobile } from "@/lib/mobile";
 import { showSessionToast } from "@/components/site/SessionToast";
@@ -39,6 +46,7 @@ const search = z.object({
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s) => search.parse(s),
+  loader: ({ context: { queryClient } }) => prefetchSiteContent(queryClient, AUTH_SECTIONS),
   head: () => ({
     meta: [
       { title: "Login / Sign Up - Testopy" },
@@ -66,6 +74,7 @@ function AuthPage() {
 
   const isLogin = mode === "login";
   const { data: stats } = useSiteStats();
+  const panel = useSiteContent(authPanel);
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#fafaff] px-3 py-3 sm:px-6 sm:py-6 lg:grid lg:place-items-center lg:py-8">
@@ -96,76 +105,20 @@ function AuthPage() {
           </div>
 
           <div className="mx-auto w-full max-w-[420px]">
-            <AuthCommunity students={stats?.students} />
+            <AuthCommunity students={stats?.students} content={panel} />
           </div>
         </section>
 
         <aside className="order-last lg:order-none">
-          <AuthVisual />
+          <AuthVisual content={panel} />
         </aside>
       </main>
     </div>
   );
 }
 
-/** Headline + supporting line above each form. */
-function FormHeading({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <header>
-      <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-[#11152e] sm:text-[2rem]">
-        {title}
-      </h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#727b91]">{subtitle}</p>
-    </header>
-  );
-}
-
-function SubmitButton({
-  busy,
-  busyLabel,
-  children,
-}: {
-  busy: boolean;
-  busyLabel: string;
-  children: string;
-}) {
-  return (
-    <Button
-      type="submit"
-      disabled={busy}
-      aria-busy={busy}
-      className="group h-12 w-full rounded-xl bg-linear-to-r from-[#713cf5] to-[#6a42f0] text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgb(113_60_245/0.9)] hover:from-[#6532ea] hover:to-[#5f37e6]"
-    >
-      {busy ? (
-        <>
-          <Loader2 className="h-4 w-4 animate-spin" /> {busyLabel}
-        </>
-      ) : (
-        <>
-          {children}
-          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-        </>
-      )}
-    </Button>
-  );
-}
-
-function SwitchMode({ to }: { to: "login" | "signup" }) {
-  return (
-    <p className="mt-6 text-center text-sm text-[#727b91]">
-      {to === "signup" ? "Don't have an account?" : "Already have an account?"}{" "}
-      <Link
-        to="/auth"
-        search={((prev: Record<string, unknown>) => ({ ...prev, mode: to })) as never}
-        className="font-semibold text-primary underline-offset-4 hover:underline"
-      >
-        {to === "signup" ? "Sign Up" : "Log In"}
-      </Link>
-    </p>
-  );
-}
-
 function LoginForm() {
+  const t = useSiteContent(authForms);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -178,8 +131,8 @@ function LoginForm() {
     try {
       await authService.login({ email, password });
       showSessionToast("Welcome back!");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Invalid email or password");
+    } catch (err) {
+      toast.error(authErrorMessage(err, "Invalid email or password"));
     } finally {
       setLoading(false);
     }
@@ -187,10 +140,7 @@ function LoginForm() {
 
   return (
     <div>
-      <FormHeading
-        title="Welcome to Testopy"
-        subtitle="Continue your preparation and stay on track towards your goals."
-      />
+      <FormHeading title={t.loginTitle} subtitle={t.loginSubtitle} />
 
       <form onSubmit={submit} className="mt-8 space-y-5">
         <AuthField
@@ -219,17 +169,17 @@ function LoginForm() {
               className="text-[13px] font-medium text-primary underline-offset-4 hover:underline"
               onClick={() => setForgotOpen(true)}
             >
-              Forgot Password?
+              {t.forgotLink}
             </button>
           }
         />
         <div className="pt-1">
           <SubmitButton busy={loading} busyLabel="Signing in…">
-            Log In
+            {t.loginButton}
           </SubmitButton>
         </div>
       </form>
-      <SwitchMode to="signup" />
+      <SwitchMode to="signup" prompt={t.toSignupPrompt} label={t.toSignupLink} />
 
       <ForgotPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
     </div>
@@ -243,6 +193,7 @@ function ForgotPasswordDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useSiteContent(authForms);
   const [step, setStep] = useState<"email" | "otp" | "done">("email");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -270,8 +221,8 @@ function ForgotPasswordDialog({
       await authService.requestPasswordReset({ email });
       toast.success("If that email is registered, a code has been sent.");
       setStep("otp");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Error sending reset code");
+    } catch (err) {
+      toast.error(authErrorMessage(err, "Error sending reset code"));
     } finally {
       setSubmitting(false);
     }
@@ -291,8 +242,8 @@ function ForgotPasswordDialog({
     try {
       await authService.resetPassword({ email, otp, newPassword: password });
       setStep("done");
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? "Invalid or expired code");
+    } catch (err) {
+      toast.error(authErrorMessage(err, "Invalid or expired code"));
     } finally {
       setSubmitting(false);
     }
@@ -304,11 +255,8 @@ function ForgotPasswordDialog({
         {step === "email" && (
           <>
             <DialogHeader>
-              <DialogTitle>Reset your password</DialogTitle>
-              <DialogDescription>
-                Enter the email address associated with your account and we'll send you a one-time
-                code to reset your password.
-              </DialogDescription>
+              <DialogTitle>{t.resetTitle}</DialogTitle>
+              <DialogDescription>{t.resetText}</DialogDescription>
             </DialogHeader>
             <form onSubmit={requestOtp} className="space-y-4">
               <div>
@@ -337,10 +285,8 @@ function ForgotPasswordDialog({
         {step === "otp" && (
           <>
             <DialogHeader>
-              <DialogTitle>Enter the code</DialogTitle>
-              <DialogDescription>
-                We sent a 6-digit code to {email}. It expires in 10 minutes.
-              </DialogDescription>
+              <DialogTitle>{t.resetCodeTitle}</DialogTitle>
+              <DialogDescription>{fillToken(t.resetCodeText, "email", email)}</DialogDescription>
             </DialogHeader>
             <form onSubmit={submitOtp} className="space-y-4">
               <div>
@@ -402,10 +348,8 @@ function ForgotPasswordDialog({
         {step === "done" && (
           <>
             <DialogHeader>
-              <DialogTitle>Password reset</DialogTitle>
-              <DialogDescription>
-                Your password has been updated. You can now log in with your new password.
-              </DialogDescription>
+              <DialogTitle>{t.resetDoneTitle}</DialogTitle>
+              <DialogDescription>{t.resetDoneText}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button className="w-full" onClick={close}>
@@ -425,6 +369,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // is only created (server-side) once the code checks out; the form keeps
 // its values so "Change Email" returns to it as it was.
 function SignupForm() {
+  const t = useSiteContent(authForms);
   const [session, setSession] = useState<SignupOtpSession | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -464,9 +409,10 @@ function SignupForm() {
       setSession(res);
       toast.success(`Verification code sent to ${res.maskedEmail}`);
     } catch (err) {
-      const data = (err as { response?: { data?: { code?: string; message?: string } } })?.response?.data;
+      const data = (err as { response?: { data?: { code?: string; message?: string } } })?.response
+        ?.data;
       if (data?.code === "EMAIL_REGISTERED") setEmailTaken(true);
-      toast.error(data?.message ?? "Couldn't send the verification code. Please try again.");
+      toast.error(authErrorMessage(err, "Couldn't send the verification code. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -474,7 +420,10 @@ function SignupForm() {
 
   if (session) {
     return (
-      <div key="otp" className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-300">
+      <div
+        key="otp"
+        className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-300"
+      >
         <EmailOtpStep
           session={session}
           onSessionChange={setSession}
@@ -494,10 +443,7 @@ function SignupForm() {
 
   return (
     <div key="form" className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
-      <FormHeading
-        title="Create Your Testopy Account"
-        subtitle="Join fellow aspirants preparing for a better future."
-      />
+      <FormHeading title={t.signupTitle} subtitle={t.signupSubtitle} />
 
       <form onSubmit={submit} className="mt-7 space-y-4">
         <AuthField
@@ -593,7 +539,10 @@ function SignupForm() {
           </span>
         </label>
         {emailTaken && (
-          <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-800">
+          <p
+            role="alert"
+            className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-800"
+          >
             This email already has a Testopy account.{" "}
             <Link
               to="/auth"
@@ -605,10 +554,10 @@ function SignupForm() {
           </p>
         )}
         <SubmitButton busy={loading} busyLabel="Sending verification code…">
-          Continue with Email Verification
+          {t.signupButton}
         </SubmitButton>
       </form>
-      <SwitchMode to="login" />
+      <SwitchMode to="login" prompt={t.toLoginPrompt} label={t.toLoginLink} />
     </div>
   );
 }

@@ -16,6 +16,9 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { StudyMaterialEmpty, StudyMaterialHeading } from "@/components/site/listings/ListingCopy";
+import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
+import { listingsStudyMaterial } from "@/lib/cms/sections/listings";
 import { StudyMaterialCard } from "@/components/site/study-material/StudyMaterialCard";
 import { StudyMaterialFilters } from "@/components/site/study-material/StudyMaterialFilters";
 import { AdminPager } from "@/components/admin/AdminPager";
@@ -33,6 +36,9 @@ import {
 import { cn } from "@/lib/utils";
 import * as studyMaterialService from "@/services/studyMaterialService";
 import { DETAIL_STALE_MS, prefetchPageData, withCanonical } from "@/lib/page-meta";
+import { seoMeta } from "@/lib/site-seo";
+import { cachedSeo } from "@/lib/cms/seo";
+import { seoStudyMaterial } from "@/lib/cms/sections/seo";
 
 // Loaded by the route loader too, so the server sends the page filled in
 // (lib/page-meta.ts).
@@ -46,25 +52,30 @@ const pdfListQuery = (search: PdfSearch) =>
 export const Route = createFileRoute("/study-material")({
   validateSearch: (search: Record<string, unknown>): PdfSearch => parsePdfSearch(search),
   loaderDeps: ({ search }) => search,
-  loader: ({ deps, context: { queryClient } }) =>
-    prefetchPageData(queryClient, [pdfListQuery(deps)]),
-  head: () =>
+  loader: async ({ deps, context: { queryClient } }) => {
+    await Promise.all([
+      prefetchPageData(queryClient, [pdfListQuery(deps)]),
+      prefetchSiteContent(queryClient, [listingsStudyMaterial, seoStudyMaterial]),
+    ]);
+    return cachedSeo(queryClient, seoStudyMaterial.key);
+  },
+  // Search title and description from CMS → SEO when saved (lib/cms/seo.ts).
+  head: ({ loaderData }) =>
     withCanonical("/study-material", {
-      meta: [
-        { title: "Free Study Material - Previous Papers, Mock Tests & Notes | Testopy" },
-        {
-          name: "description",
-          content:
-            "Download free study material for SSC, Banking, Railway, WBPSC, Police and other government exams: previous year papers, mock tests, GK and current affairs in English, Hindi and Bengali.",
+      meta: seoMeta(loaderData, {
+        title: seoStudyMaterial.fields.title.default,
+        description: seoStudyMaterial.fields.description.default,
+        og: {
+          title: "Study Material - Testopy",
+          description: "Free study material for competitive exams.",
         },
-        { property: "og:title", content: "Study Material - Testopy" },
-        { property: "og:description", content: "Free study material for competitive exams." },
-      ],
+      }),
     }),
   component: PdfsPage,
 });
 
 function PdfsPage() {
+  const copy = useSiteContent(listingsStudyMaterial);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const setSearch = (next: PdfSearch) => navigate({ search: next, replace: true });
@@ -129,21 +140,14 @@ function PdfsPage() {
             className="absolute -bottom-24 right-40 h-64 w-64 rounded-full bg-brand-violet/10 blur-3xl"
           />
           <div className="relative grid items-end gap-8 lg:grid-cols-[1.2fr_1fr]">
-            <div>
-              <div className="eyebrow text-brand-green">Digital library</div>
-              <h1 className="type-display-lg mt-3">Study material, beautifully organised.</h1>
-              <p className="mt-3 max-w-lg text-muted-foreground">
-                Previous year papers, practice sets, notes and syllabus PDFs in English, Hindi and
-                Bengali - preview online or download free.
-              </p>
-            </div>
+            <StudyMaterialHeading content={copy} />
             <div className="flex flex-col gap-2.5">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={qInput}
                   onChange={(e) => setQInput(e.target.value)}
-                  placeholder="Search by title, subject, exam…"
+                  placeholder={copy.searchPlaceholder}
                   className="h-12 rounded-2xl bg-background pl-11"
                   aria-label="Search study material"
                 />
@@ -274,25 +278,13 @@ function PdfsPage() {
                 </Button>
               </Card>
             ) : items.length === 0 ? (
-              <Card className="flex flex-col items-center p-12 text-center">
-                <div className="grid h-12 w-12 place-items-center rounded-xl bg-muted">
-                  <FileText className="h-6 w-6 text-muted-foreground" />
-                </div>
-                <p className="mt-4 font-semibold">No study material matches your filters</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Try a different search or clear the filters.
-                </p>
-                <Button
-                  variant="outline"
-                  className="mt-4"
-                  onClick={() => {
-                    setQInput("");
-                    setSearch({});
-                  }}
-                >
-                  Clear filters
-                </Button>
-              </Card>
+              <StudyMaterialEmpty
+                content={copy}
+                onClear={() => {
+                  setQInput("");
+                  setSearch({});
+                }}
+              />
             ) : (
               <>
                 <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

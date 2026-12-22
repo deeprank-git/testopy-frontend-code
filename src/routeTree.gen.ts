@@ -46,6 +46,7 @@ import { Route as AdminDashboardReportsRouteImport } from './routes/admin-dashbo
 import { Route as AdminDashboardQuestionsRouteImport } from './routes/admin-dashboard.questions'
 import { Route as AdminDashboardProfileRouteImport } from './routes/admin-dashboard.profile'
 import { Route as AdminDashboardPdfsRouteImport } from './routes/admin-dashboard.pdfs'
+import { Route as AdminDashboardPagesRouteImport } from './routes/admin-dashboard.pages'
 import { Route as AdminDashboardNotificationsRouteImport } from './routes/admin-dashboard.notifications'
 import { Route as AdminDashboardMessagesRouteImport } from './routes/admin-dashboard.messages'
 import { Route as AdminDashboardInboxRouteImport } from './routes/admin-dashboard.inbox'
@@ -55,9 +56,11 @@ import { Route as AdminDashboardCategoriesRouteImport } from './routes/admin-das
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AdminDashboardExamsIndexRouteImport } from './routes/admin-dashboard.exams.index'
+import { Route as AdminDashboardCmsIndexRouteImport } from './routes/admin-dashboard.cms.index'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
 import { Route as TypingTestResultAttemptIdRouteImport } from './routes/typing-test_.result.$attemptId'
 import { Route as TypingTestSlugChar91testChar93RouteImport } from './routes/typing-test_.$slug_.[test]'
+import { Route as AdminDashboardCmsKeyRouteImport } from './routes/admin-dashboard.cms.$key'
 import { Route as AuthenticatedTestTestIdRouteImport } from './routes/_authenticated/test.$testId'
 import { Route as AuthenticatedResultAttemptIdRouteImport } from './routes/_authenticated/result.$attemptId'
 import { Route as AuthenticatedDashboardTypingTestRouteImport } from './routes/_authenticated/dashboard.typing-test'
@@ -270,6 +273,11 @@ const AdminDashboardPdfsRoute = AdminDashboardPdfsRouteImport.update({
   path: '/pdfs',
   getParentRoute: () => AdminDashboardRoute,
 } as any)
+const AdminDashboardPagesRoute = AdminDashboardPagesRouteImport.update({
+  id: '/pages',
+  path: '/pages',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
 const AdminDashboardNotificationsRoute =
   AdminDashboardNotificationsRouteImport.update({
     id: '/notifications',
@@ -320,6 +328,11 @@ const AdminDashboardExamsIndexRoute =
     path: '/exams/',
     getParentRoute: () => AdminDashboardRoute,
   } as any)
+const AdminDashboardCmsIndexRoute = AdminDashboardCmsIndexRouteImport.update({
+  id: '/cms/',
+  path: '/cms/',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
 const AuthenticatedDashboardIndexRoute =
   AuthenticatedDashboardIndexRouteImport.update({
     id: '/',
@@ -338,6 +351,11 @@ const TypingTestSlugChar91testChar93Route =
     path: '/typing-test/$slug/test',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdminDashboardCmsKeyRoute = AdminDashboardCmsKeyRouteImport.update({
+  id: '/cms/$key',
+  path: '/cms/$key',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
 const AuthenticatedTestTestIdRoute = AuthenticatedTestTestIdRouteImport.update({
   id: '/test/$testId',
   path: '/test/$testId',
@@ -505,6 +523,7 @@ export interface FileRoutesByFullPath {
   '/admin-dashboard/inbox': typeof AdminDashboardInboxRoute
   '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pages': typeof AdminDashboardPagesRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
@@ -540,9 +559,11 @@ export interface FileRoutesByFullPath {
   '/dashboard/typing-test': typeof AuthenticatedDashboardTypingTestRoute
   '/result/$attemptId': typeof AuthenticatedResultAttemptIdRoute
   '/test/$testId': typeof AuthenticatedTestTestIdRoute
+  '/admin-dashboard/cms/$key': typeof AdminDashboardCmsKeyRoute
   '/typing-test/$slug/test': typeof TypingTestSlugChar91testChar93Route
   '/typing-test/result/$attemptId': typeof TypingTestResultAttemptIdRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/admin-dashboard/cms/': typeof AdminDashboardCmsIndexRoute
   '/admin-dashboard/exams/': typeof AdminDashboardExamsIndexRoute
   '/dashboard/current-affairs/$id': typeof AuthenticatedDashboardCurrentAffairsIdRoute
   '/dashboard/current-affairs/bookmarked': typeof AuthenticatedDashboardCurrentAffairsBookmarkedRoute
@@ -577,6 +598,7 @@ export interface FileRoutesByTo {
   '/admin-dashboard/inbox': typeof AdminDashboardInboxRoute
   '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pages': typeof AdminDashboardPagesRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
@@ -612,9 +634,11 @@ export interface FileRoutesByTo {
   '/dashboard/typing-test': typeof AuthenticatedDashboardTypingTestRoute
   '/result/$attemptId': typeof AuthenticatedResultAttemptIdRoute
   '/test/$testId': typeof AuthenticatedTestTestIdRoute
+  '/admin-dashboard/cms/$key': typeof AdminDashboardCmsKeyRoute
   '/typing-test/$slug/test': typeof TypingTestSlugChar91testChar93Route
   '/typing-test/result/$attemptId': typeof TypingTestResultAttemptIdRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/admin-dashboard/cms': typeof AdminDashboardCmsIndexRoute
   '/admin-dashboard/exams': typeof AdminDashboardExamsIndexRoute
   '/dashboard/current-affairs/$id': typeof AuthenticatedDashboardCurrentAffairsIdRoute
   '/dashboard/current-affairs/bookmarked': typeof AuthenticatedDashboardCurrentAffairsBookmarkedRoute
@@ -653,6 +677,7 @@ export interface FileRoutesById {
   '/admin-dashboard/inbox': typeof AdminDashboardInboxRoute
   '/admin-dashboard/messages': typeof AdminDashboardMessagesRoute
   '/admin-dashboard/notifications': typeof AdminDashboardNotificationsRoute
+  '/admin-dashboard/pages': typeof AdminDashboardPagesRoute
   '/admin-dashboard/pdfs': typeof AdminDashboardPdfsRoute
   '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
   '/admin-dashboard/questions': typeof AdminDashboardQuestionsRoute
@@ -688,9 +713,11 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/typing-test': typeof AuthenticatedDashboardTypingTestRoute
   '/_authenticated/result/$attemptId': typeof AuthenticatedResultAttemptIdRoute
   '/_authenticated/test/$testId': typeof AuthenticatedTestTestIdRoute
+  '/admin-dashboard/cms/$key': typeof AdminDashboardCmsKeyRoute
   '/typing-test_/$slug_/test': typeof TypingTestSlugChar91testChar93Route
   '/typing-test_/result/$attemptId': typeof TypingTestResultAttemptIdRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/admin-dashboard/cms/': typeof AdminDashboardCmsIndexRoute
   '/admin-dashboard/exams/': typeof AdminDashboardExamsIndexRoute
   '/_authenticated/dashboard/current-affairs_/$id': typeof AuthenticatedDashboardCurrentAffairsIdRoute
   '/_authenticated/dashboard/current-affairs_/bookmarked': typeof AuthenticatedDashboardCurrentAffairsBookmarkedRoute
@@ -729,6 +756,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/inbox'
     | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pages'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
@@ -764,9 +792,11 @@ export interface FileRouteTypes {
     | '/dashboard/typing-test'
     | '/result/$attemptId'
     | '/test/$testId'
+    | '/admin-dashboard/cms/$key'
     | '/typing-test/$slug/test'
     | '/typing-test/result/$attemptId'
     | '/dashboard/'
+    | '/admin-dashboard/cms/'
     | '/admin-dashboard/exams/'
     | '/dashboard/current-affairs/$id'
     | '/dashboard/current-affairs/bookmarked'
@@ -801,6 +831,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/inbox'
     | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pages'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
@@ -836,9 +867,11 @@ export interface FileRouteTypes {
     | '/dashboard/typing-test'
     | '/result/$attemptId'
     | '/test/$testId'
+    | '/admin-dashboard/cms/$key'
     | '/typing-test/$slug/test'
     | '/typing-test/result/$attemptId'
     | '/dashboard'
+    | '/admin-dashboard/cms'
     | '/admin-dashboard/exams'
     | '/dashboard/current-affairs/$id'
     | '/dashboard/current-affairs/bookmarked'
@@ -876,6 +909,7 @@ export interface FileRouteTypes {
     | '/admin-dashboard/inbox'
     | '/admin-dashboard/messages'
     | '/admin-dashboard/notifications'
+    | '/admin-dashboard/pages'
     | '/admin-dashboard/pdfs'
     | '/admin-dashboard/profile'
     | '/admin-dashboard/questions'
@@ -911,9 +945,11 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/typing-test'
     | '/_authenticated/result/$attemptId'
     | '/_authenticated/test/$testId'
+    | '/admin-dashboard/cms/$key'
     | '/typing-test_/$slug_/test'
     | '/typing-test_/result/$attemptId'
     | '/_authenticated/dashboard/'
+    | '/admin-dashboard/cms/'
     | '/admin-dashboard/exams/'
     | '/_authenticated/dashboard/current-affairs_/$id'
     | '/_authenticated/dashboard/current-affairs_/bookmarked'
@@ -1217,6 +1253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDashboardPdfsRouteImport
       parentRoute: typeof AdminDashboardRoute
     }
+    '/admin-dashboard/pages': {
+      id: '/admin-dashboard/pages'
+      path: '/pages'
+      fullPath: '/admin-dashboard/pages'
+      preLoaderRoute: typeof AdminDashboardPagesRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
     '/admin-dashboard/notifications': {
       id: '/admin-dashboard/notifications'
       path: '/notifications'
@@ -1280,6 +1323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDashboardExamsIndexRouteImport
       parentRoute: typeof AdminDashboardRoute
     }
+    '/admin-dashboard/cms/': {
+      id: '/admin-dashboard/cms/'
+      path: '/cms'
+      fullPath: '/admin-dashboard/cms/'
+      preLoaderRoute: typeof AdminDashboardCmsIndexRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
     '/_authenticated/dashboard/': {
       id: '/_authenticated/dashboard/'
       path: '/'
@@ -1300,6 +1350,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/typing-test/$slug/test'
       preLoaderRoute: typeof TypingTestSlugChar91testChar93RouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin-dashboard/cms/$key': {
+      id: '/admin-dashboard/cms/$key'
+      path: '/cms/$key'
+      fullPath: '/admin-dashboard/cms/$key'
+      preLoaderRoute: typeof AdminDashboardCmsKeyRouteImport
+      parentRoute: typeof AdminDashboardRoute
     }
     '/_authenticated/test/$testId': {
       id: '/_authenticated/test/$testId'
@@ -1562,6 +1619,7 @@ interface AdminDashboardRouteChildren {
   AdminDashboardInboxRoute: typeof AdminDashboardInboxRoute
   AdminDashboardMessagesRoute: typeof AdminDashboardMessagesRoute
   AdminDashboardNotificationsRoute: typeof AdminDashboardNotificationsRoute
+  AdminDashboardPagesRoute: typeof AdminDashboardPagesRoute
   AdminDashboardPdfsRoute: typeof AdminDashboardPdfsRoute
   AdminDashboardProfileRoute: typeof AdminDashboardProfileRoute
   AdminDashboardQuestionsRoute: typeof AdminDashboardQuestionsRoute
@@ -1576,6 +1634,8 @@ interface AdminDashboardRouteChildren {
   AdminDashboardTypingTestRoute: typeof AdminDashboardTypingTestRoute
   AdminDashboardUsersRoute: typeof AdminDashboardUsersRoute
   AdminDashboardIndexRoute: typeof AdminDashboardIndexRoute
+  AdminDashboardCmsKeyRoute: typeof AdminDashboardCmsKeyRoute
+  AdminDashboardCmsIndexRoute: typeof AdminDashboardCmsIndexRoute
   AdminDashboardExamsIndexRoute: typeof AdminDashboardExamsIndexRoute
   AdminDashboardExamsCategoryIdIndexRoute: typeof AdminDashboardExamsCategoryIdIndexRoute
   AdminDashboardExamsCategoryIdSeriesIdTestIdRoute: typeof AdminDashboardExamsCategoryIdSeriesIdTestIdRoute
@@ -1589,6 +1649,7 @@ const AdminDashboardRouteChildren: AdminDashboardRouteChildren = {
   AdminDashboardInboxRoute: AdminDashboardInboxRoute,
   AdminDashboardMessagesRoute: AdminDashboardMessagesRoute,
   AdminDashboardNotificationsRoute: AdminDashboardNotificationsRoute,
+  AdminDashboardPagesRoute: AdminDashboardPagesRoute,
   AdminDashboardPdfsRoute: AdminDashboardPdfsRoute,
   AdminDashboardProfileRoute: AdminDashboardProfileRoute,
   AdminDashboardQuestionsRoute: AdminDashboardQuestionsRoute,
@@ -1603,6 +1664,8 @@ const AdminDashboardRouteChildren: AdminDashboardRouteChildren = {
   AdminDashboardTypingTestRoute: AdminDashboardTypingTestRoute,
   AdminDashboardUsersRoute: AdminDashboardUsersRoute,
   AdminDashboardIndexRoute: AdminDashboardIndexRoute,
+  AdminDashboardCmsKeyRoute: AdminDashboardCmsKeyRoute,
+  AdminDashboardCmsIndexRoute: AdminDashboardCmsIndexRoute,
   AdminDashboardExamsIndexRoute: AdminDashboardExamsIndexRoute,
   AdminDashboardExamsCategoryIdIndexRoute:
     AdminDashboardExamsCategoryIdIndexRoute,

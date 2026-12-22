@@ -6,10 +6,15 @@
 // public/images/cards — see CREDITS.md there for sources and licences.
 // Each exam category has its own set, and a row never repeats a photo while
 // its set still has an unused one.
+//
+// Admins can replace, re-describe or hide any of these photos in CMS → Home
+// "Card images" (home.cardImages): one slot per photo, in CARD_IMAGE_SLOTS
+// order. The routes pass that list through cardImageSet().
 
 import type { Language } from "@/lib/typing/types";
 
-export type CardImage = { src: string; srcSet: string; alt: string };
+/** `srcSet` only for the built-in photos (an uploaded one has one size). */
+export type CardImage = { src: string; srcSet?: string; alt: string };
 
 type Pool = { prefix: string; alts: string[] };
 
@@ -106,6 +111,41 @@ function image(pool: Pool, i: number): CardImage {
   };
 }
 
+// Every pool in slot order: exam sets, then typing sets.
+const ALL_POOLS: Pool[] = [...Object.values(EXAM_POOLS), ...Object.values(TYPING_POOLS)];
+
+/** Every built-in photo, in the order of the CMS "Card images" list. */
+export const CARD_IMAGE_SLOTS = ALL_POOLS.flatMap((pool) =>
+  pool.alts.map((_, index) => ({ prefix: pool.prefix, index, image: image(pool, index) })),
+);
+
+/** The photos in use (visible), by pool and index. */
+export type CardImageSet = Map<string, CardImage>;
+const slotKey = (prefix: string, index: number) => `${prefix}:${index}`;
+
+/**
+ * The CMS list (visible items, with their slot) as a CardImageSet. A slot
+ * whose image is still the built-in one keeps its responsive sizes; `resolve`
+ * turns a stored path into a URL (uploads live on the API's host).
+ */
+export function cardImageSet(
+  items: { slot: number; image: string; alt: string }[],
+  resolve: (url: string) => string = (u) => u,
+): CardImageSet {
+  const set: CardImageSet = new Map();
+  for (const item of items) {
+    const slot = CARD_IMAGE_SLOTS[item.slot];
+    if (!slot) continue;
+    const src = item.image.trim();
+    const alt = item.alt.trim() || slot.image.alt;
+    set.set(
+      slotKey(slot.prefix, slot.index),
+      !src || src === slot.image.src ? { ...slot.image, alt } : { src: resolve(src), alt },
+    );
+  }
+  return set;
+}
+
 function hash(s: string) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
@@ -117,38 +157,50 @@ function hash(s: string) {
  * (hash of its id), and later items skip photos already used in the row while
  * their pool still has unused ones.
  */
-function assign<T>(items: T[], idOf: (t: T) => string, poolOf: (t: T) => Pool) {
+function assign<T>(items: T[], idOf: (t: T) => string, poolOf: (t: T) => Pool, set?: CardImageSet) {
   const used = new Map<string, Set<number>>();
   const out = new Map<string, CardImage>();
   for (const item of items) {
     const pool = poolOf(item);
+    // The pool's photos in use; all of them if none is (or there is no set).
+    const all = pool.alts.map((_, i) => i);
+    const shown = set ? all.filter((i) => set.has(slotKey(pool.prefix, i))) : all;
+    const choices = shown.length ? shown : all;
     const taken = used.get(pool.prefix) ?? new Set<number>();
-    const n = pool.alts.length;
-    let i = hash(idOf(item)) % n;
-    for (let step = 0; step < n && taken.has(i); step++) i = (i + 1) % n;
+    const n = choices.length;
+    let c = hash(idOf(item)) % n;
+    for (let step = 0; step < n && taken.has(choices[c]); step++) c = (c + 1) % n;
+    const i = choices[c];
     taken.add(i);
     used.set(pool.prefix, taken);
-    out.set(idOf(item), image(pool, i));
+    out.set(idOf(item), set?.get(slotKey(pool.prefix, i)) ?? image(pool, i));
   }
   return out;
 }
 
+/** `set`: the admin's photos (cardImageSet); without it, the built-in ones. */
 export function assignExamImages<T extends { _id: string }>(
   tests: T[],
   groupOf: (t: T) => ExamImageGroup,
+  set?: CardImageSet,
 ) {
   return assign(
     tests,
     (t) => t._id,
     (t) => EXAM_POOLS[groupOf(t)],
+    set,
   );
 }
 
-export function assignTypingImages<T extends { _id: string; language: Language }>(tests: T[]) {
+export function assignTypingImages<T extends { _id: string; language: Language }>(
+  tests: T[],
+  set?: CardImageSet,
+) {
   return assign(
     tests,
     (t) => t._id,
     (t) => TYPING_POOLS[t.language] ?? TYPING_POOLS.en,
+    set,
   );
 }
 
