@@ -30,8 +30,16 @@ const QUERY_KEY = ["my-notifications", "bell"] as const;
 const PREFIX = ["my-notifications"] as const;
 type Ctx = { previous?: MyNotificationsPayload };
 
-/** Bell + dropdown used by the public navbar and the student dashboard header. */
-export function NotificationBell() {
+/**
+ * Bell + dropdown used by the public navbar, the student dashboard header and
+ * the admin panel. `viewAllTo` is where "View all" goes (the admin Inbox in
+ * the admin panel, the student Notifications page everywhere else).
+ */
+export function NotificationBell({
+  viewAllTo = "/dashboard/notifications",
+}: {
+  viewAllTo?: "/dashboard/notifications" | "/admin-dashboard/inbox";
+} = {}) {
   const { user } = useAuth();
   const openLink = useOpenLink();
   const [open, setOpen] = useState(false);
@@ -108,7 +116,7 @@ export function NotificationBell() {
           <span>Notifications</span>
           <div className="flex items-center gap-1">
             <Link
-              to="/dashboard/notifications"
+              to={viewAllTo}
               onClick={() => setOpen(false)}
               className="rounded px-2 text-xs font-medium text-primary hover:underline"
             >

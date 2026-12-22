@@ -20,8 +20,8 @@ export const formatImportantDate = (d: string) =>
 // "26 Jul 2026 · Extended", "December 2026", or "—" when there's nothing.
 // Tolerates legacy/odd values (plain strings, missing fields).
 export function formatImportantDateEntry(value: unknown): string {
-  if (typeof value === "string") return value.trim() || "—";
-  if (!value || typeof value !== "object") return "—";
+  if (typeof value === "string") return value.trim() || "-";
+  if (!value || typeof value !== "object") return "-";
   const { from, to, text } = value as ImportantDateEntry;
   const note = typeof text === "string" ? text.trim() : "";
   let dates = "";
@@ -32,7 +32,7 @@ export function formatImportantDateEntry(value: unknown): string {
         : formatImportantDate(from);
   }
   if (dates && note) return `${dates} · ${note}`;
-  return dates || note || "—";
+  return dates || note || "-";
 }
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];

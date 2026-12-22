@@ -9,13 +9,23 @@ export function ImageField({
   file,
   onFileChange,
   accept = "image/*",
+  resolveUrl = resolveMediaUrl,
+  removed = false,
+  onRemovedChange,
 }: {
   currentUrl?: string;
   file: File | null;
   onFileChange: (f: File | null) => void;
   accept?: string;
+  /** Turns the stored URL into one the browser can load (default: our uploads). */
+  resolveUrl?: (url: string) => string | null | undefined;
+  /** The saved image is marked for removal on save (shown empty, with Undo). */
+  removed?: boolean;
+  /** Pass to offer a Remove button for the saved image. */
+  onRemovedChange?: (removed: boolean) => void;
 }) {
-  const resolvedCurrent = currentUrl ? resolveMediaUrl(currentUrl) : undefined;
+  const resolvedCurrent =
+    currentUrl && !removed ? (resolveUrl(currentUrl) ?? undefined) : undefined;
   const [preview, setPreview] = useState<string | undefined>(resolvedCurrent);
 
   useEffect(() => {
@@ -55,6 +65,16 @@ export function ImageField({
         {file && (
           <Button type="button" variant="ghost" size="sm" onClick={() => onFileChange(null)}>
             <X className="size-4" /> Undo
+          </Button>
+        )}
+        {onRemovedChange && currentUrl && !file && !removed && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => onRemovedChange(true)}>
+            <X className="size-4" /> Remove
+          </Button>
+        )}
+        {onRemovedChange && removed && !file && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => onRemovedChange(false)}>
+            Undo remove
           </Button>
         )}
       </div>

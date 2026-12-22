@@ -18,14 +18,14 @@ describe("requireLogin", () => {
   it("redirects a guest to login, coming back to the page they asked for", () => {
     let thrown: unknown;
     try {
-      requireLogin("/typing/ssc-cgl/test");
+      requireLogin("/typing-test/ssc-cgl/test");
     } catch (e) {
       thrown = e;
     }
     expect(isRedirect(thrown)).toBe(true);
     const { options } = thrown as { options: { to: string; search: unknown } };
     expect(options.to).toBe("/auth");
-    expect(options.search).toEqual({ mode: "login", redirect: "/typing/ssc-cgl/test" });
+    expect(options.search).toEqual({ mode: "login", redirect: "/typing-test/ssc-cgl/test" });
   });
 
   it("redirects when the token is present but the user is missing", () => {

@@ -46,7 +46,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { DataCard, SearchInput } from "@/components/admin/DataCard";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { StatusBadge, type Tone } from "@/components/admin/StatusBadge";
 import { LoadingRows } from "@/components/admin/LoadingRows";
 import { AdminPager } from "@/components/admin/AdminPager";
@@ -359,7 +359,11 @@ function NotificationsPage() {
             ) : undefined
           }
         >
-          {!sentQuery.isLoading && rows.length === 0 ? (
+          {sentQuery.isError ? (
+            <div className="p-6">
+              <ErrorState what="sent notifications" onRetry={() => sentQuery.refetch()} />
+            </div>
+          ) : !sentQuery.isLoading && rows.length === 0 ? (
             <div className="p-6">
               <EmptyState
                 icon={BellRing}
@@ -418,7 +422,7 @@ function NotificationsPage() {
                           })}
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-right tabular-nums text-muted-foreground">
-                          {n.audience === "all" ? `Read by ${n.readCount ?? 0}` : "—"}
+                          {n.audience === "all" ? `Read by ${n.readCount ?? 0}` : "-"}
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>

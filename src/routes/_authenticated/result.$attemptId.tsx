@@ -91,7 +91,7 @@ function ResultPage() {
   const reportMut = useMutation({
     mutationFn: () => reportService.reportQuestion({ questionId: reportingId!, reason }),
     onSuccess: () => {
-      toast.success("Thanks — we'll take a look at this question.");
+      toast.success("Thanks - we'll take a look at this question.");
       setReportingId(null);
       setReason("");
     },
@@ -211,10 +211,10 @@ function ResultPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:w-[420px] lg:grid-cols-2">
-              <HeroStat icon={Award} label="Rank" value={myRank ? `${myRank.rank}/${rankCount}` : "—"} sub={myRank ? "Ranked attempt" : "Not in top 100"} />
-              <HeroStat icon={Percent} label="Percentile" value={percentile !== null ? `${percentile}%` : "—"} sub={percentile !== null ? `Better than ${percentile}%` : "Unavailable"} />
+              <HeroStat icon={Award} label="Rank" value={myRank ? `${myRank.rank}/${rankCount}` : "-"} sub={myRank ? "Ranked attempt" : "Not in top 100"} />
+              <HeroStat icon={Percent} label="Percentile" value={percentile !== null ? `${percentile}%` : "-"} sub={percentile !== null ? `Better than ${percentile}%` : "Unavailable"} />
               <HeroStat icon={Target} label="Accuracy" value={`${accuracy}%`} sub={accuracy >= 70 ? "Good accuracy" : "Keep practising"} />
-              <HeroStat icon={Clock} label="Time taken" value={timeTakenMs !== null ? formatDuration(timeTakenMs) : "—"} sub={`${result.test?.duration ?? "—"}m allotted`} />
+              <HeroStat icon={Clock} label="Time taken" value={timeTakenMs !== null ? formatDuration(timeTakenMs) : "-"} sub={`${result.test?.duration ?? "-"}m allotted`} />
             </div>
           </div>
         </section>

@@ -1,5 +1,9 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { ErrorState } from "@/components/admin/EmptyState";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +13,9 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { unwrapItem } from "@/lib/api-unwrap";
 import * as settingService from "@/services/settingService";
+import * as mediaService from "@/services/mediaService";
+import { Upload } from "lucide-react";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export const Route = createFileRoute("/admin-dashboard/settings")({
   component: SettingsPage,
@@ -49,12 +56,31 @@ const emptyForm: FormState = {
 };
 
 function SettingsPage() {
+  useBreadcrumbs([{ label: "Settings" }]);
   const qc = useQueryClient();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [loading, setLoading] = useState(true);
+  // A failed load must not leave an empty form that Save would write back
+  // over the real values.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  // Uploads the picked image and puts its URL in the Logo field (the Media
+  // page is no longer in the menu, so the logo is uploaded from here).
+  const logoMut = useMutation({
+    mutationFn: (file: File) => mediaService.uploadMedia(file),
+    onSuccess: (res) => {
+      const url = unwrapItem<{ url?: string }>(res)?.url;
+      if (!url) return toast.error("Upload finished but no image URL came back");
+      setForm((f) => ({ ...f, logo: url }));
+      toast.success("Logo uploaded - click Save Settings to use it");
+    },
+    onError: (err: any) => toast.error(err?.response?.data?.message ?? "Logo upload failed"),
+  });
 
   const load = () => {
     setLoading(true);
+    setLoadFailed(false);
     settingService
       .getSettings()
       .then((res) => {
@@ -69,7 +95,10 @@ function SettingsPage() {
           });
         }
       })
-      .catch(() => toast.error("Could not load settings"))
+      .catch(() => {
+        setLoadFailed(true);
+        toast.error("Could not load settings");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -85,6 +114,15 @@ function SettingsPage() {
     },
     onError: (err: any) => toast.error(err?.response?.data?.message ?? "Could not save settings"),
   });
+
+  if (loadFailed) {
+    return (
+      <div className="max-w-xl">
+        <PageHeader title="Settings" />
+        <ErrorState what="settings" onRetry={load} />
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -102,17 +140,43 @@ function SettingsPage() {
 
   return (
     <div className="max-w-xl">
-      <h2 className="text-lg font-semibold mb-4 text-gradient-primary">Settings</h2>
-      <div className="space-y-4">
+      <PageHeader title="Settings" />
+      <Card className="space-y-4 p-6 shadow-sm">
         {/*
           Hidden: the name "Testopy" is built into the pages and their search
           titles, so changing it here would only rename part of the site.
         <div><Label>Site Name</Label><Input value={form.siteName} onChange={(e) => setForm({ ...form, siteName: e.target.value })} disabled={loading} /></div>
         */}
         <div>
-          <Label>Logo URL</Label>
-          <Input value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} disabled={loading} placeholder="Leave empty to use the built-in logo" />
-          <p className="text-xs text-muted-foreground mt-1">Replaces the logo across the site. Upload the image in Media and paste its URL here.</p>
+          <div className="flex items-center gap-1">
+            <Label>Logo URL</Label>
+            <UploadInfo spec="siteLogo" />
+          </div>
+          <div className="mt-1 flex items-center gap-2">
+            {form.logo && (
+              <img
+                src={form.logo.includes("/uploads/") ? mediaService.resolveMediaUrl(form.logo) : form.logo}
+                alt=""
+                className="h-10 w-auto max-w-[120px] shrink-0 rounded-md border border-border bg-white object-contain p-1"
+              />
+            )}
+            <Input value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} disabled={loading} placeholder="Leave empty to use the built-in logo" />
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) logoMut.mutate(f);
+              }}
+            />
+            <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} disabled={loading || logoMut.isPending}>
+              <Upload className="mr-1.5 h-4 w-4" /> {logoMut.isPending ? "Uploading…" : "Upload"}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">Replaces the logo across the site. Upload an image or paste an image URL.</p>
         </div>
         <div><Label>Contact Email</Label><Input type="email" value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} disabled={loading} /></div>
 
@@ -147,7 +211,7 @@ function SettingsPage() {
           <Button onClick={() => saveMut.mutate()} disabled={loading || saveMut.isPending}>{saveMut.isPending ? "Saving…" : "Save Settings"}</Button>
           <Button variant="outline" onClick={load} disabled={loading}>Reset</Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

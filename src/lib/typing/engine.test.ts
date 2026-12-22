@@ -31,7 +31,7 @@ const run = (
     EMPTY_STATE,
   ).text;
 
-describe("applyKey — Inscript", () => {
+describe("applyKey - Inscript", () => {
   it("types Hindi and Bengali in logical order", () => {
     expect(run("inscript", "hi", [k("KeyK"), k("KeyE")])).toBe("का");
     expect(run("inscript", "bn", [k("KeyK"), k("KeyE")])).toBe("কা");
@@ -60,7 +60,7 @@ describe("applyKey — Inscript", () => {
   });
 });
 
-describe("applyKey — Remington", () => {
+describe("applyKey - Remington", () => {
   const word = [k("KeyH", { shift: true }), k("KeyK"), k("KeyK"), k("KeyJ"), k("KeyR")];
 
   it("converts the whole key list", () => {
@@ -72,7 +72,7 @@ describe("applyKey — Remington", () => {
   });
 });
 
-describe("applyKey — not handled", () => {
+describe("applyKey - not handled", () => {
   it("leaves shortcuts, Tab and arrows to the browser", () => {
     expect(applyKey(EMPTY_STATE, "inscript", "hi", k("KeyA", { ctrl: true }), true)).toBeNull();
     expect(applyKey(EMPTY_STATE, "inscript", "hi", k("Tab", { key: "Tab" }), true)).toBeNull();

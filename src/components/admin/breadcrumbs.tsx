@@ -25,15 +25,22 @@ export function useBreadcrumbs(crumbs: Crumb[]) {
   const key = crumbs.map((c) => `${c.label}|${c.href ?? ""}`).join("/");
   useEffect(() => {
     ctx?.setCrumbs(crumbs);
+    // Clear on leave, so a page that sets none doesn't show the last page's.
+    return () => ctx?.setCrumbs([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }
 
-export function AdminBreadcrumbs() {
+/**
+ * Trail shown above the page content. Top-level pages (one crumb, which only
+ * repeats the page title) show none, like the student dashboard; drill-down
+ * pages such as Exams → SSC → CGL show the path back.
+ */
+export function AdminBreadcrumbs({ className }: { className?: string }) {
   const crumbs = useContext(Ctx)?.crumbs ?? [];
-  if (crumbs.length === 0) return null;
+  if (crumbs.length < 2) return null;
   return (
-    <Breadcrumb>
+    <Breadcrumb className={className}>
       <BreadcrumbList className="flex-nowrap">
         {crumbs.map((c, i) => {
           const last = i === crumbs.length - 1;

@@ -25,7 +25,7 @@ import {
   pageHead,
   prefetchPageData,
 } from "@/lib/page-meta";
-import type { ApiError } from "@/lib/pdfs";
+import type { ApiError } from "@/lib/study-material";
 import * as examAlertService from "@/services/examAlertService";
 
 // One exam alert's public page: /exam-info/<title-in-url-form>-<id>

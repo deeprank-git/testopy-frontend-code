@@ -1,4 +1,8 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { ErrorState } from "@/components/admin/EmptyState";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -6,10 +10,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileAvatar } from "@/components/site/profile/AvatarPicker";
+import { ChangePasswordForm } from "@/components/site/profile/ChangePasswordForm";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { unwrapItem } from "@/lib/api-unwrap";
 import * as userService from "@/services/userService";
 import { getToken, getUser, setAuth } from "@/lib/auth-store";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export const Route = createFileRoute("/admin-dashboard/profile")({
   component: AdminProfilePage,
@@ -41,13 +55,21 @@ const emptyForm: FormState = {
 };
 
 function AdminProfilePage() {
+  useBreadcrumbs([{ label: "Profile" }]);
   const [form, setForm] = useState<FormState>(emptyForm);
+  // Picture changes wait for Save Changes: at most one of these is set.
   const [pictureFile, setPictureFile] = useState<File | null>(null);
+  const [pendingAvatar, setPendingAvatar] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  // A failed load must not leave an empty form that Save would write back
+  // over the real values.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [pwdOpen, setPwdOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = () => {
     setLoading(true);
+    setLoadFailed(false);
     userService
       .getMe()
       .then((res) => {
@@ -69,7 +91,10 @@ function AdminProfilePage() {
           }));
         }
       })
-      .catch(() => toast.error("Could not load profile"))
+      .catch(() => {
+        setLoadFailed(true);
+        toast.error("Could not load profile");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -78,7 +103,10 @@ function AdminProfilePage() {
   const onFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (file) setPictureFile(file);
+    if (file) {
+      setPictureFile(file);
+      setPendingAvatar(null);
+    }
   };
 
   const saveMut = useMutation({
@@ -92,6 +120,7 @@ function AdminProfilePage() {
         city: form.city,
         country: form.country,
         profilePicture: pictureFile ?? undefined,
+        avatar: pendingAvatar ?? undefined,
       }),
     onSuccess: (res) => {
       const updated = unwrapItem<any>(res);
@@ -102,6 +131,7 @@ function AdminProfilePage() {
           profilePicture: updated.profilePicture ?? f.profilePicture,
         }));
         setPictureFile(null);
+        setPendingAvatar(null);
         const token = getToken();
         const current = getUser();
         if (token && current) {
@@ -121,6 +151,15 @@ function AdminProfilePage() {
     onError: (err: any) => toast.error(err?.response?.data?.message ?? "Could not update profile"),
   });
 
+  if (loadFailed) {
+    return (
+      <div className="max-w-2xl">
+        <PageHeader title="Profile Settings" description="Manage your personal admin account details." />
+        <ErrorState what="profile" onRetry={load} />
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="max-w-2xl space-y-4">
@@ -137,98 +176,126 @@ function AdminProfilePage() {
 
   return (
     <div className="max-w-2xl">
-      <h2 className="text-lg font-semibold mb-1 text-gradient-primary">Profile Settings</h2>
-      <p className="text-sm text-muted-foreground mb-4">
-        Manage your personal admin account details.
-      </p>
-
-      <div className="flex items-center gap-4 mb-6">
-        <ProfileAvatar
-          size="md"
-          user={form}
-          pendingPhoto={pictureFile}
-          onPhotoSelected={setPictureFile}
-          onSaved={(updated) => {
-            setPictureFile(null);
-            setForm((f) => ({ ...f, ...(updated as Partial<FormState>) }));
-          }}
-        />
-        <div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={onFileSelected}
+      <PageHeader
+        title="Profile Settings"
+        description="Manage your personal admin account details."
+      />
+      <Card className="p-6 shadow-sm">
+        <div className="flex items-center gap-4 mb-6">
+          <ProfileAvatar
+            size="md"
+            user={form}
+            pendingPhoto={pictureFile}
+            onPhotoSelected={(file) => {
+              setPictureFile(file);
+              setPendingAvatar(null);
+            }}
+            pendingAvatar={pendingAvatar}
+            onAvatarSelected={(id) => {
+              setPendingAvatar(id);
+              setPictureFile(null);
+            }}
           />
-          <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
-            Change Picture
-          </Button>
+          <div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={onFileSelected}
+            />
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                Change Picture
+              </Button>
+              <UploadInfo spec="profilePhoto" />
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label>Name</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Name</Label>
+              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </div>
+            <div>
+              <Label>Email</Label>
+              <Input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Username</Label>
+              <Input
+                value={form.username}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                placeholder="e.g. admin_jane"
+              />
+            </div>
+            <div>
+              <Label>Mobile Number</Label>
+              <Input
+                value={form.mobile}
+                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                placeholder="e.g. +91 98765 43210"
+              />
+            </div>
           </div>
           <div>
-            <Label>Email</Label>
+            <Label>Address</Label>
             <Input
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
             />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>City</Label>
+              <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+            </div>
+            <div>
+              <Label>Country</Label>
+              <Input
+                value={form.country}
+                onChange={(e) => setForm({ ...form, country: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="flex gap-2 pt-2">
+            <Button onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
+              {saveMut.isPending ? "Saving…" : "Save Changes"}
+            </Button>
+            <Button variant="outline" onClick={load}>
+              Reset
+            </Button>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label>Username</Label>
-            <Input
-              value={form.username}
-              onChange={(e) => setForm({ ...form, username: e.target.value })}
-              placeholder="e.g. admin_jane"
-            />
-          </div>
-          <div>
-            <Label>Mobile Number</Label>
-            <Input
-              value={form.mobile}
-              onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-              placeholder="e.g. +91 98765 43210"
-            />
-          </div>
-        </div>
+      </Card>
+
+      <Card className="mt-6 flex flex-col gap-3 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Label>Address</Label>
-          <Input
-            value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })}
-          />
+          <h3 className="font-display font-semibold">Password</h3>
+          <p className="text-sm text-muted-foreground">Update your password regularly for security.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label>City</Label>
-            <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-          </div>
-          <div>
-            <Label>Country</Label>
-            <Input
-              value={form.country}
-              onChange={(e) => setForm({ ...form, country: e.target.value })}
-            />
-          </div>
-        </div>
-        <div className="flex gap-2 pt-2">
-          <Button onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
-            {saveMut.isPending ? "Saving…" : "Save Changes"}
-          </Button>
-          <Button variant="outline" onClick={load}>
-            Reset
-          </Button>
-        </div>
-      </div>
+        <Button variant="outline" onClick={() => setPwdOpen(true)}>
+          <KeyRound className="mr-2 h-4 w-4" /> Change Password
+        </Button>
+      </Card>
+
+      <Dialog open={pwdOpen} onOpenChange={setPwdOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change Password</DialogTitle>
+            <DialogDescription>Enter your current password and choose a new one.</DialogDescription>
+          </DialogHeader>
+          <ChangePasswordForm onClose={() => setPwdOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

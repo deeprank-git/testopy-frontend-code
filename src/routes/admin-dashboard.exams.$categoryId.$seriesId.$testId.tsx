@@ -41,7 +41,7 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { DataCard, SearchInput } from "@/components/admin/DataCard";
 import { FilterChips } from "@/components/admin/FilterChips";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { PublishBadge, StatusBadge, type Tone } from "@/components/admin/StatusBadge";
 import { LoadingRows } from "@/components/admin/LoadingRows";
@@ -195,6 +195,9 @@ function TestPage() {
       />
     );
   }
+  if (testQuery.isError) {
+    return <ErrorState what="this test" onRetry={() => testQuery.refetch()} />;
+  }
 
   const currentSection = tab !== ALL ? tab : (sections[0]?._id ?? "");
   const openCreate = (copyFrom?: AdminQuestion) =>
@@ -334,7 +337,11 @@ function TestPage() {
           ) : undefined
         }
       >
-        {!questionsQuery.isLoading && rows.length === 0 ? (
+        {questionsQuery.isError ? (
+          <div className="p-6">
+            <ErrorState what="questions" onRetry={() => questionsQuery.refetch()} />
+          </div>
+        ) : !questionsQuery.isLoading && rows.length === 0 ? (
           <div className="p-6">
             {search ? (
               <EmptyState icon={ListChecks} title={`No questions match "${search}"`} />
@@ -404,7 +411,7 @@ function TestPage() {
                       </TableCell>
                       {showSectionColumn && (
                         <TableCell className="whitespace-nowrap text-muted-foreground">
-                          {sectionNames.get(q.section) ?? "—"}
+                          {sectionNames.get(q.section) ?? "-"}
                         </TableCell>
                       )}
                       <TableCell className="text-center">

@@ -430,7 +430,7 @@ export function TestWizardDialog({
           <DialogHeader>
             <DialogTitle>{isEdit ? "Edit Test" : "New Test"}</DialogTitle>
             <p className="text-xs text-muted-foreground">
-              Step {step} of 2 — {step === 1 ? "Test Details" : "Questions"}
+              Step {step} of 2 - {step === 1 ? "Test Details" : "Questions"}
             </p>
           </DialogHeader>
 
@@ -634,7 +634,7 @@ export function TestWizardDialog({
                         {isEdit && (
                           <>
                             {" "}(test currently has {editingTest.totalQuestions ?? 0} questions /{" "}
-                            {editingTest.totalMarks ?? 0} marks from its question bank — these don't
+                            {editingTest.totalMarks ?? 0} marks from its question bank - these don't
                             need to match; sections just describe the intended structure)
                           </>
                         )}
@@ -653,8 +653,8 @@ export function TestWizardDialog({
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <p className="text-sm text-muted-foreground">
                   {isEdit
-                    ? `${liveQuestions.length} question(s) — changes apply immediately`
-                    : `${pendingQuestions.length} question(s) — will be saved with the test`}
+                    ? `${liveQuestions.length} question(s) - changes apply immediately`
+                    : `${pendingQuestions.length} question(s) - will be saved with the test`}
                 </p>
                 {!panelOpen && (
                   <div className="flex items-center gap-2">
@@ -709,7 +709,7 @@ export function TestWizardDialog({
                         {liveQuestions.map((q) => (
                           <TableRow key={q._id}>
                             <TableCell className="max-w-xs truncate text-sm">{q.questionText}</TableCell>
-                            <TableCell className="text-sm">{OPTION_LETTERS[q.correctAnswer] ?? "—"}</TableCell>
+                            <TableCell className="text-sm">{OPTION_LETTERS[q.correctAnswer] ?? "-"}</TableCell>
                             <TableCell className="text-sm">{q.marks}</TableCell>
                             <TableCell className="text-right space-x-2">
                               <Button size="sm" variant="outline" onClick={() => openEditLiveQ(q)}>Edit</Button>
@@ -734,7 +734,7 @@ export function TestWizardDialog({
                       {pendingQuestions.map((q, i) => (
                         <TableRow key={i}>
                           <TableCell className="max-w-xs truncate text-sm">{q.questionText}</TableCell>
-                          <TableCell className="text-sm">{OPTION_LETTERS[q.correctAnswer] ?? "—"}</TableCell>
+                          <TableCell className="text-sm">{OPTION_LETTERS[q.correctAnswer] ?? "-"}</TableCell>
                           <TableCell className="text-sm">{q.marks}</TableCell>
                           <TableCell className="text-right space-x-2">
                             <Button size="sm" variant="outline" onClick={() => openEditPendingQ(i)}>Edit</Button>

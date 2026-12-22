@@ -3,24 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Dialog,
   DialogContent,
@@ -28,36 +12,46 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DataCard, SearchInput } from "@/components/admin/DataCard";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
+import { FilterChips } from "@/components/admin/FilterChips";
+import { LoadingRows, TableMessageRow } from "@/components/admin/LoadingRows";
+import { AdminPager } from "@/components/admin/AdminPager";
+import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { StatusBadge, type Tone } from "@/components/admin/StatusBadge";
+import { usePaginatedSearch } from "@/hooks/use-paginated-search";
 import { unwrapList } from "@/lib/api-unwrap";
+import { apiError } from "@/lib/admin/ui-helpers";
+import { cn } from "@/lib/utils";
 import * as contactService from "@/services/contactService";
 import type { ContactMessage, ContactStatus } from "@/services/contactService";
-import { LoadingRows } from "@/components/admin/LoadingRows";
-import { AdminPager } from "@/components/admin/AdminPager";
-import { usePaginatedSearch } from "@/hooks/use-paginated-search";
-
-type ApiError = { response?: { data?: { message?: string } } };
 
 export const Route = createFileRoute("/admin-dashboard/messages")({
   component: MessagesPage,
 });
 
-const STATUS_TINT: Record<ContactStatus, string> = {
-  new: "bg-warning/15 text-warning-foreground border-warning/30",
-  read: "",
-  resolved: "bg-success/15 text-success-foreground border-transparent",
+type StatusFilter = "all" | ContactStatus;
+const STATUSES: ContactStatus[] = ["new", "read", "resolved"];
+const STATUS_META: Record<ContactStatus, { label: string; tone: Tone }> = {
+  new: { label: "New", tone: "warning" },
+  read: { label: "Read", tone: "neutral" },
+  resolved: { label: "Resolved", tone: "success" },
 };
 
 function MessagesPage() {
+  useBreadcrumbs([{ label: "Messages" }]);
   const qc = useQueryClient();
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const { data, isLoading } = useQuery({
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+
+  const messagesQuery = useQuery({
     queryKey: ["ad-contact-messages", statusFilter],
     queryFn: () =>
       contactService.adminGetContactMessages(
-        statusFilter === "all" ? undefined : { status: statusFilter as ContactStatus },
+        statusFilter === "all" ? undefined : { status: statusFilter },
       ),
   });
-  const messages = unwrapList<ContactMessage>(data);
+  const messages = unwrapList<ContactMessage>(messagesQuery.data);
   const searchable = messages.map((m) => ({
     ...m,
     _searchText: `${m.name} ${m.email} ${m.phone} ${m.subject ?? ""} ${m.message}`,
@@ -68,25 +62,30 @@ function MessagesPage() {
   );
 
   const [viewing, setViewing] = useState<ContactMessage | null>(null);
-  const refresh = () => qc.invalidateQueries({ queryKey: ["ad-contact-messages"] });
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // The sidebar badge and Dashboard count new messages.
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["ad-contact-messages"] });
+    qc.invalidateQueries({ queryKey: ["admin", "analytics-overview"] });
+  };
 
   const statusMut = useMutation({
     mutationFn: ({ id, status }: { id: string; status: ContactStatus }) =>
       contactService.adminUpdateContactMessage(id, status),
     onSuccess: refresh,
-    onError: (err: ApiError) =>
-      toast.error(err?.response?.data?.message ?? "Could not update message"),
+    onError: (err) => toast.error(apiError(err, "Could not update message")),
   });
 
   const deleteMut = useMutation({
     mutationFn: (id: string) => contactService.adminDeleteContactMessage(id),
     onSuccess: () => {
       toast.success("Message deleted");
+      setConfirmDelete(false);
       setViewing(null);
       refresh();
     },
-    onError: (err: ApiError) =>
-      toast.error(err?.response?.data?.message ?? "Could not delete message"),
+    onError: (err) => toast.error(apiError(err, "Could not delete message")),
   });
 
   // Opening a new message marks it read.
@@ -97,78 +96,94 @@ function MessagesPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-        <h2 className="text-lg font-semibold text-gradient-primary">Contact Messages</h2>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="new">New</SelectItem>
-            <SelectItem value="read">Read</SelectItem>
-            <SelectItem value="resolved">Resolved</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="mb-2">
-        <Input
-          placeholder="Search messages…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
-        />
-      </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>From</TableHead>
-            <TableHead>Phone</TableHead>
-            <TableHead>Message</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Received</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading && <LoadingRows colSpan={6} />}
-          {!isLoading &&
-            paginated.map((m) => (
-              <TableRow key={m._id}>
-                <TableCell>
-                  {m.name}
-                  <div className="text-xs text-muted-foreground">{m.email}</div>
-                </TableCell>
-                <TableCell>{m.phone || "—"}</TableCell>
-                <TableCell className="max-w-xs">
-                  {m.subject && (
-                    <div className="truncate text-xs font-medium text-primary">{m.subject}</div>
-                  )}
-                  <div className="truncate">{m.message}</div>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={STATUS_TINT[m.status]}>
-                    {m.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>{new Date(m.createdAt).toLocaleDateString()}</TableCell>
-                <TableCell className="text-right">
-                  <Button size="sm" variant="outline" onClick={() => open(m)}>
-                    View
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          {!isLoading && messages.length === 0 && (
+      <PageHeader title="Contact Messages" description="Messages sent from the Contact Us page." />
+
+      <DataCard
+        toolbar={
+          <>
+            <FilterChips<StatusFilter>
+              value={statusFilter}
+              onChange={(v) => {
+                setStatusFilter(v);
+                setPage(1);
+              }}
+              options={[
+                { value: "all", label: "All" },
+                ...STATUSES.map((s) => ({ value: s, label: STATUS_META[s].label })),
+              ]}
+            />
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Search messages…"
+              className="sm:w-72"
+            />
+          </>
+        }
+        footer={
+          totalPages > 1 ? (
+            <AdminPager page={page} totalPages={totalPages} onPageChange={setPage} />
+          ) : undefined
+        }
+      >
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-6">
-                No messages yet.
-              </TableCell>
+              <TableHead>From</TableHead>
+              <TableHead>Phone</TableHead>
+              <TableHead>Message</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Received</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
-          )}
-        </TableBody>
-      </Table>
-      <AdminPager page={page} totalPages={totalPages} onPageChange={setPage} />
+          </TableHeader>
+          <TableBody>
+            {messagesQuery.isLoading && <LoadingRows colSpan={6} />}
+            {!messagesQuery.isLoading &&
+              !messagesQuery.isError &&
+              paginated.map((m) => {
+                const meta = STATUS_META[m.status] ?? STATUS_META.new;
+                return (
+                  <TableRow key={m._id}>
+                    <TableCell>
+                      <div className={cn(m.status === "new" ? "font-semibold" : "font-medium")}>
+                        {m.name}
+                      </div>
+                      <div className="text-xs text-muted-foreground">{m.email}</div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{m.phone || "-"}</TableCell>
+                    <TableCell className="max-w-xs">
+                      {m.subject && (
+                        <div className="truncate text-xs font-medium text-primary">{m.subject}</div>
+                      )}
+                      <div className="truncate">{m.message}</div>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                      {new Date(m.createdAt).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button size="sm" variant="outline" onClick={() => open(m)}>
+                        View
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            {!messagesQuery.isLoading && (messagesQuery.isError || paginated.length === 0) && (
+              <TableMessageRow
+                colSpan={6}
+                isError={messagesQuery.isError}
+                onRetry={() => messagesQuery.refetch()}
+                search={search}
+                noun="messages"
+              />
+            )}
+          </TableBody>
+        </Table>
+      </DataCard>
 
       <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
         <DialogContent>
@@ -207,7 +222,7 @@ function MessagesPage() {
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">Message</Label>
-                <p className="whitespace-pre-wrap wrap-break-word max-h-72 overflow-y-auto">
+                <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/50 p-3 wrap-break-word">
                   {viewing.message}
                 </p>
               </div>
@@ -216,9 +231,7 @@ function MessagesPage() {
           <DialogFooter className="gap-2">
             <Button
               variant="destructive"
-              onClick={() =>
-                viewing && confirm("Delete this message?") && deleteMut.mutate(viewing._id)
-              }
+              onClick={() => setConfirmDelete(true)}
               disabled={deleteMut.isPending}
             >
               Delete
@@ -236,6 +249,14 @@ function MessagesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDeleteDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        onConfirm={() => viewing && deleteMut.mutate(viewing._id)}
+        isPending={deleteMut.isPending}
+        itemLabel="this message"
+      />
     </div>
   );
 }

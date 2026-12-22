@@ -6,7 +6,7 @@ import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
 import * as typingService from "@/services/typingService";
-import * as pdfService from "@/services/pdfService";
+import * as studyMaterialService from "@/services/studyMaterialService";
 import { getSiteStats } from "@/services/statsService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { isPublishedVisible } from "@/lib/publish";
@@ -26,11 +26,11 @@ import {
   type ExamCategoryTab,
   type HomeTestCardData,
 } from "@/components/site/home/HomeCards";
-import { PdfCard } from "@/components/site/pdfs/PdfCard";
+import { StudyMaterialCard } from "@/components/site/study-material/StudyMaterialCard";
 import { summariseTestsByExam } from "@/lib/exam-tests";
 import { assignExamImages, assignTypingImages, examImageGroup } from "@/lib/card-images";
 import { FileText, Keyboard, Newspaper, NotebookPen, ScrollText } from "lucide-react";
-import type { PdfListResponse } from "@/lib/pdfs";
+import type { PdfListResponse } from "@/lib/study-material";
 import { toast } from "sonner";
 import {
   ORGANIZATION_JSON_LD,
@@ -40,6 +40,8 @@ import {
   prefetchPageData,
   withCanonical,
 } from "@/lib/page-meta";
+import { loadSiteSeo, seoMeta } from "@/lib/site-seo";
+import { seriesLogo } from "@/lib/series-logo";
 
 const HOME_ARTICLES = 3;
 
@@ -70,7 +72,7 @@ const HOME_QUERIES = {
   }),
   pdfs: queryOptions({
     queryKey: ["home-pdfs"],
-    queryFn: () => pdfService.listPdfs({}),
+    queryFn: () => studyMaterialService.listPdfs({}),
     staleTime: DETAIL_STALE_MS,
   }),
   // Same key as useSiteStats(), so other pages reuse it.
@@ -112,23 +114,25 @@ export const Route = createFileRoute("/")({
       throw redirect({ to: "/dashboard" });
     }
   },
-  loader: ({ context: { queryClient } }) =>
-    prefetchPageData(queryClient, Object.values(HOME_QUERIES)),
-  head: () =>
+  // Returns the site title and description from the admin SEO page.
+  loader: async ({ context: { queryClient } }) => {
+    const [seo] = await Promise.all([
+      loadSiteSeo(queryClient),
+      prefetchPageData(queryClient, Object.values(HOME_QUERIES)),
+    ]);
+    return seo;
+  },
+  head: ({ loaderData }) =>
     withCanonical("/", {
-      meta: [
-        { title: "Testopy — Your Journey to a Government Job Starts Here" },
-        {
-          name: "description",
-          content:
-            "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
+      meta: seoMeta(loaderData, {
+        title: "Testopy - Your Journey to a Government Job Starts Here",
+        description:
+          "Free mock tests, previous year papers, current affairs and exam alerts for SSC, Banking, Railways, UPSC and more.",
+        og: {
+          title: "Testopy - Prepare. Practice. Succeed.",
+          description: "Prepare with mock tests, previous year papers, current affairs and analytics.",
         },
-        { property: "og:title", content: "Testopy — Prepare. Practice. Succeed." },
-        {
-          property: "og:description",
-          content: "Prepare with mock tests, previous year papers, current affairs and analytics.",
-        },
-      ],
+      }),
       scripts: jsonLdScripts([ORGANIZATION_JSON_LD, WEBSITE_JSON_LD]),
     }),
   component: HomePage,
@@ -186,7 +190,7 @@ function HomePage() {
         exam: {
           _id: s._id,
           name: s.name,
-          image: s.image,
+          image: seriesLogo(s),
           categoryName: categoryNameById.get(seriesCategoryId(s) ?? ""),
         },
       };
@@ -216,7 +220,7 @@ function HomePage() {
       .map(({ s, t }) => ({
         _id: s._id,
         name: s.name,
-        image: s.image,
+        image: seriesLogo(s),
         description: s.description,
         summary: t,
       }));
@@ -298,7 +302,7 @@ function HomePage() {
           title="Latest Typing Tests"
           description="Practise for skill tests in English, Hindi and Bengali."
           explore={{
-            to: "/typing",
+            to: "/typing-test",
             title: "Explore all typing tests",
             subtitle: "English, Hindi and Bengali passages",
             icon: Keyboard,
@@ -316,14 +320,14 @@ function HomePage() {
         title="Study Material"
         description="Question papers, notes and practice sets to download."
         explore={{
-          to: "/pdfs",
+          to: "/study-material",
           title: "Explore all study material",
           subtitle: "Question papers, notes and study material",
           icon: FileText,
         }}
       >
         {latestPdfs.length > 0 ? (
-          latestPdfs.map((pdf) => <PdfCard key={pdf._id} pdf={pdf} />)
+          latestPdfs.map((pdf) => <StudyMaterialCard key={pdf._id} pdf={pdf} />)
         ) : (
           <StudyMaterialSampleCard />
         )}

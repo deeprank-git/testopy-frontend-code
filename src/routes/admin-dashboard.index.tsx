@@ -6,6 +6,7 @@ import {
   BookOpen,
   ClipboardCheck,
   Flag,
+  Mail,
   Layers,
   ListChecks,
   Newspaper,
@@ -31,8 +32,8 @@ import { cn } from "@/lib/utils";
 import * as analyticsService from "@/services/analyticsService";
 import type { TrendRange } from "@/services/analyticsService";
 import { FilterChips } from "@/components/admin/FilterChips";
-import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
+import { ErrorState } from "@/components/admin/EmptyState";
 
 export const Route = createFileRoute("/admin-dashboard/")({
   component: AdminDashboardHome,
@@ -56,7 +57,7 @@ type Overview = {
     last7Days?: number;
     avgScorePercentage?: number;
   };
-  moderation?: { pendingReports?: number };
+  moderation?: { pendingReports?: number; newMessages?: number };
 };
 
 // Static class names so Tailwind picks them up (no `bg-${tone}` interpolation).
@@ -84,27 +85,32 @@ function Stat({
   tone?: keyof typeof TONES;
   to?: string;
 }) {
+  // Same tile as the student dashboard's KPIs: icon on top, big number, label.
   const body = (
-    <div className="flex items-center gap-3">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg", TONES[tone])}>
-        <Icon className="size-4" />
+    <>
+      <span className={cn("grid h-9 w-9 place-items-center rounded-xl", TONES[tone])}>
+        <Icon className="h-4 w-4" />
       </span>
-      <div className="min-w-0">
-        <div className="text-xs text-muted-foreground">{label}</div>
-        <div className="font-display text-xl font-bold leading-tight tabular-nums">{value}</div>
-        {sub && <div className="truncate text-[11px] text-muted-foreground">{sub}</div>}
+      <div className="mt-4 font-display text-2xl font-extrabold tracking-tight tabular-nums md:text-3xl">
+        {value}
       </div>
-    </div>
+      <div className="mt-0.5 text-xs text-muted-foreground">{label}</div>
+      {sub && <div className="truncate text-[11px] text-muted-foreground/80">{sub}</div>}
+    </>
   );
+  const tile = "h-full rounded-2xl border border-border bg-card p-4 md:p-5";
   return to ? (
     <Link
       to={to as never}
-      className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn(
+        tile,
+        "block transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevate focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      )}
     >
-      <Card className="p-4 transition hover:border-primary/40 hover:shadow-md">{body}</Card>
+      {body}
     </Link>
   ) : (
-    <Card className="p-4">{body}</Card>
+    <div className={tile}>{body}</div>
   );
 }
 
@@ -222,7 +228,7 @@ function AttemptsTrend({ attempts }: { attempts: NonNullable<Overview["attempts"
 
       <div className="mt-3 flex items-baseline gap-2">
         <span className="font-display text-2xl font-bold leading-none">
-          {trend ? fmt(trend.total) : "—"}
+          {trend ? fmt(trend.total) : "-"}
         </span>
         <span className="text-sm text-muted-foreground">
           attempts {range === "all" ? "in total" : `in the last ${option.label}`}
@@ -396,7 +402,7 @@ const QUICK_ACTIONS: { to: string; label: string; icon: LucideIcon }[] = [
 
 function AdminDashboardHome() {
   useBreadcrumbs([{ label: "Dashboard" }]);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "analytics-overview"],
     queryFn: () => analyticsService.getOverview(),
   });
@@ -405,23 +411,100 @@ function AdminDashboardHome() {
   const content = overview.content ?? {};
   const attempts = overview.attempts ?? {};
   const pendingReports = overview.moderation?.pendingReports ?? 0;
-  const firstName = (getUser()?.name || "").split(" ")[0];
+  const newMessages = overview.moderation?.newMessages ?? 0;
+  const firstName = (getUser()?.name || "").split(" ")[0] || "Admin";
+  const today = new Date();
+  const hour = today.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const [primaryAction, ...otherActions] = QUICK_ACTIONS;
+
+  // "This week" panel in the hero, in place of the student streak panel.
+  const week: { icon: LucideIcon; label: string; value: string }[] = [
+    { icon: Users, label: "new users", value: `+${fmt(users.newLast7Days)}` },
+    { icon: ListChecks, label: "test attempts", value: `+${fmt(attempts.last7Days)}` },
+    { icon: Flag, label: "reports to review", value: fmt(pendingReports) },
+    { icon: Mail, label: "new messages", value: fmt(newMessages) },
+  ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={firstName ? `Welcome back, ${firstName}! 👋` : "Dashboard"}
-        description="Here's what's happening on Testopy."
-      />
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* Welcome — same hero as the student dashboard. */}
+      <section className="surface-ink relative overflow-hidden rounded-[28px] p-6 md:p-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-grid opacity-[0.07] invert mask-fade-radial"
+        />
+        <div className="relative grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+          <div>
+            <div className="text-sm text-white/50">
+              {today.toLocaleDateString("en-IN", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
+            </div>
+            <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-white md:text-4xl">
+              {greeting}, {firstName}.
+            </h1>
+            <p className="mt-2 max-w-md text-white/60">Here's what's happening on Testopy.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button className="h-11 rounded-full bg-white px-6 text-ink hover:bg-white/90" asChild>
+                <Link to={primaryAction.to as never}>
+                  <primaryAction.icon className="mr-1.5 h-4 w-4" /> {primaryAction.label}
+                </Link>
+              </Button>
+              {otherActions.map((a) => (
+                <Button
+                  key={a.label}
+                  variant="outline"
+                  className="h-11 rounded-full border-white/15 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white"
+                  asChild
+                >
+                  <Link to={a.to as never}>
+                    <a.icon className="mr-1.5 h-4 w-4" /> {a.label}
+                  </Link>
+                </Button>
+              ))}
+            </div>
+          </div>
 
-      {isLoading ? (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+          <div className="glass-ink rounded-2xl p-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-white/50">
+              This week
+            </div>
+            <ul className="mt-3 space-y-3">
+              {week.map((w) => (
+                <li key={w.label} className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 text-white">
+                    <w.icon className="h-4 w-4" />
+                  </span>
+                  {isLoading || isError ? (
+                    <Skeleton className="h-6 w-32 bg-white/10" />
+                  ) : (
+                    <span className="flex items-baseline gap-2">
+                      <span className="font-display text-2xl font-extrabold leading-none text-white tabular-nums">
+                        {w.value}
+                      </span>
+                      <span className="text-xs text-white/50">{w.label}</span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {isError ? (
+        <ErrorState what="dashboard stats" onRetry={() => refetch()} />
+      ) : isLoading ? (
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-[76px] rounded-xl" />
+            <Skeleton key={i} className="h-[136px] rounded-2xl" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5">
           <Stat
             icon={Users}
             label="Users"
@@ -461,11 +544,12 @@ function AdminDashboardHome() {
         </div>
       )}
 
+      {!isError && (
       <div className="grid gap-4 lg:grid-cols-3">
         {isLoading ? (
           <>
-            <Skeleton className="h-64 rounded-xl lg:col-span-2" />
-            <Skeleton className="h-64 rounded-xl" />
+            <Skeleton className="h-64 rounded-2xl lg:col-span-2" />
+            <Skeleton className="h-64 rounded-2xl" />
           </>
         ) : (
           <>
@@ -474,19 +558,8 @@ function AdminDashboardHome() {
           </>
         )}
       </div>
+      )}
 
-      <Card className="p-5">
-        <h3 className="mb-3 font-display font-bold">Quick actions</h3>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {QUICK_ACTIONS.map((a) => (
-            <Button key={a.label} asChild variant="outline" className="justify-start">
-              <Link to={a.to as never}>
-                <a.icon className="size-4" /> {a.label}
-              </Link>
-            </Button>
-          ))}
-        </div>
-      </Card>
     </div>
   );
 }

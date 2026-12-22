@@ -74,7 +74,7 @@ export function SectionBuilder({
               variant="ghost"
               size="icon"
               disabled={locked}
-              title={locked ? "This section has questions — archive them first" : "Remove section"}
+              title={locked ? "This section has questions - archive them first" : "Remove section"}
               aria-label={`Remove section ${i + 1}`}
               onClick={() => onChange(value.filter((_, j) => j !== i))}
             >

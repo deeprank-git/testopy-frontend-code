@@ -9,11 +9,11 @@ import { ExamIcon } from "@/components/site/ExamIcon";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
-import * as mediaService from "@/services/mediaService";
 import { unwrapList } from "@/lib/api-unwrap";
 import { cn } from "@/lib/utils";
 import { isPublishedVisible } from "@/lib/publish";
 import { categoriesWithSeries } from "@/lib/categories";
+import { seriesLogo, seriesLogoUrl } from "@/lib/series-logo";
 
 export const Route = createFileRoute("/_authenticated/dashboard/overview")({
   component: OverviewPage,
@@ -176,7 +176,7 @@ function OverviewPage() {
           ) : (
             <div className="grid sm:grid-cols-2 gap-3">
               {filtered.map((s) => {
-                const logoUrl = s.image ? mediaService.resolveMediaUrl(s.image) : undefined;
+                const logoUrl = seriesLogoUrl(s);
                 return (
                 <Link
                   key={s._id}
@@ -185,7 +185,7 @@ function OverviewPage() {
                   search={{
                     name: s.name,
                     category: activeCategoryName || undefined,
-                    image: s.image || undefined,
+                    image: seriesLogo(s),
                     description: s.description || undefined,
                   }}
                   className="group block"

@@ -28,6 +28,7 @@ import {
   type ExamDetailKey,
   type ExamDetails,
 } from "@/lib/exam-details";
+import { UploadInfo } from "@/components/site/UploadInfo";
 
 export type Series = {
   _id: string;
@@ -98,6 +99,7 @@ export function SeriesDrawer({
   const [form, setForm] = useState<FormState>(() => toForm(series));
   const [initial, setInitial] = useState<FormState>(() => toForm(series));
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
 
@@ -107,13 +109,15 @@ export function SeriesDrawer({
     setForm(f);
     setInitial(f);
     setImageFile(null);
+    setRemoveImage(false);
     setPdfFile(null);
     setDateError(null);
   }, [open, series]);
 
   const dirty = useMemo(
-    () => JSON.stringify(form) !== JSON.stringify(initial) || !!imageFile || !!pdfFile,
-    [form, initial, imageFile, pdfFile],
+    () =>
+      JSON.stringify(form) !== JSON.stringify(initial) || !!imageFile || removeImage || !!pdfFile,
+    [form, initial, imageFile, removeImage, pdfFile],
   );
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
@@ -144,6 +148,7 @@ export function SeriesDrawer({
         importantDates,
         ...(examDetailsChanged && { examDetails: form.examDetails }),
         imageFile,
+        ...(removeImage && !imageFile && { removeImage: true }),
         notificationPdfFile: pdfFile,
       };
       return series
@@ -213,8 +218,25 @@ export function SeriesDrawer({
           />
         </div>
         <div className="space-y-2">
-          <Label>Image</Label>
-          <ImageField currentUrl={series?.image} file={imageFile} onFileChange={setImageFile} />
+          <div className="flex items-center gap-1">
+            <Label>Logo</Label>
+            <UploadInfo spec="seriesLogo" />
+          </div>
+          <ImageField
+            currentUrl={series?.image}
+            file={imageFile}
+            onFileChange={(f) => {
+              setImageFile(f);
+              if (f) setRemoveImage(false);
+            }}
+            removed={removeImage}
+            onRemovedChange={setRemoveImage}
+          />
+          <p className="text-xs text-muted-foreground">
+            {removeImage
+              ? "The logo will be removed when you save; this test series will show the category's logo."
+              : "Optional. Without one, this test series and its tests show the category's logo."}
+          </p>
         </div>
       </FieldGroup>
 

@@ -9,17 +9,25 @@ import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
 import { apiError, isNotFound } from "@/lib/admin/ui-helpers";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
-import { HeaderMedia, PageHeader } from "@/components/admin/PageHeader";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { CategoryGlyph } from "@/components/brand/category-visuals";
+import { ExamLogo } from "@/components/brand/ExamLogo";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
-import { CardGridSkeleton, EntityCard, NewEntityCard } from "@/components/admin/EntityCard";
+import {
+  CardGridSkeleton,
+  EntityCard,
+  NewEntityCard,
+  PopularChip,
+} from "@/components/admin/EntityCard";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { SearchInput } from "@/components/admin/DataCard";
-import { EmptyState } from "@/components/admin/EmptyState";
+import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { PublishBadge, StatusBadge } from "@/components/admin/StatusBadge";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 import { CategoryDialog } from "@/components/admin/exams/CategoryDialog";
 import { SeriesDrawer, type Series } from "@/components/admin/exams/SeriesDrawer";
+import { seriesLogo } from "@/lib/series-logo";
 
 export const Route = createFileRoute("/admin-dashboard/exams/$categoryId/")({
   component: CategoryPage,
@@ -126,7 +134,7 @@ function CategoryPage() {
   const restore = useMutation({
     mutationFn: (id: string) => testSeriesService.restoreTestSeries(id),
     onSuccess: () => {
-      toast.success("Series restored — it stays unpublished until you publish it");
+      toast.success("Series restored - it stays unpublished until you publish it");
       invalidate();
     },
     onError: onError("Could not restore series"),
@@ -137,6 +145,9 @@ function CategoryPage() {
       <NotFoundState what="Category" backHref="/admin-dashboard/exams" backLabel="Back to Exams" />
     );
   }
+  if (categoryQuery.isError) {
+    return <ErrorState what="this category" onRetry={() => categoryQuery.refetch()} />;
+  }
 
   const openCreate = () => setDrawer({ open: true });
 
@@ -144,7 +155,7 @@ function CategoryPage() {
     <>
       {category ? (
         <PageHeader
-          media={<HeaderMedia image={category.image} name={category.name} />}
+          media={<CategoryGlyph name={category.name} className="h-14 w-14 rounded-2xl" />}
           title={category.name}
           description={category.description}
           meta={
@@ -190,7 +201,9 @@ function CategoryPage() {
         <SearchInput value={search} onChange={setSearch} placeholder="Search test series…" />
       </div>
 
-      {seriesQuery.isLoading ? (
+      {seriesQuery.isError ? (
+        <ErrorState what="test series" onRetry={() => seriesQuery.refetch()} />
+      ) : seriesQuery.isLoading ? (
         <CardGridSkeleton />
       ) : visible.length === 0 ? (
         search ? (
@@ -218,17 +231,13 @@ function CategoryPage() {
                 key={s._id}
                 href={`/admin-dashboard/exams/${categoryId}/${s._id}`}
                 title={s.name}
-                image={s.image}
+                media={<ExamLogo name={s.name} image={seriesLogo(s)} className="h-14 w-14" />}
                 muted={!active}
                 subtitle={`${s.totalTests ?? 0} tests`}
                 badges={
                   <>
                     <PublishBadge isActive={active} isPublished={s.isPublished} />
-                    {s.isPopular && (
-                      <StatusBadge tone="warning" dot={false}>
-                        Popular
-                      </StatusBadge>
-                    )}
+                    {s.isPopular && <PopularChip />}
                   </>
                 }
                 actions={

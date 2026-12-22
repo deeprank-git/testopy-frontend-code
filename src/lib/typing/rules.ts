@@ -16,7 +16,7 @@ export function typingRules(test: RuleInput): string[] {
   return [
     `Type as much of the passage as you can in ${formatDuration(test.durationSeconds)}. The timer starts with your first key.`,
     isConvertedLayout(test.keyboardLayout)
-      ? `Keyboard: ${LAYOUT_LABELS[test.keyboardLayout]} — the page converts your keys, so leave your computer on English (US) input.`
+      ? `Keyboard: ${LAYOUT_LABELS[test.keyboardLayout]} - the page converts your keys, so leave your computer on English (US) input.`
       : test.keyboardLayout === "own"
         ? `Keyboard: use your own ${LANGUAGE_LABELS[test.language]} keyboard or input tool (computer or phone).`
         : "Keyboard: standard English (QWERTY).",

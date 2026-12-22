@@ -14,7 +14,7 @@ const PRIVATE_PREFIXES = [
   "/dashboard",
   "/test/",
   "/result/",
-  "/typing/result/",
+  "/typing-test/result/",
   "/auth",
 ];
 
@@ -24,8 +24,8 @@ const FIXED_PATHS = [
   "/exams",
   "/exam-info",
   "/current-affairs",
-  "/pdfs",
-  "/typing",
+  "/study-material",
+  "/typing-test",
   "/about-us",
   "/contact-us",
   "/pages/privacy-policy",
@@ -128,12 +128,12 @@ export async function collectSitemapEntries(fetchJson: FetchJson): Promise<Sitem
     safely(async () =>
       (await allPages(fetchJson, "/pdfs"))
         .filter((p) => str(p.slug))
-        .map((p) => ({ path: `/pdfs/${p.slug}`, lastmod: str(p.updatedAt) })),
+        .map((p) => ({ path: `/study-material/${p.slug}`, lastmod: str(p.updatedAt) })),
     ),
     safely(async () =>
       (await allPages(fetchJson, "/typing-tests"))
         .filter((t) => str(t.slug))
-        .map((t) => ({ path: `/typing/${t.slug}`, lastmod: str(t.updatedAt) })),
+        .map((t) => ({ path: `/typing-test/${t.slug}`, lastmod: str(t.updatedAt) })),
     ),
     // Exam alerts (every active one; without ?page the API returns them all),
     // except old ones, which their pages also mark noindex.

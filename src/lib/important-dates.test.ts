@@ -28,9 +28,9 @@ describe("formatImportantDateEntry", () => {
   });
   it("tolerates legacy and empty values", () => {
     expect(formatImportantDateEntry("July 2025")).toBe("July 2025");
-    expect(formatImportantDateEntry({})).toBe("—");
-    expect(formatImportantDateEntry({ text: "  " })).toBe("—");
-    expect(formatImportantDateEntry(null)).toBe("—");
+    expect(formatImportantDateEntry({})).toBe("-");
+    expect(formatImportantDateEntry({ text: "  " })).toBe("-");
+    expect(formatImportantDateEntry(null)).toBe("-");
   });
 });
 

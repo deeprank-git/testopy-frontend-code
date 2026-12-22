@@ -61,8 +61,8 @@ describe("pageHead", () => {
     expect(head.links).toEqual([{ rel: "canonical", href: "https://testopy.com/exams/abc" }]);
   });
   it("encodes non-ASCII paths in the canonical URL", () => {
-    const head = pageHead({ title: "x", path: "/pdfs/সাধারণ" });
-    expect(head.links[0].href).toBe(`https://testopy.com/pdfs/${encodeURIComponent("সাধারণ")}`);
+    const head = pageHead({ title: "x", path: "/study-material/সাধারণ" });
+    expect(head.links[0].href).toBe(`https://testopy.com/study-material/${encodeURIComponent("সাধারণ")}`);
   });
   it("uses only images sharing apps display (PNG, JPEG, GIF)", () => {
     const img = (image: string) =>
@@ -75,7 +75,7 @@ describe("pageHead", () => {
     expect(img("https://x.in/a.jpeg?w=800")).toBe("https://x.in/a.jpeg?w=800");
   });
   it("leaves out the image (root default applies) and adds noindex when asked", () => {
-    const head = pageHead({ title: "Not found", path: "/pdfs/x", noindex: true });
+    const head = pageHead({ title: "Not found", path: "/study-material/x", noindex: true });
     expect(metaContent(head, "og:image")).toBeUndefined();
     expect(metaContent(head, "robots")).toBe("noindex");
   });
@@ -181,9 +181,9 @@ describe("structured data", () => {
 
 describe("canonicalHead", () => {
   it("gives og:url and the canonical link for a list page", () => {
-    expect(canonicalHead("/pdfs")).toEqual({
-      meta: [{ property: "og:url", content: "https://testopy.com/pdfs" }],
-      links: [{ rel: "canonical", href: "https://testopy.com/pdfs" }],
+    expect(canonicalHead("/study-material")).toEqual({
+      meta: [{ property: "og:url", content: "https://testopy.com/study-material" }],
+      links: [{ rel: "canonical", href: "https://testopy.com/study-material" }],
     });
   });
 });

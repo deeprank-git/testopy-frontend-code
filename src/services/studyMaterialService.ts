@@ -1,6 +1,6 @@
 import axiosClient from "@/api/axiosClient";
-import type { PdfListResponse, PdfSearch } from "@/lib/pdfs";
-import { toPdfQueryParams } from "@/lib/pdfs";
+import type { PdfListResponse, PdfSearch } from "@/lib/study-material";
+import { toPdfQueryParams } from "@/lib/study-material";
 
 // ─── Public ────────────────────────────────────────────────────────────────
 

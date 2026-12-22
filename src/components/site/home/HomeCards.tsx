@@ -24,7 +24,7 @@ import { SmartImage } from "@/components/brand/SmartImage";
 import { GlyphTile, LANGUAGE_THEME } from "@/components/site/typing/TypingTestCard";
 import { CARD_IMAGE_SIZES, type CardImage } from "@/lib/card-images";
 import { resolveMediaUrl } from "@/services/mediaService";
-import { formatCount } from "@/lib/pdfs";
+import { formatCount } from "@/lib/study-material";
 import { testStage, testCountParts, type ExamTestSummary } from "@/lib/exam-tests";
 import {
   LANGUAGE_GLYPHS as GLYPH,
@@ -34,6 +34,7 @@ import {
 } from "@/lib/typing/types";
 import { cn } from "@/lib/utils";
 import { CategoryGlyph } from "@/components/brand/category-visuals";
+import { seriesLogo } from "@/lib/series-logo";
 
 // Home-page building blocks. Same structure as the original homepage —
 // section heading, a row of three cards, then an "Explore all" card — with a
@@ -85,11 +86,11 @@ function Meta({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode 
 
 type ExploreTo =
   | "/exams"
-  | "/typing"
+  | "/typing-test"
   | "/dashboard/mock-tests"
   | "/dashboard/previous-year-papers"
   | "/current-affairs"
-  | "/pdfs";
+  | "/study-material";
 
 export function HomeSection({
   title,
@@ -290,12 +291,12 @@ export function ExamDirectory({
               search={{
                 name: exam.name,
                 category: current.name,
-                image: exam.image || undefined,
+                image: seriesLogo(exam),
                 description: exam.description || undefined,
               }}
               className={cn(CARD, "flex-row items-center gap-3.5 p-3.5")}
             >
-              <ExamLogo name={exam.name} image={exam.image} className="h-12 w-12" />
+              <ExamLogo name={exam.name} image={seriesLogo(exam)} className="h-12 w-12" />
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-semibold leading-snug">{exam.name}</span>
                 {parts.length > 0 && (
@@ -407,7 +408,7 @@ export function TestHomeCard({
             {exam && (
               <ExamLogo
                 name={exam.name}
-                image={exam.image}
+                image={seriesLogo(exam)}
                 className="absolute -top-7 left-4 h-12 w-12 shadow-[0_6px_16px_-6px_rgb(15_23_42/0.35)] ring-4 ring-card"
               />
             )}
@@ -416,7 +417,7 @@ export function TestHomeCard({
         </>
       ) : (
         <div className="flex items-center gap-3 border-b border-border bg-linear-to-b from-muted/60 to-card px-4 py-3.5">
-          {exam && <ExamLogo name={exam.name} image={exam.image} className="h-11 w-11" />}
+          {exam && <ExamLogo name={exam.name} image={seriesLogo(exam)} className="h-11 w-11" />}
           {identity}
         </div>
       )}
@@ -496,7 +497,7 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
   return (
     <article className={CARD}>
       <Link
-        to="/typing/$slug"
+        to="/typing-test/$slug"
         params={{ slug: test.slug }}
         className="block"
         tabIndex={-1}
@@ -537,7 +538,7 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <Link
-          to="/typing/$slug"
+          to="/typing-test/$slug"
           params={{ slug: test.slug }}
           className="line-clamp-2 min-h-[2.75rem] font-semibold leading-snug transition-colors hover:text-primary"
           title={test.title}
@@ -560,12 +561,12 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
 
         <div className="mt-auto grid grid-cols-2 gap-2">
           <Button variant="outline" size="sm" className="h-9 rounded-xl" asChild>
-            <Link to="/typing/$slug" params={{ slug: test.slug }}>
+            <Link to="/typing-test/$slug" params={{ slug: test.slug }}>
               <Eye className="mr-1 h-4 w-4" /> Details
             </Link>
           </Button>
           <Button size="sm" className={cn("h-9 rounded-xl", START_BUTTON)} asChild>
-            <Link to="/dashboard/typing/$slug/test" params={{ slug: test.slug }}>
+            <Link to="/dashboard/typing-test/$slug/test" params={{ slug: test.slug }}>
               <PlayCircle className="mr-1 h-4 w-4" /> Start
             </Link>
           </Button>
@@ -584,18 +585,18 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
 export function StudyMaterialSampleCard() {
   return (
     <article className={CARD}>
-      <Link to="/pdfs" className="grid aspect-[16/9] w-full place-items-center bg-primary-soft">
+      <Link to="/study-material" className="grid aspect-[16/9] w-full place-items-center bg-primary-soft">
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
           <FileText className="h-7 w-7" />
         </span>
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <Link to="/pdfs" className="font-semibold leading-snug hover:text-primary">
+        <Link to="/study-material" className="font-semibold leading-snug hover:text-primary">
           Previous Year Papers &amp; Notes
         </Link>
         <p className="text-xs text-muted-foreground">New study material is being added.</p>
         <Button size="sm" asChild className={cn("mt-auto h-9 w-full rounded-xl", START_BUTTON)}>
-          <Link to="/pdfs">
+          <Link to="/study-material">
             <BookOpen className="mr-1 h-4 w-4" /> Browse study material
           </Link>
         </Button>

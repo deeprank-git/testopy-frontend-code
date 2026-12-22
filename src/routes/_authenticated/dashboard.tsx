@@ -1,9 +1,9 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
-import { LogOut, Search } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/site/DashboardSidebar";
 import { NotificationBell } from "@/components/site/NotificationBell";
-import { CommandSearch, useSearchHotkey } from "@/components/site/CommandSearch";
+import { CommandSearch, SearchTrigger, useSearchHotkey } from "@/components/site/CommandSearch";
 import { useState } from "react";
 import { UserAvatar } from "@/components/brand/UserAvatar";
 import { useAuth } from "@/hooks/use-auth";
@@ -38,25 +38,7 @@ function DashboardLayout() {
         <div className="flex-1 flex flex-col min-w-0">
           <header className="sticky top-0 z-30 h-16 bg-background/80 backdrop-blur-xl border-b border-border flex items-center gap-3 px-4 lg:px-6">
             <SidebarTrigger />
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="hidden h-10 max-w-md flex-1 items-center gap-2 rounded-full border border-border bg-muted/50 px-4 text-sm text-muted-foreground transition hover:border-primary/40 hover:text-foreground md:flex"
-            >
-              <Search className="h-4 w-4" />
-              <span className="flex-1 text-left">Search exams, tests, current affairs…</span>
-              <kbd className="rounded-md border border-border bg-background px-1.5 py-0.5 text-[10.5px] font-semibold">
-                ⌘K
-              </kbd>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted md:hidden"
-            >
-              <Search className="h-5 w-5" />
-            </button>
+            <SearchTrigger onOpen={() => setSearchOpen(true)} />
             <div className="ml-auto flex items-center gap-2">
               <NotificationBell />
               <DropdownMenu>
