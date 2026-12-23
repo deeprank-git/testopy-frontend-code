@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTimeLeft, openAttemptLabel, summariseAttempts } from "./attempt-status";
+import { formatScore, formatTimeLeft, openAttemptLabel, summariseAttempts } from "./attempt-status";
 
 describe("summariseAttempts", () => {
   it("finds the unfinished attempt and the latest finished one per test", () => {
@@ -34,6 +34,16 @@ describe("openAttemptLabel", () => {
   it("says Paused or In progress", () => {
     expect(openAttemptLabel({ _id: "a", status: "paused" })).toBe("Paused");
     expect(openAttemptLabel({ _id: "a", status: "in-progress" })).toBe("In progress");
+  });
+});
+
+describe("formatScore", () => {
+  it("shows the score out of the test's total marks when known", () => {
+    expect(formatScore({ _id: "a", score: 12, test: { _id: "t", totalMarks: 50 } })).toBe(
+      "Score 12/50",
+    );
+    expect(formatScore({ _id: "a", score: 0, test: "t" })).toBe("Score 0");
+    expect(formatScore({ _id: "a" })).toBeUndefined();
   });
 });
 

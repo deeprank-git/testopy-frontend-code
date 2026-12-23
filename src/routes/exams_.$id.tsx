@@ -1,4 +1,5 @@
 import {
+  formatScore,
   formatTimeLeft,
   openAttemptLabel,
   summariseAttempts,
@@ -618,7 +619,10 @@ function TestCard({
           tone: STATUS_STYLES.progress,
         }
       : summary?.lastCompleted
-        ? { label: "Completed", tone: STATUS_STYLES.done }
+        ? {
+            label: ["Completed", formatScore(summary.lastCompleted)].filter(Boolean).join(" · "),
+            tone: STATUS_STYLES.done,
+          }
         : { label: "New", tone: STATUS_STYLES.new };
   const startLabel = kind === "mock" ? "Start Test" : "Attempt";
 

@@ -12,7 +12,7 @@ import { unwrapItem } from "@/lib/api-unwrap";
 import { isTestVisible } from "@/lib/publish";
 import { toast } from "sonner";
 import { useMyAttempts } from "@/hooks/use-my-attempts";
-import { formatTimeLeft, openAttemptLabel } from "@/lib/attempt-status";
+import { formatScore, formatTimeLeft, openAttemptLabel } from "@/lib/attempt-status";
 
 export const Route = createFileRoute("/_authenticated/test/$testId_/instructions")({
   component: TestInstructionsPage,
@@ -49,6 +49,8 @@ function TestInstructionsPage() {
   // (POST /test-attempts/start reuses it) instead of offering a fresh start.
   const { attemptsByTest, loading: attemptsLoading } = useMyAttempts();
   const openAttempt = attemptsByTest?.get(testId)?.open;
+  const lastCompleted = attemptsByTest?.get(testId)?.lastCompleted;
+  const lastScore = lastCompleted ? formatScore(lastCompleted) : undefined;
   const timeLeft = formatTimeLeft(openAttempt?.remainingSeconds);
 
   const startTest = async () => {
@@ -151,12 +153,23 @@ function TestInstructionsPage() {
               </Card>
             ) : (
               <Card className="p-5">
+                {lastCompleted && (
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2.5">
+                    <p className="text-sm text-emerald-800">
+                      <span className="font-semibold">You've completed this test</span>
+                      {lastScore && ` · ${lastScore}`}. Starting again begins a new attempt.
+                    </p>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link to="/result/$attemptId" params={{ attemptId: lastCompleted._id }}>View last result</Link>
+                    </Button>
+                  </div>
+                )}
                 <label className="flex items-start gap-3 cursor-pointer">
                   <Checkbox checked={agreed} onCheckedChange={(v) => setAgreed(!!v)} className="mt-0.5" />
                   <span className="text-sm">I have read and understood the instructions. I agree to attempt the test within the allotted time.</span>
                 </label>
                 <Button className="w-full mt-4" size="lg" disabled={!agreed || starting || attemptsLoading} onClick={startTest}>
-                  {starting ? "Starting…" : "Start Test"}
+                  {starting ? "Starting…" : lastCompleted ? "Retake Test" : "Start Test"}
                 </Button>
               </Card>
             )}

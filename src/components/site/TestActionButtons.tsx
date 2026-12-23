@@ -1,7 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { BarChart3, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatTimeLeft, openAttemptLabel, type AttemptSummary } from "@/lib/attempt-status";
+import {
+  formatScore,
+  formatTimeLeft,
+  openAttemptLabel,
+  type AttemptSummary,
+} from "@/lib/attempt-status";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,18 +41,25 @@ export function TestActionButtons({
     );
   }
   if (summary?.lastCompleted) {
+    const score = formatScore(summary.lastCompleted);
     return (
-      <div className={cn("grid grid-cols-2 gap-2", className)}>
-        <Button variant="outline" asChild>
-          <Link to="/result/$attemptId" params={{ attemptId: summary.lastCompleted._id }}>
-            <BarChart3 className="h-4 w-4 mr-1.5" />
-            View Result
-          </Link>
-        </Button>
-        <Button onClick={onStart}>
-          <RotateCcw className="h-4 w-4 mr-1.5" />
-          Retake
-        </Button>
+      <div className={cn("space-y-1.5", className)}>
+        <p className="text-xs font-medium text-emerald-700">
+          Completed
+          {score && ` · ${score}`}
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/result/$attemptId" params={{ attemptId: summary.lastCompleted._id }}>
+              <BarChart3 className="h-4 w-4 mr-1.5" />
+              View Result
+            </Link>
+          </Button>
+          <Button onClick={onStart}>
+            <RotateCcw className="h-4 w-4 mr-1.5" />
+            Retake
+          </Button>
+        </div>
       </div>
     );
   }

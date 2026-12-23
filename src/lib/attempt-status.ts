@@ -9,7 +9,9 @@
 export type MyAttempt = {
   _id: string;
   status?: string;
-  test?: { _id?: string } | string | null;
+  test?: { _id?: string; totalMarks?: number } | string | null;
+  /** Finished attempts: marks scored. */
+  score?: number;
   /** Unfinished attempts only: seconds left (frozen while paused). */
   remainingSeconds?: number;
 };
@@ -39,6 +41,13 @@ export function summariseAttempts(list: MyAttempt[]) {
 /** "Paused" or "In progress", for an unfinished attempt. */
 export const openAttemptLabel = (a: MyAttempt) =>
   a.status === "paused" ? "Paused" : "In progress";
+
+/** "Score 12/50" for a finished attempt; undefined when unknown. */
+export function formatScore(a: MyAttempt) {
+  if (typeof a.score !== "number") return undefined;
+  const total = typeof a.test === "object" ? a.test?.totalMarks : undefined;
+  return typeof total === "number" ? `Score ${a.score}/${total}` : `Score ${a.score}`;
+}
 
 /** "12 min left", "45 sec left"; undefined when unknown. */
 export function formatTimeLeft(seconds?: number) {
