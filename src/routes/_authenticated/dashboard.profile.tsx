@@ -18,7 +18,14 @@ import {
 } from "@/components/ui/select";
 import { ProfileAvatar } from "@/components/site/profile/AvatarPicker";
 import { ChangePasswordForm } from "@/components/site/profile/ChangePasswordForm";
+import { FieldError } from "@/components/site/profile/FieldError";
 import { GENDER_OPTIONS, isGender } from "@/lib/avatars";
+import {
+  cleanProfile,
+  invalidProps,
+  PROFILE_LIMITS,
+  validateProfile,
+} from "@/lib/profile-validation";
 import {
   Dialog,
   DialogContent,
@@ -125,17 +132,20 @@ function ProfilePage() {
   ];
   const completion = Math.round((FIELDS.filter((f) => profile[f]).length / FIELDS.length) * 100);
 
+  // Errors show after the first Save attempt, then update as the user types.
+  const [attempted, setAttempted] = useState(false);
+  const errors = attempted ? validateProfile(profile) : {};
+
   const save = async () => {
+    setAttempted(true);
+    if (Object.keys(validateProfile(profile)).length > 0) {
+      toast.error("Please fix the highlighted fields");
+      return;
+    }
     setSaving(true);
     try {
       const res = await userService.updateMe({
-        name: profile.name,
-        email: profile.email,
-        mobile: profile.mobile,
-        username: profile.username,
-        address: profile.address,
-        country: profile.country,
-        city: profile.city,
+        ...cleanProfile(profile),
         gender: isGender(profile.gender) ? profile.gender : undefined,
         profilePicture: pictureFile ?? undefined,
         avatar: pendingAvatar ?? undefined,
@@ -241,38 +251,66 @@ function ProfilePage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">Full Name</Label>
+                    <Label
+                      htmlFor="profile-name"
+                      className="text-xs text-muted-foreground mb-1.5 block"
+                    >
+                      Full Name
+                    </Label>
                     <Input
+                      id="profile-name"
+                      autoComplete="name"
+                      maxLength={PROFILE_LIMITS.name}
+                      {...invalidProps("profile-name-error", errors.name)}
                       value={profile.name ?? ""}
                       onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                       placeholder="Your full name"
                       disabled={loading}
                     />
+                    <FieldError id="profile-name-error" message={errors.name} />
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">
+                    <Label
+                      htmlFor="profile-email"
+                      className="text-xs text-muted-foreground mb-1.5 block"
+                    >
                       Email Address
                     </Label>
                     <div className="relative">
                       <Input
+                        id="profile-email"
+                        type="email"
+                        autoComplete="email"
+                        maxLength={PROFILE_LIMITS.email}
                         value={profile.email ?? ""}
                         onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                        className="pr-24"
+                        {...invalidProps("profile-email-error", errors.email, "pr-24")}
                         disabled={loading}
                       />
                       <Badge className="absolute right-2 top-1/2 -translate-y-1/2 bg-success/15 text-success border-0 hover:bg-success/15 text-[10px] gap-1 px-2">
                         <CheckCircle2 className="h-3 w-3" /> Verified
                       </Badge>
                     </div>
+                    <FieldError id="profile-email-error" message={errors.email} />
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">Username</Label>
+                    <Label
+                      htmlFor="profile-username"
+                      className="text-xs text-muted-foreground mb-1.5 block"
+                    >
+                      Username
+                    </Label>
                     <Input
+                      id="profile-username"
+                      autoComplete="username"
+                      maxLength={30}
+                      {...invalidProps("profile-username-error", errors.username)}
                       value={profile.username ?? ""}
                       onChange={(e) => setProfile({ ...profile, username: e.target.value })}
                       placeholder="e.g. jane_doe"
                       disabled={loading}
                     />
+                    <FieldError id="profile-username-error" message={errors.username} />
                   </div>
                   <div>
                     <Label
@@ -299,40 +337,80 @@ function ProfilePage() {
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">
+                    <Label
+                      htmlFor="profile-mobile"
+                      className="text-xs text-muted-foreground mb-1.5 block"
+                    >
                       Mobile Number
                     </Label>
                     <Input
+                      id="profile-mobile"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={16}
+                      {...invalidProps("profile-mobile-error", errors.mobile)}
                       value={profile.mobile ?? ""}
                       onChange={(e) => setProfile({ ...profile, mobile: e.target.value })}
-                      placeholder="Your mobile number"
+                      placeholder="10-digit mobile number"
                       disabled={loading}
                     />
+                    <FieldError id="profile-mobile-error" message={errors.mobile} />
                   </div>
                   <div className="md:col-span-2">
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">Address</Label>
+                    <Label
+                      htmlFor="profile-address"
+                      className="text-xs text-muted-foreground mb-1.5 block"
+                    >
+                      Address
+                    </Label>
                     <Input
+                      id="profile-address"
+                      autoComplete="street-address"
+                      maxLength={PROFILE_LIMITS.address}
+                      {...invalidProps("profile-address-error", errors.address)}
                       value={profile.address ?? ""}
                       onChange={(e) => setProfile({ ...profile, address: e.target.value })}
                       placeholder="Street address"
                       disabled={loading}
                     />
+                    <FieldError id="profile-address-error" message={errors.address} />
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">City</Label>
+                    <Label
+                      htmlFor="profile-city"
+                      className="text-xs text-muted-foreground mb-1.5 block"
+                    >
+                      City
+                    </Label>
                     <Input
+                      id="profile-city"
+                      autoComplete="address-level2"
+                      maxLength={PROFILE_LIMITS.city}
+                      {...invalidProps("profile-city-error", errors.city)}
                       value={profile.city ?? ""}
                       onChange={(e) => setProfile({ ...profile, city: e.target.value })}
                       disabled={loading}
                     />
+                    <FieldError id="profile-city-error" message={errors.city} />
                   </div>
                   <div>
-                    <Label className="text-xs text-muted-foreground mb-1.5 block">Country</Label>
+                    <Label
+                      htmlFor="profile-country"
+                      className="text-xs text-muted-foreground mb-1.5 block"
+                    >
+                      Country
+                    </Label>
                     <Input
+                      id="profile-country"
+                      autoComplete="country-name"
+                      maxLength={PROFILE_LIMITS.country}
+                      {...invalidProps("profile-country-error", errors.country)}
                       value={profile.country ?? ""}
                       onChange={(e) => setProfile({ ...profile, country: e.target.value })}
                       disabled={loading}
                     />
+                    <FieldError id="profile-country-error" message={errors.country} />
                   </div>
 
                   <div className="md:col-span-2 flex justify-end">
