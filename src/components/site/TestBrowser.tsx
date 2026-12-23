@@ -25,6 +25,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExamIcon } from "@/components/site/ExamIcon";
+import { TestActionButtons } from "@/components/site/TestActionButtons";
+import { useMyAttempts } from "@/hooks/use-my-attempts";
 import * as categoryService from "@/services/categoryService";
 import * as testService from "@/services/testService";
 import * as testSeriesService from "@/services/testSeriesService";
@@ -239,6 +241,7 @@ export function TestBrowser({ paperType }: { paperType: PaperType }) {
     [tests, activeSeries, testSort, paperType],
   );
 
+  const { attemptsByTest } = useMyAttempts();
   const goToInstructions = (testId: string) =>
     navigate({ to: "/test/$testId/instructions", params: { testId } });
 
@@ -437,9 +440,12 @@ export function TestBrowser({ paperType }: { paperType: PaperType }) {
                           </div>
                         )}
                       </div>
-                      <Button className="w-full" onClick={() => goToInstructions(t._id)}>
-                        Start Test →
-                      </Button>
+                      <TestActionButtons
+                        className="mt-auto"
+                        summary={attemptsByTest?.get(t._id)}
+                        startLabel="Start Test →"
+                        onStart={() => goToInstructions(t._id)}
+                      />
                     </div>
                   );
                 })}

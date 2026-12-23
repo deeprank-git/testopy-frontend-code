@@ -1,3 +1,4 @@
+import { OPEN_STATUSES } from "@/lib/attempt-status";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -241,7 +242,8 @@ function AttemptedTests() {
                   Mock
                 </Badge>
               );
-            const action = a.status !== "in-progress" ? (
+            // Paused counts as unfinished too: it has no result yet.
+            const action = !OPEN_STATUSES.has(a.status ?? "") ? (
               <Button size="sm" variant="outline" className="text-primary border-primary/30 hover:bg-primary/5 h-8 px-2 w-28 justify-center" asChild>
                 <Link to="/result/$attemptId" params={{ attemptId: a._id }}>View Analysis</Link>
               </Button>

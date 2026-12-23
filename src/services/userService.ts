@@ -24,8 +24,9 @@ export async function updateMe(data: {
   avatar?: string;
 }) {
   const form = new FormData();
+  // "" is sent (it clears that field); only undefined fields are left out.
   Object.entries(data).forEach(([key, value]) => {
-    if (value !== undefined && value !== "") form.append(key, value);
+    if (value !== undefined) form.append(key, value);
   });
   const res = await axiosClient.put("/users/me", form, {
     headers: { "Content-Type": "multipart/form-data" },

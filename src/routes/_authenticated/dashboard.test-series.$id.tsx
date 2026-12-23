@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExamIcon } from "@/components/site/ExamIcon";
+import { TestActionButtons } from "@/components/site/TestActionButtons";
+import { useMyAttempts } from "@/hooks/use-my-attempts";
 import * as categoryService from "@/services/categoryService";
 import * as mediaService from "@/services/mediaService";
 import * as testSeriesService from "@/services/testSeriesService";
@@ -153,6 +155,7 @@ function TestSeriesDetailPage() {
     tint: IMPORTANT_DATE_TINTS[i % IMPORTANT_DATE_TINTS.length],
   }));
 
+  const { attemptsByTest } = useMyAttempts();
   const startTest = (testId: string) => navigate({ to: "/test/$testId/instructions", params: { testId } });
 
   if (!seriesLoading && !seriesVisible) {
@@ -358,9 +361,12 @@ function TestSeriesDetailPage() {
                           <span>{t.duration} Minutes</span>
                         </div>
                       </div>
-                      <Button className="w-full" onClick={() => startTest(t._id)}>
-                        Start Test →
-                      </Button>
+                      <TestActionButtons
+                        className="mt-auto"
+                        summary={attemptsByTest?.get(t._id)}
+                        startLabel="Start Test →"
+                        onStart={() => startTest(t._id)}
+                      />
                     </div>
                   ))}
                 </div>
@@ -403,9 +409,12 @@ function TestSeriesDetailPage() {
                           <span>{t.duration} Mins</span>
                         </div>
                       </div>
-                      <Button className="w-full" onClick={() => startTest(t._id)}>
-                        Start Now →
-                      </Button>
+                      <TestActionButtons
+                        className="mt-auto"
+                        summary={attemptsByTest?.get(t._id)}
+                        startLabel="Start Now →"
+                        onStart={() => startTest(t._id)}
+                      />
                     </div>
                   ))}
                 </div>
@@ -469,7 +478,7 @@ function TestSeriesDetailPage() {
                       </div>
                     </div>
                     <Button size="sm" onClick={() => startTest(t._id)}>
-                      Start Test
+                      {attemptsByTest?.get(t._id)?.open ? "Resume" : "Start Test"}
                     </Button>
                   </li>
                 ))}

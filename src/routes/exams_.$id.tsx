@@ -1,3 +1,11 @@
+import {
+  formatScore,
+  formatTimeLeft,
+  openAttemptLabel,
+  summariseAttempts,
+  type AttemptSummary,
+  type MyAttempt,
+} from "@/lib/attempt-status";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
@@ -494,25 +502,6 @@ type ExamTest = {
   attemptsCount?: number;
 };
 
-type MyAttempt = { _id: string; status?: string; test?: { _id?: string } | string | null };
-type AttemptSummary = { count: number; open?: MyAttempt; lastCompleted?: MyAttempt };
-const FINISHED = new Set(["completed", "auto-submitted"]);
-
-/** Per test: how often this student took it, an unfinished attempt to resume, and the latest finished one. */
-function summariseAttempts(list: MyAttempt[]) {
-  const map = new Map<string, AttemptSummary>();
-  // GET /test-attempts/my-attempts is sorted newest first.
-  for (const a of list) {
-    const testId = typeof a.test === "object" ? a.test?._id : a.test;
-    if (!testId) continue;
-    const s = map.get(testId) ?? { count: 0 };
-    s.count++;
-    if (!s.open && (a.status === "in-progress" || a.status === "paused")) s.open = a;
-    if (!s.lastCompleted && FINISHED.has(a.status ?? "")) s.lastCompleted = a;
-    map.set(testId, s);
-  }
-  return map;
-}
 
 /** Tests as cards, grouped by the stage named in their titles (Tier-I, Tier-II · Paper-I…). */
 function TestGroups({
@@ -623,9 +612,17 @@ function TestCard({
   const status = !ready || !signedIn
     ? null
     : summary?.open
-      ? { label: "In progress", tone: STATUS_STYLES.progress }
+      ? {
+          label: [openAttemptLabel(summary.open), formatTimeLeft(summary.open.remainingSeconds)]
+            .filter(Boolean)
+            .join(" · "),
+          tone: STATUS_STYLES.progress,
+        }
       : summary?.lastCompleted
-        ? { label: "Completed", tone: STATUS_STYLES.done }
+        ? {
+            label: ["Completed", formatScore(summary.lastCompleted)].filter(Boolean).join(" · "),
+            tone: STATUS_STYLES.done,
+          }
         : { label: "New", tone: STATUS_STYLES.new };
   const startLabel = kind === "mock" ? "Start Test" : "Attempt";
 
