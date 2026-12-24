@@ -261,7 +261,7 @@ function ExamsPage() {
         />
         <div className="relative container mx-auto px-4 pb-10 pt-6 lg:px-6 lg:pb-14">
           <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Exams" }]} />
-          <div className="mt-8 grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
+          <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
             <ExamsHeading content={copy} />
             <dl className="grid grid-cols-3 gap-3">
               {STATS.map((s) => (

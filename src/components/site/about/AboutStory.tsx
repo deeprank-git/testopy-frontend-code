@@ -16,7 +16,7 @@ export function AboutStoryView({ content: c }: { content: SectionContent<typeof 
   const caption = c.captionItems.filter((r) => r.label.trim());
   return (
     <section aria-labelledby="story-heading" className={cn(CONTAINER, SECTION_Y)}>
-      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
         <Reveal className="relative order-2 lg:order-1">
           <figure className="relative">
             <div className="overflow-hidden rounded-[22px] shadow-float">

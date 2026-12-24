@@ -103,7 +103,7 @@ export function TypingDetails({
           </Button>
         </Card>
       ) : isLoading || !test ? (
-        <div className="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
           <Card className="space-y-4 p-6">
             <Skeleton className="h-5 w-48 rounded-full" />
             <Skeleton className="h-8 w-3/4" />
@@ -123,7 +123,7 @@ export function TypingDetails({
             </Link>
           </Button>
 
-          <div className="mt-2 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+          <div className="mt-2 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
             <div className="min-w-0 space-y-6">
               <Card className="space-y-4 p-5 md:p-6">
                 <TypingBadges test={test} />
@@ -183,7 +183,7 @@ export function TypingDetails({
 
               <Card className="p-5 md:p-6">
                 <h2 className="font-semibold">How this test works</h2>
-                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {[
                     {
                       icon: Timer,

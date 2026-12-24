@@ -113,7 +113,7 @@ function PdfDetailPage() {
             </Button>
           </Card>
         ) : isLoading || !pdf ? (
-          <div className="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+          <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
             <Card className="space-y-4 p-6">
               <Skeleton className="h-5 w-40 rounded-full" />
               <Skeleton className="h-8 w-3/4" />
@@ -136,7 +136,7 @@ function PdfDetailPage() {
               </Link>
             </Button>
 
-            <div className="mt-2 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+            <div className="mt-2 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
               <Card className="space-y-4 p-5 md:p-6">
                 <div className="flex flex-wrap gap-1.5 text-xs font-medium">
                   {pdf.category?.name && (
@@ -257,7 +257,7 @@ function PdfDetailPage() {
                   <span className="h-4 w-1 rounded-full bg-primary" />
                   More {pdf.category?.name ?? ""} Study Material
                 </h2>
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                   {related.map((r) => (
                     <StudyMaterialCard key={r._id} pdf={r} />
                   ))}

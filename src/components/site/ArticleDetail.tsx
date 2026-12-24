@@ -22,7 +22,7 @@ export function ArticleDetail({ article, more, variant }: { article: any; more: 
   const tags: string[] = Array.isArray(article.tags) ? article.tags.filter(Boolean) : [];
 
   return (
-    <div className="grid xl:grid-cols-[1fr_320px] gap-5 items-start">
+    <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-5 items-start">
       <Card className="overflow-hidden min-w-0">
         <div className="px-6 pt-7 lg:px-10 lg:pt-9">
           {article.category_link ? (

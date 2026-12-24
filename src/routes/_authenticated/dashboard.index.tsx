@@ -169,7 +169,7 @@ function ScoreBars({ attempts }: { attempts: Attempt[] }) {
   }
   return (
     // Faint 25% gridlines behind the bars, like an analytics chart.
-    <div className="flex h-44 items-end gap-2 bg-[linear-gradient(to_top,var(--border)_1px,transparent_1px)] bg-[length:100%_25%]">
+    <div className="flex h-44 items-end gap-1.5 sm:gap-2 bg-[linear-gradient(to_top,var(--border)_1px,transparent_1px)] bg-[length:100%_25%]">
       {attempts.map((a, i) => {
         const v = Math.round(pctOf(a));
         return (
@@ -177,7 +177,7 @@ function ScoreBars({ attempts }: { attempts: Attempt[] }) {
             key={a._id}
             to="/result/$attemptId"
             params={{ attemptId: a._id }}
-            className="group relative flex h-full flex-1 flex-col justify-end"
+            className="group relative flex h-full min-w-0 flex-1 flex-col justify-end"
             title={`${a.test?.title ?? "Test"} - ${v}%`}
           >
             <span className="mb-1 text-center text-[10px] font-semibold text-muted-foreground opacity-0 transition group-hover:opacity-100 tabular">
@@ -313,7 +313,7 @@ function Dashboard() {
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-grid opacity-[0.07] invert mask-fade-radial"
         />
-        <div className="relative grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+        <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
           <div>
             <div className="text-sm text-white/50">
               {today.toLocaleDateString("en-IN", {
@@ -333,12 +333,13 @@ function Dashboard() {
             <div className="mt-6 flex flex-wrap gap-3">
               {inProgress?.test?._id ? (
                 <Button
-                  className="h-11 rounded-full bg-white px-6 text-ink hover:bg-white/90"
+                  className="h-auto min-h-11 max-w-full rounded-full bg-white px-6 py-2 text-ink hover:bg-white/90"
                   asChild
                 >
                   <Link to="/test/$testId/instructions" params={{ testId: inProgress.test._id }}>
                     <PlayCircle className="mr-1.5 h-4 w-4 shrink-0" />
-                    <span className="max-w-[15rem] truncate sm:max-w-[20rem]">
+                    {/* Phones: up to two lines, so the test name stays readable. */}
+                    <span className="min-w-0 max-sm:line-clamp-2 max-sm:whitespace-normal sm:max-w-[20rem] sm:truncate">
                       Resume: {inProgress.test.title ?? "your test"}
                     </span>
                   </Link>

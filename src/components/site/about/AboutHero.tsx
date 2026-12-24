@@ -35,7 +35,7 @@ export function AboutHeroView({ content: c }: { content: SectionContent<typeof a
     <section className="relative overflow-hidden bg-hero-radial">
       <div className={cn(CONTAINER, "pt-6 pb-16 lg:pb-24")}>
         <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "About Us" }]} />
-        <div className="mt-10 grid items-center gap-14 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
+        <div className="mt-10 grid grid-cols-1 items-center gap-14 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
           <div className="max-w-2xl">
             <motion.p {...enter(0)} className={EYEBROW}>
               {c.eyebrow}
@@ -155,7 +155,7 @@ function HeroComposition() {
           ))}
         </div>
 
-        <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div>
             <div className="text-xs font-semibold text-muted-foreground">Question 7</div>
             <p className="mt-1.5 text-[15px] font-semibold leading-snug text-foreground">

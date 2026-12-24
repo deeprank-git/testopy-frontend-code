@@ -434,7 +434,7 @@ function AdminDashboardHome() {
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-grid opacity-[0.07] invert mask-fade-radial"
         />
-        <div className="relative grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+        <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
           <div>
             <div className="text-sm text-white/50">
               {today.toLocaleDateString("en-IN", {
@@ -545,7 +545,7 @@ function AdminDashboardHome() {
       )}
 
       {!isError && (
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {isLoading ? (
           <>
             <Skeleton className="h-64 rounded-2xl lg:col-span-2" />
