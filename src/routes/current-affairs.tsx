@@ -292,7 +292,7 @@ function CADashboard() {
 
         {/* Front page: lead story + top stories rail */}
         {lead && (
-          <section className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+          <section className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.35fr_1fr]">
             <div className="relative">
               <Link
                 to="/current-affairs/$id"
@@ -420,7 +420,7 @@ function CADashboard() {
         )}
 
         {/* Feed + sidebar */}
-        <section className="mt-12 grid gap-10 lg:grid-cols-[1fr_300px]">
+        <section className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0">
             <div className="flex items-baseline justify-between border-b border-border pb-3">
               <h2 className="font-display text-2xl font-bold">

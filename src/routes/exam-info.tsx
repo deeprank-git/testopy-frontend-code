@@ -123,7 +123,7 @@ function ExamInfoPage() {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 lg:px-6 py-10 grid lg:grid-cols-[1fr_340px] gap-8">
+      <div className="container mx-auto px-4 lg:px-6 py-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-8">
         <Card className="p-5 h-fit">
           <h2 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
             <CalendarDays className="h-5 w-5 text-primary" /> {copy.upcomingTitle}

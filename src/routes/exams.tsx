@@ -325,7 +325,7 @@ function ExamsPage() {
           })}
         </div>
 
-        <div className="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
           {/* Category sidebar */}
           <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto rounded-3xl border border-border bg-card p-3 lg:block">
             <div className="eyebrow px-3 pb-2 pt-2 text-muted-foreground">Categories</div>
@@ -433,7 +433,7 @@ function ExamsPage() {
             ) : null}
 
             {isLoading && series.length === 0 ? (
-              <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {Array.from({ length: 9 }).map((_, i) => (
                   <Skeleton key={i} className="h-20 rounded-2xl" />
                 ))}
@@ -447,7 +447,7 @@ function ExamsPage() {
                     <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
                       <Sparkles className="h-4 w-4 text-brand-amber" /> {copy.featuredTitle}
                     </div>
-                    <div className="grid gap-3 md:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                       {featured.map((s) => (
                         <FeaturedExamCard
                           key={s._id}
@@ -467,7 +467,7 @@ function ExamsPage() {
                     {featured.length > 0 && (
                       <div className="mb-3 text-sm font-semibold">All exams</div>
                     )}
-                    <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                       {rest.slice(0, shown).map((s) => (
                         <ExamRow
                           key={s._id}

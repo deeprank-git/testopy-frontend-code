@@ -192,14 +192,14 @@ function TypingListPage() {
 
         <div className="mt-6">
           {isLoading ? (
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {Array.from({ length: 4 }).map((_, i) => (
                 <Card key={i} className="flex gap-4 p-4">
                   <Skeleton className="h-28 w-40 shrink-0" />
-                  <div className="flex-1 space-y-3">
+                  <div className="min-w-0 flex-1 space-y-3">
                     <Skeleton className="h-4 w-1/2" />
                     <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-8 w-40" />
+                    <Skeleton className="h-8 w-40 max-w-full" />
                   </div>
                 </Card>
               ))}
@@ -227,7 +227,7 @@ function TypingListPage() {
             />
           ) : (
             <>
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 {items.map((t) => (
                   <TypingTestCard key={t._id} test={t} />
                 ))}

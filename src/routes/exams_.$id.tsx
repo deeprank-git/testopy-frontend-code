@@ -275,7 +275,7 @@ function TestSeriesDetailPage() {
 
         <div
           className={cn(
-            "grid gap-4 items-start",
+            "grid grid-cols-1 gap-4 items-start",
             isOverview ? "lg:grid-cols-[220px_minmax(0,1fr)_260px]" : "lg:grid-cols-[220px_minmax(0,1fr)]",
           )}
         >
@@ -421,7 +421,7 @@ function TestSeriesDetailPage() {
                 <h1 className="text-xl md:text-2xl font-display font-extrabold mb-1">{displayName} Mock Tests</h1>
                 <p className="text-sm text-muted-foreground mb-5">Full-length tests in the real exam pattern. Each one is timed and scored.</p>
                 {testsLoading ? (
-                  <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
                   </div>
                 ) : mockTests.length === 0 ? (
@@ -440,7 +440,7 @@ function TestSeriesDetailPage() {
                 <h1 className="text-xl md:text-2xl font-display font-extrabold mb-1">{displayName} Previous Year Papers</h1>
                 <p className="text-sm text-muted-foreground mb-5">Actual papers from past exams, attempted like a mock test.</p>
                 {testsLoading ? (
-                  <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
                   </div>
                 ) : pypTests.length === 0 ? (

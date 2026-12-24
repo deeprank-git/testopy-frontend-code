@@ -186,7 +186,7 @@ function TestSeriesDetailPage() {
         <ArrowLeft className="h-4 w-4 mr-1.5" /> Back to Categories
       </Button>
 
-      <div className="grid lg:grid-cols-[220px_minmax(0,1fr)_260px] gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_260px] gap-4 items-start">
         {/* Scoped mini sidebar */}
         <Card className="p-4 h-fit">
           <div className="flex items-center gap-3">
@@ -330,13 +330,13 @@ function TestSeriesDetailPage() {
             <Card className="p-5 lg:p-6">
               <h2 className="font-display font-bold text-lg mb-4">Full Length Mock Tests</h2>
               {testsLoading ? (
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
                 </div>
               ) : mockTests.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-8">No mock tests available yet.</p>
               ) : (
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {mockTests.map((t) => (
                     <div key={t._id} className="rounded-xl border border-border p-4 flex flex-col gap-3 hover:shadow-md transition-shadow bg-card">
                       <div className="flex items-start gap-3">
@@ -378,13 +378,13 @@ function TestSeriesDetailPage() {
             <Card className="p-5 lg:p-6">
               <h2 className="font-display font-bold text-lg mb-4">Previous Year Question Papers</h2>
               {testsLoading ? (
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
                 </div>
               ) : pypTests.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-8">No papers available yet.</p>
               ) : (
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {pypTests.map((t) => (
                     <div key={t._id} className="rounded-xl border border-border p-4 flex flex-col gap-3 hover:shadow-md transition-shadow bg-card">
                       <div className="flex items-start gap-3">

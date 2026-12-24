@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExamIcon } from "@/components/site/ExamIcon";
+import { CategoryGlyph } from "@/components/brand/category-visuals";
 import * as categoryService from "@/services/categoryService";
 import * as testSeriesService from "@/services/testSeriesService";
 import * as testService from "@/services/testService";
@@ -118,9 +119,47 @@ function OverviewPage() {
         </Card>
       </div>
 
-      <div className="grid lg:grid-cols-[220px_1fr] gap-4 items-start">
+      {/* Phones and tablets: swipeable category rail, same as the public Exams page */}
+      {isLoading ? (
+        <div className="flex gap-2 overflow-hidden lg:hidden">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-10 w-36 shrink-0 rounded-full" />
+          ))}
+        </div>
+      ) : categories.length > 0 ? (
+        <div
+          role="group"
+          aria-label="Exam categories"
+          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:hidden"
+        >
+          {categories.map((c) => {
+            const active = resolvedCat === c._id;
+            return (
+              <button
+                key={c._id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setActiveCat(c._id)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-sm font-medium transition",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card",
+                )}
+              >
+                <CategoryGlyph name={String(c.name ?? "")} className="h-7 w-7 rounded-full" />
+                {c.name}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {/* grid-cols-1 / minmax(0,…): without them a long exam name stretches the
+          column past the screen instead of being truncated. */}
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-4 items-start">
         {/* Categories */}
-        <Card className="p-3 h-fit">
+        <Card className="hidden p-3 h-fit lg:block">
           <h3 className="font-display font-semibold mb-2 text-sm px-1">Exam Categories</h3>
           {isLoading ? (
             <div className="space-y-1.5">
@@ -162,7 +201,7 @@ function OverviewPage() {
           </div>
 
           {isLoading ? (
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-lg" />)}
             </div>
           ) : filtered.length === 0 ? (
@@ -174,7 +213,7 @@ function OverviewPage() {
               <p className="text-sm text-muted-foreground py-8 text-center">No test series match your search.</p>
             )
           ) : (
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {filtered.map((s) => {
                 const logoUrl = seriesLogoUrl(s);
                 return (
