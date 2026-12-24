@@ -95,7 +95,7 @@ function SeoPage() {
 
   if (isError) {
     return (
-      <div className="max-w-2xl">
+      <div>
         <PageHeader title="SEO" />
         <ErrorState what="SEO settings" onRetry={() => refetch()} />
       </div>
@@ -104,7 +104,7 @@ function SeoPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-2xl space-y-4">
+      <div className="space-y-4">
         <Skeleton className="h-6 w-24" />
         <Skeleton className="h-9 w-full" />
         <Skeleton className="h-24 w-full" />
@@ -121,7 +121,7 @@ function SeoPage() {
   const previewImage = imageSet ? imageUrl : DEFAULT_SHARE_IMAGE;
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <PageHeader
         title="SEO"
         description={
@@ -133,113 +133,118 @@ function SeoPage() {
           </>
         }
       />
-      <Card className="space-y-5 p-6 shadow-sm">
-        <div className="space-y-1">
-          <Label htmlFor="seo-title">Meta title</Label>
-          <Input
-            id="seo-title"
-            value={form.metaTitle}
-            maxLength={TITLE_MAX}
-            placeholder={DEFAULT_TITLE}
-            onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
-          />
-          <p className="flex justify-between text-xs">
-            <span className="text-muted-foreground">Leave empty to use the built-in title.</span>
-            <Counter length={form.metaTitle.trim().length} hint={TITLE_HINT} />
-          </p>
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="seo-description">Meta description</Label>
-          <Textarea
-            id="seo-description"
-            rows={3}
-            value={form.metaDescription}
-            maxLength={DESCRIPTION_MAX}
-            placeholder={DEFAULT_DESCRIPTION}
-            onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
-          />
-          <p className="flex justify-between text-xs">
-            <span className="text-muted-foreground">
-              Leave empty to use the built-in description.
-            </span>
-            <Counter length={form.metaDescription.trim().length} hint={DESCRIPTION_HINT} />
-          </p>
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex items-center gap-1">
-            <Label htmlFor="seo-image">Share image</Label>
-            <UploadInfo spec="shareImage" />
-          </div>
-          <div className="flex items-center gap-2">
+      {/* Wide screens: the form beside its live previews */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+        <Card className="space-y-5 p-6 shadow-sm">
+          <div className="space-y-1">
+            <Label htmlFor="seo-title">Meta title</Label>
             <Input
-              id="seo-image"
-              value={form.ogImage}
-              maxLength={IMAGE_MAX}
-              placeholder="Leave empty to use the built-in image"
-              aria-invalid={imageInvalid}
-              onChange={(e) => setForm({ ...form, ogImage: e.target.value })}
+              id="seo-title"
+              value={form.metaTitle}
+              maxLength={TITLE_MAX}
+              placeholder={DEFAULT_TITLE}
+              onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
             />
-            {imageSet && (
+            <p className="flex justify-between text-xs">
+              <span className="text-muted-foreground">Leave empty to use the built-in title.</span>
+              <Counter length={form.metaTitle.trim().length} hint={TITLE_HINT} />
+            </p>
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="seo-description">Meta description</Label>
+            <Textarea
+              id="seo-description"
+              rows={3}
+              value={form.metaDescription}
+              maxLength={DESCRIPTION_MAX}
+              placeholder={DEFAULT_DESCRIPTION}
+              onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
+            />
+            <p className="flex justify-between text-xs">
+              <span className="text-muted-foreground">
+                Leave empty to use the built-in description.
+              </span>
+              <Counter length={form.metaDescription.trim().length} hint={DESCRIPTION_HINT} />
+            </p>
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="seo-image">Share image</Label>
+              <UploadInfo spec="shareImage" />
+            </div>
+            <div className="flex items-center gap-2">
+              <Input
+                id="seo-image"
+                value={form.ogImage}
+                maxLength={IMAGE_MAX}
+                placeholder="Leave empty to use the built-in image"
+                aria-invalid={imageInvalid}
+                onChange={(e) => setForm({ ...form, ogImage: e.target.value })}
+              />
+              {imageSet && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Remove share image"
+                  onClick={() => setForm({ ...form, ogImage: "" })}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/gif"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) uploadMut.mutate(f);
+                }}
+              />
               <Button
                 type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Remove share image"
-                onClick={() => setForm({ ...form, ogImage: "" })}
+                variant="outline"
+                onClick={() => imageInputRef.current?.click()}
+                disabled={uploadMut.isPending}
               >
-                <X className="h-4 w-4" />
+                <Upload className="mr-1.5 h-4 w-4" />{" "}
+                {uploadMut.isPending ? "Uploading…" : "Upload"}
               </Button>
-            )}
-            <input
-              ref={imageInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/gif"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (f) uploadMut.mutate(f);
-              }}
-            />
+            </div>
+            <p className={`text-xs ${imageInvalid ? "text-destructive" : "text-muted-foreground"}`}>
+              {imageInvalid
+                ? "Use a PNG, JPG or GIF: upload one, or paste a full link starting with https://."
+                : "Shown when a link to the site is shared. 1200 × 630 px PNG or JPG works best."}
+            </p>
+          </div>
+
+          <div className="flex gap-2 pt-1">
             <Button
-              type="button"
-              variant="outline"
-              onClick={() => imageInputRef.current?.click()}
-              disabled={uploadMut.isPending}
+              onClick={() => saveMut.mutate()}
+              disabled={saveMut.isPending || uploadMut.isPending || imageInvalid}
             >
-              <Upload className="mr-1.5 h-4 w-4" /> {uploadMut.isPending ? "Uploading…" : "Upload"}
+              {saveMut.isPending ? "Saving…" : "Save"}
+            </Button>
+            <Button variant="outline" onClick={reset} disabled={saveMut.isPending}>
+              Reset
             </Button>
           </div>
-          <p className={`text-xs ${imageInvalid ? "text-destructive" : "text-muted-foreground"}`}>
-            {imageInvalid
-              ? "Use a PNG, JPG or GIF: upload one, or paste a full link starting with https://."
-              : "Shown when a link to the site is shared. 1200 × 630 px PNG or JPG works best."}
-          </p>
-        </div>
-
-        <SearchResultPreview title={previewTitle} description={previewDescription} />
-        <LinkPreview
-          title={previewTitle}
-          description={previewDescription}
-          image={previewImage}
-          imageBroken={imageBroken}
-          onImageError={() => setImageBroken(true)}
-        />
-
-        <div className="flex gap-2 pt-1">
-          <Button
-            onClick={() => saveMut.mutate()}
-            disabled={saveMut.isPending || uploadMut.isPending || imageInvalid}
-          >
-            {saveMut.isPending ? "Saving…" : "Save"}
-          </Button>
-          <Button variant="outline" onClick={reset} disabled={saveMut.isPending}>
-            Reset
-          </Button>
-        </div>
-      </Card>
+        </Card>
+        <Card className="space-y-5 p-6 shadow-sm xl:sticky xl:top-20">
+          <SearchResultPreview title={previewTitle} description={previewDescription} />
+          <LinkPreview
+            title={previewTitle}
+            description={previewDescription}
+            image={previewImage}
+            imageBroken={imageBroken}
+            onImageError={() => setImageBroken(true)}
+          />
+        </Card>
+      </div>
     </div>
   );
 }
