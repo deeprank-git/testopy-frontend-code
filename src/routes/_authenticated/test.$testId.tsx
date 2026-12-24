@@ -504,9 +504,35 @@ function TestEngine() {
       </div>
 
       <div className="relative">
-      <div className={cn("grid gap-4 p-4 lg:p-6", sections.length > 0 ? "lg:grid-cols-[220px_1fr_320px]" : "lg:grid-cols-[1fr_320px]")}>
+      {/* Phones and tablets: sections as a swipeable rail, so the question stays near the top */}
+      {sections.length > 0 && (
+        <div role="group" aria-label="Sections" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-4 lg:hidden">
+          {sectionBuckets.map((b, i) => {
+            const active = i === activeSectionIdx;
+            return (
+              <button
+                key={b.section._id ?? i}
+                type="button"
+                aria-pressed={active}
+                onClick={() => gotoSection(i)}
+                className={cn(
+                  "inline-flex max-w-[80vw] shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors",
+                  active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
+                )}
+              >
+                <span className="min-w-0 truncate">{b.section.name}</span>
+                <span className={cn("shrink-0 text-xs tabular-nums", active ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                  {b.indices.filter((a) => answered.has(a)).length}/{b.indices.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {/* grid-cols-1 / minmax(0,…): without them long text stretches the column past the screen. */}
+      <div className={cn("grid grid-cols-1 gap-4 p-4 lg:p-6", sections.length > 0 ? "lg:grid-cols-[220px_minmax(0,1fr)_320px]" : "lg:grid-cols-[minmax(0,1fr)_320px]")}>
         {sections.length > 0 && (
-          <Card className="p-4 h-fit rounded-2xl lg:order-first lg:sticky lg:top-20">
+          <Card className="hidden p-4 h-fit rounded-2xl lg:order-first lg:sticky lg:top-20 lg:block">
             <h4 className="font-display font-bold text-sm mb-3">Sections</h4>
             <div className="space-y-1">
               {sectionBuckets.map((b, i) => {
@@ -531,11 +557,11 @@ function TestEngine() {
           </Card>
         )}
         <Card className="p-5 md:p-7 rounded-2xl h-fit">
-          <div className="flex items-center justify-between mb-5 pb-4 border-b border-border">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 mb-5 pb-4 border-b border-border">
             <span className="font-display font-semibold text-sm truncate min-w-0">
               {sections.length > 0 && activeSectionIdx >= 0 ? sectionBuckets[activeSectionIdx].section.name : `Question ${index + 1} of ${totalQuestions}`}
             </span>
-            <div className="flex items-center gap-2 text-xs shrink-0">
+            <div className="flex items-center gap-4 text-xs shrink-0 sm:gap-2">
               <button onClick={toggleMark} className="flex items-center gap-1 text-muted-foreground hover:text-primary">
                 <Bookmark className={cn("h-4 w-4", marked.has(index) && "fill-primary text-primary")} />
                 Mark for Review
@@ -546,7 +572,7 @@ function TestEngine() {
               </button>
             </div>
           </div>
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="rounded-lg bg-ink px-2.5 py-1 font-display text-sm font-bold text-white tabular-nums">Q{index + 1}</span>
             <span className="text-xs text-muted-foreground">
               +{question.marks} marks{question.negativeMarks ? ` · −${question.negativeMarks} negative` : ""}
@@ -555,7 +581,7 @@ function TestEngine() {
               <span className="rounded-full bg-brand-violet/10 px-2 py-0.5 text-[11px] font-semibold text-brand-violet">Marked for review</span>
             )}
           </div>
-          <p className="text-[17px] leading-8 mb-7 text-foreground">{question.questionText}</p>
+          <p className="text-[17px] leading-8 mb-7 text-foreground wrap-anywhere">{question.questionText}</p>
           <RadioGroup value={selected !== null ? String(selected) : ""} onValueChange={(v) => choose(Number(v))} className="space-y-2.5">
             {question.options.map((o, i) => {
               const checked = selected === i;
@@ -577,7 +603,7 @@ function TestEngine() {
                   >
                     {OPTION_LETTERS[i]}
                   </span>
-                  <span>{o.text}</span>
+                  <span className="min-w-0 wrap-anywhere">{o.text}</span>
                 </Label>
               );
             })}
@@ -586,7 +612,8 @@ function TestEngine() {
             <Button variant="outline" className="rounded-full" onClick={() => goto(index - 1)} disabled={index === 0}>
               <ChevronLeft className="h-4 w-4 mr-1" />Previous
             </Button>
-            <div className="flex items-center gap-3">
+            {/* On phones: Previous and Next share a row, Clear Response sits below them */}
+            <div className="order-last flex w-full items-center justify-center gap-3 sm:order-none sm:w-auto">
               {saving && <span className="text-xs text-muted-foreground">Saving…</span>}
               <Button variant="ghost" className="rounded-full" onClick={clearResponse} disabled={selected === null}>
                 <RotateCcw className="h-4 w-4 mr-1.5" /> Clear Response
@@ -697,7 +724,7 @@ function TestEngine() {
               </div>
             ))}
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setConfirmOpen(false)}>
               Continue Test
             </Button>
@@ -715,7 +742,7 @@ function TestEngine() {
             <DialogDescription>What's wrong with this question? (e.g. wrong answer, typo, unclear wording)</DialogDescription>
           </DialogHeader>
           <Textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} placeholder="Describe the issue…" rows={4} />
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setReportOpen(false)}>Cancel</Button>
             <Button onClick={submitReport} disabled={reporting || !reportReason.trim()}>
               {reporting ? "Submitting…" : "Submit Report"}
