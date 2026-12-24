@@ -84,7 +84,7 @@ function AuthPage() {
         <div className="auth-drift-reverse absolute -bottom-48 -right-40 h-[34rem] w-[34rem] rounded-full bg-[#e6ecff] blur-3xl" />
       </div>
 
-      <main className="relative mx-auto grid w-full max-w-[1240px] overflow-hidden rounded-[32px] border border-[#e9e7f2] bg-white p-2.5 shadow-[0_1px_2px_rgb(17_21_46/0.04),0_40px_80px_-40px_rgb(76_45_180/0.35)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-[0.98] motion-safe:duration-500 lg:grid-cols-[46fr_54fr]">
+      <main className="relative mx-auto grid w-full max-w-[1240px] grid-cols-1 overflow-hidden rounded-[32px] border border-[#e9e7f2] bg-white p-2.5 shadow-[0_1px_2px_rgb(17_21_46/0.04),0_40px_80px_-40px_rgb(76_45_180/0.35)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-[0.98] motion-safe:duration-500 lg:grid-cols-[46fr_54fr]">
         <section className="flex flex-col px-5 pb-6 pt-5 sm:px-10 sm:pb-8 sm:pt-8 lg:px-14 lg:py-10">
           <div className="mx-auto flex w-full max-w-[420px] items-center justify-between">
             <Logo />
