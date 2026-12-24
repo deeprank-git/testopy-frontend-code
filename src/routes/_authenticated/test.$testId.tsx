@@ -498,7 +498,7 @@ function TestEngine() {
           <span className="flex items-center gap-1.5"><Award className="h-3.5 w-3.5" /> {test?.totalMarks ?? "-"} Marks</span>
           <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {test?.duration ?? "-"} Minutes</span>
           {test?.negativeMarking && (
-            <span className="flex items-center gap-1.5"><AlertTriangle className="h-3.5 w-3.5" /> +{Number(test?.negativeMarksPerQuestion ?? 0).toFixed(2)} Negative</span>
+            <span className="flex items-center gap-1.5"><AlertTriangle className="h-3.5 w-3.5" /> -{Number(test?.negativeMarksPerQuestion ?? 0).toFixed(2)} Negative</span>
           )}
         </div>
       </div>
