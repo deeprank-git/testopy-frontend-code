@@ -40,7 +40,8 @@ const Run = memo(function Run({
     sig[i] === "c" ? "correct" : sig[i] === "w" ? "wrong" : "pending";
   return (
     <span
-      className={isSpace ? undefined : "whitespace-nowrap"}
+      // Words stay whole, except ones too long for a phone screen.
+      className={isSpace ? undefined : chars.length > 20 ? "wrap-anywhere" : "whitespace-nowrap"}
       data-caret={caretAt >= 0 || undefined}
     >
       {chars.map((ch, i) => (
@@ -114,7 +115,8 @@ export const PassageView = memo(function PassageView({
       ref={boxRef}
       lang={lang}
       className={cn(
-        "relative max-h-[22rem] select-none overflow-y-auto whitespace-pre-wrap text-xl leading-[2.2] md:text-2xl",
+        // Phones: about four lines, so the line being typed stays above the keyboard.
+        "relative max-h-[9.5rem] select-none overflow-y-auto whitespace-pre-wrap text-xl leading-[1.9] sm:max-h-[22rem] sm:leading-[2.2] md:text-2xl",
         mono && "font-mono tracking-tight",
       )}
       aria-label="Passage to type"

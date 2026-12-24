@@ -57,7 +57,7 @@ export const AuthField = forwardRef<HTMLInputElement, FieldProps>(function AuthF
           ref={ref}
           id={fieldId}
           className={cn(
-            "h-12 w-full rounded-xl border border-[#e9e7f2] bg-white pl-11 text-[15px] text-[#11152e] shadow-[0_1px_2px_rgb(17_21_46/0.04)] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[#a3a9ba] hover:border-[#d9d3f0] focus:border-primary/60 focus:ring-4 focus:ring-primary/10 disabled:opacity-60",
+            "h-12 w-full rounded-xl border border-[#e9e7f2] bg-white pl-11 text-base text-[#11152e] sm:text-[15px] shadow-[0_1px_2px_rgb(17_21_46/0.04)] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[#a3a9ba] hover:border-[#d9d3f0] focus:border-primary/60 focus:ring-4 focus:ring-primary/10 disabled:opacity-60",
             trailing ? "pr-12" : "pr-4",
             className,
           )}
@@ -394,7 +394,7 @@ export function SubmitButton({
       type="submit"
       disabled={busy}
       aria-busy={busy}
-      className="group h-12 w-full rounded-xl bg-linear-to-r from-[#713cf5] to-[#6a42f0] text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgb(113_60_245/0.9)] hover:from-[#6532ea] hover:to-[#5f37e6]"
+      className="group h-auto min-h-12 w-full whitespace-normal rounded-xl bg-linear-to-r from-[#713cf5] to-[#6a42f0] text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgb(113_60_245/0.9)] hover:from-[#6532ea] hover:to-[#5f37e6]"
     >
       {busy ? (
         <>

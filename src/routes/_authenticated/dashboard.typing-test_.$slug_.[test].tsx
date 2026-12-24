@@ -249,14 +249,15 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
 
   return (
     <div className="mt-4 space-y-4">
-      <Card className="sticky top-16 z-20 flex flex-wrap items-center gap-x-5 gap-y-2 p-3 md:p-4">
-        <div className="min-w-0 flex-1">
+      {/* Phones: one slim row (the name is in the breadcrumb), leaving room for the keyboard. */}
+      <Card className="sticky top-16 z-20 flex flex-wrap items-center gap-x-2 gap-y-2 p-3 sm:gap-x-5 md:p-4">
+        <div className="min-w-0 flex-1 max-sm:hidden">
           <p className="truncate font-semibold" lang={lang}>
             {test.title}
           </p>
           <TypingBadges test={test} showExam={false} className="mt-1" />
         </div>
-        <div className="flex items-center gap-4 text-center tabular-nums">
+        <div className="flex items-center gap-4 text-center tabular-nums max-sm:flex-1 max-sm:gap-3">
           <div>
             <div
               className={cn(
@@ -297,7 +298,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button size="sm" disabled={phase !== "running"}>
-                <Send className="mr-1 h-4 w-4" /> Submit
+                <Send className="mr-1 h-4 w-4 max-sm:hidden" /> Submit
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -324,7 +325,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
       {/* Typing window: the passage itself is where you type (hidden input). */}
       <div>
         <Card
-          className="relative cursor-text rounded-2xl p-6 md:p-8"
+          className="relative cursor-text rounded-2xl p-4 sm:p-6 md:p-8"
           onClick={() => inputRef.current?.focus()}
         >
           <textarea
@@ -348,7 +349,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
           />
 
           {phase === "ready" && (
-            <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white shadow">
+            <span className="pointer-events-none rounded-full bg-ink px-3 py-1 text-xs font-medium text-white shadow max-sm:mx-auto max-sm:mt-3 max-sm:block max-sm:w-fit sm:absolute sm:bottom-3 sm:left-1/2 sm:-translate-x-1/2">
               Start typing to begin
             </span>
           )}

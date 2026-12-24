@@ -191,7 +191,7 @@ export function ResultView({
           <p className="mt-3 text-sm text-muted-foreground">Nothing was typed.</p>
         ) : (
           <TooltipProvider delayDuration={150}>
-            <p lang={test.language} className="mt-3 text-lg leading-loose">
+            <p lang={test.language} className="mt-3 wrap-anywhere text-lg leading-loose">
               {review.map((w, i) => (
                 <ReviewWordSpan key={i} w={w} />
               ))}
