@@ -230,7 +230,7 @@ function AdminProfilePage() {
         </div>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="admin-profile-name">Name</Label>
               <Input
@@ -257,7 +257,7 @@ function AdminProfilePage() {
               <FieldError id="admin-profile-email-error" message={errors.email} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="admin-profile-username">Username</Label>
               <Input
@@ -299,7 +299,7 @@ function AdminProfilePage() {
             />
             <FieldError id="admin-profile-address-error" message={errors.address} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="admin-profile-city">City</Label>
               <Input

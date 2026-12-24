@@ -125,7 +125,7 @@ function ReportsPage() {
             <TableRow>
               <TableHead>Reported by</TableHead>
               <TableHead>Question</TableHead>
-              <TableHead>Test</TableHead>
+              <TableHead className="min-w-[200px]">Test</TableHead>
               <TableHead>Reason</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Reported</TableHead>

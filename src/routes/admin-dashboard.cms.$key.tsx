@@ -337,7 +337,7 @@ function HistorySheet({
   const revs = data?.data ?? [];
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent className="w-full overflow-y-auto">
         <SheetHeader>
           <SheetTitle>History</SheetTitle>
           <SheetDescription>

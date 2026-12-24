@@ -8,6 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { cn } from "@/lib/utils";
 
 export type Crumb = { label: string; href?: string };
 
@@ -48,7 +49,7 @@ export function AdminBreadcrumbs({ className }: { className?: string }) {
           const hideOnMobile = i < crumbs.length - 2 ? "hidden md:inline-flex" : undefined;
           return (
             <Fragment key={`${c.label}-${i}`}>
-              <BreadcrumbItem className={hideOnMobile}>
+              <BreadcrumbItem className={cn("min-w-0", hideOnMobile)}>
                 {last || !c.href ? (
                   <BreadcrumbPage className="max-w-[220px] truncate">{c.label}</BreadcrumbPage>
                 ) : (
@@ -61,7 +62,7 @@ export function AdminBreadcrumbs({ className }: { className?: string }) {
               </BreadcrumbItem>
               {!last && (
                 <BreadcrumbSeparator
-                  className={i < crumbs.length - 2 ? "hidden md:block" : undefined}
+                  className={cn("shrink-0", i < crumbs.length - 2 && "hidden md:block")}
                 />
               )}
             </Fragment>

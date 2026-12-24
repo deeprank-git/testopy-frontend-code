@@ -340,7 +340,7 @@ function AdminTypingPage() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-16" />
-              <TableHead>Title</TableHead>
+              <TableHead className="min-w-[220px]">Title</TableHead>
               <TableHead>Language / keyboard</TableHead>
               <TableHead>Exam</TableHead>
               <TableHead>Time / target</TableHead>

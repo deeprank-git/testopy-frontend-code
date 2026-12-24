@@ -188,14 +188,14 @@ function MessagesPage() {
       <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Message from {viewing?.name}</DialogTitle>
+            <DialogTitle className="wrap-anywhere">Message from {viewing?.name}</DialogTitle>
           </DialogHeader>
           {viewing && (
             <div className="space-y-3 text-sm">
               <div>
                 <Label className="text-xs text-muted-foreground">Email</Label>
                 <p>
-                  <a href={`mailto:${viewing.email}`} className="text-primary hover:underline">
+                  <a href={`mailto:${viewing.email}`} className="text-primary wrap-anywhere hover:underline">
                     {viewing.email}
                   </a>
                 </p>
@@ -213,7 +213,7 @@ function MessagesPage() {
               {viewing.subject && (
                 <div>
                   <Label className="text-xs text-muted-foreground">Subject</Label>
-                  <p>{viewing.subject}</p>
+                  <p className="wrap-anywhere">{viewing.subject}</p>
                 </div>
               )}
               <div>
@@ -222,7 +222,7 @@ function MessagesPage() {
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">Message</Label>
-                <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/50 p-3 wrap-break-word">
+                <p className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/50 p-3 wrap-anywhere">
                   {viewing.message}
                 </p>
               </div>

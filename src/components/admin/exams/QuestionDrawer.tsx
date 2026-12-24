@@ -340,7 +340,7 @@ export function QuestionDrawer({
                         <X className="size-4" />
                       </Button>
                     ) : (
-                      <span className="w-9" />
+                      <span className="w-9 max-sm:hidden" />
                     )}
                   </div>
                 );
