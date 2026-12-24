@@ -321,7 +321,7 @@ function AdminPdfsPage() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-16" />
-              <TableHead>Title</TableHead>
+              <TableHead className="min-w-[220px]">Title</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Language</TableHead>
               <TableHead>Type</TableHead>

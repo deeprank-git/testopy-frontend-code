@@ -109,7 +109,7 @@ export function NavbarView({ content: c }: { content: SectionContent<typeof layo
             : "border-b border-transparent bg-transparent",
         )}
       >
-        <div className="container mx-auto flex h-16 items-center gap-3 px-4 lg:h-[72px] lg:px-6">
+        <div className="container mx-auto flex h-16 items-center gap-3 px-4 max-[359px]:gap-2 lg:h-[72px] lg:px-6">
           <Logo size="h-9 lg:h-10" boxClassName="shrink-0" />
 
           <nav aria-label="Main" className="hidden min-w-0 flex-1 justify-center xl:flex">
@@ -142,7 +142,7 @@ export function NavbarView({ content: c }: { content: SectionContent<typeof layo
             </div>
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 max-[359px]:gap-0 xl:ml-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}

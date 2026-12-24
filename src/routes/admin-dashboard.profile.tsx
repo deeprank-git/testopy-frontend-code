@@ -166,7 +166,7 @@ function AdminProfilePage() {
 
   if (loadFailed) {
     return (
-      <div className="max-w-2xl">
+      <div>
         <PageHeader
           title="Profile Settings"
           description="Manage your personal admin account details."
@@ -178,7 +178,7 @@ function AdminProfilePage() {
 
   if (loading) {
     return (
-      <div className="max-w-2xl space-y-4">
+      <div className="space-y-4">
         <Skeleton className="h-6 w-40" />
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="space-y-1">
@@ -191,168 +191,171 @@ function AdminProfilePage() {
   }
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <PageHeader
         title="Profile Settings"
         description="Manage your personal admin account details."
       />
-      <Card className="p-6 shadow-sm">
-        <div className="flex items-center gap-4 mb-6">
-          <ProfileAvatar
-            size="md"
-            user={form}
-            pendingPhoto={pictureFile}
-            onPhotoSelected={(file) => {
-              setPictureFile(file);
-              setPendingAvatar(null);
-            }}
-            pendingAvatar={pendingAvatar}
-            onAvatarSelected={(id) => {
-              setPendingAvatar(id);
-              setPictureFile(null);
-            }}
-          />
-          <div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={onFileSelected}
-            />
-            <div className="flex items-center gap-1">
-              <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
-                Change Picture
-              </Button>
-              <UploadInfo spec="profilePhoto" />
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="admin-profile-name">Name</Label>
-              <Input
-                id="admin-profile-name"
-                autoComplete="name"
-                maxLength={PROFILE_LIMITS.name}
-                {...invalidProps("admin-profile-name-error", errors.name)}
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-              <FieldError id="admin-profile-name-error" message={errors.name} />
-            </div>
-            <div>
-              <Label htmlFor="admin-profile-email">Email</Label>
-              <Input
-                id="admin-profile-email"
-                type="email"
-                autoComplete="email"
-                maxLength={PROFILE_LIMITS.email}
-                {...invalidProps("admin-profile-email-error", errors.email)}
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-              <FieldError id="admin-profile-email-error" message={errors.email} />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="admin-profile-username">Username</Label>
-              <Input
-                id="admin-profile-username"
-                autoComplete="username"
-                maxLength={30}
-                {...invalidProps("admin-profile-username-error", errors.username)}
-                value={form.username}
-                onChange={(e) => setForm({ ...form, username: e.target.value })}
-                placeholder="e.g. admin_jane"
-              />
-              <FieldError id="admin-profile-username-error" message={errors.username} />
-            </div>
-            <div>
-              <Label htmlFor="admin-profile-mobile">Mobile Number</Label>
-              <Input
-                id="admin-profile-mobile"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                maxLength={16}
-                {...invalidProps("admin-profile-mobile-error", errors.mobile)}
-                value={form.mobile}
-                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-                placeholder="10-digit mobile number"
-              />
-              <FieldError id="admin-profile-mobile-error" message={errors.mobile} />
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="admin-profile-address">Address</Label>
-            <Input
-              id="admin-profile-address"
-              autoComplete="street-address"
-              maxLength={PROFILE_LIMITS.address}
-              {...invalidProps("admin-profile-address-error", errors.address)}
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-            />
-            <FieldError id="admin-profile-address-error" message={errors.address} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="admin-profile-city">City</Label>
-              <Input
-                id="admin-profile-city"
-                autoComplete="address-level2"
-                maxLength={PROFILE_LIMITS.city}
-                {...invalidProps("admin-profile-city-error", errors.city)}
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
-              />
-              <FieldError id="admin-profile-city-error" message={errors.city} />
-            </div>
-            <div>
-              <Label htmlFor="admin-profile-country">Country</Label>
-              <Input
-                id="admin-profile-country"
-                autoComplete="country-name"
-                maxLength={PROFILE_LIMITS.country}
-                {...invalidProps("admin-profile-country-error", errors.country)}
-                value={form.country}
-                onChange={(e) => setForm({ ...form, country: e.target.value })}
-              />
-              <FieldError id="admin-profile-country-error" message={errors.country} />
-            </div>
-          </div>
-          <div className="flex gap-2 pt-2">
-            <Button onClick={save} disabled={saveMut.isPending}>
-              {saveMut.isPending ? "Saving…" : "Save Changes"}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setAttempted(false);
-                load();
+      {/* Wide screens: account details beside the password card */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Card className="p-6 shadow-sm">
+          <div className="flex items-center gap-4 mb-6">
+            <ProfileAvatar
+              size="md"
+              user={form}
+              pendingPhoto={pictureFile}
+              onPhotoSelected={(file) => {
+                setPictureFile(file);
+                setPendingAvatar(null);
               }}
-            >
-              Reset
-            </Button>
+              pendingAvatar={pendingAvatar}
+              onAvatarSelected={(id) => {
+                setPendingAvatar(id);
+                setPictureFile(null);
+              }}
+            />
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={onFileSelected}
+              />
+              <div className="flex items-center gap-1">
+                <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                  Change Picture
+                </Button>
+                <UploadInfo spec="profilePhoto" />
+              </div>
+            </div>
           </div>
-        </div>
-      </Card>
 
-      <Card className="mt-6 flex flex-col gap-3 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 className="font-display font-semibold">Password</h3>
-          <p className="text-sm text-muted-foreground">
-            Update your password regularly for security.
-          </p>
-        </div>
-        <Button variant="outline" onClick={() => setPwdOpen(true)}>
-          <KeyRound className="mr-2 h-4 w-4" /> Change Password
-        </Button>
-      </Card>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="admin-profile-name">Name</Label>
+                <Input
+                  id="admin-profile-name"
+                  autoComplete="name"
+                  maxLength={PROFILE_LIMITS.name}
+                  {...invalidProps("admin-profile-name-error", errors.name)}
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+                <FieldError id="admin-profile-name-error" message={errors.name} />
+              </div>
+              <div>
+                <Label htmlFor="admin-profile-email">Email</Label>
+                <Input
+                  id="admin-profile-email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={PROFILE_LIMITS.email}
+                  {...invalidProps("admin-profile-email-error", errors.email)}
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+                <FieldError id="admin-profile-email-error" message={errors.email} />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="admin-profile-username">Username</Label>
+                <Input
+                  id="admin-profile-username"
+                  autoComplete="username"
+                  maxLength={30}
+                  {...invalidProps("admin-profile-username-error", errors.username)}
+                  value={form.username}
+                  onChange={(e) => setForm({ ...form, username: e.target.value })}
+                  placeholder="e.g. admin_jane"
+                />
+                <FieldError id="admin-profile-username-error" message={errors.username} />
+              </div>
+              <div>
+                <Label htmlFor="admin-profile-mobile">Mobile Number</Label>
+                <Input
+                  id="admin-profile-mobile"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={16}
+                  {...invalidProps("admin-profile-mobile-error", errors.mobile)}
+                  value={form.mobile}
+                  onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                  placeholder="10-digit mobile number"
+                />
+                <FieldError id="admin-profile-mobile-error" message={errors.mobile} />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="admin-profile-address">Address</Label>
+              <Input
+                id="admin-profile-address"
+                autoComplete="street-address"
+                maxLength={PROFILE_LIMITS.address}
+                {...invalidProps("admin-profile-address-error", errors.address)}
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+              <FieldError id="admin-profile-address-error" message={errors.address} />
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="admin-profile-city">City</Label>
+                <Input
+                  id="admin-profile-city"
+                  autoComplete="address-level2"
+                  maxLength={PROFILE_LIMITS.city}
+                  {...invalidProps("admin-profile-city-error", errors.city)}
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                />
+                <FieldError id="admin-profile-city-error" message={errors.city} />
+              </div>
+              <div>
+                <Label htmlFor="admin-profile-country">Country</Label>
+                <Input
+                  id="admin-profile-country"
+                  autoComplete="country-name"
+                  maxLength={PROFILE_LIMITS.country}
+                  {...invalidProps("admin-profile-country-error", errors.country)}
+                  value={form.country}
+                  onChange={(e) => setForm({ ...form, country: e.target.value })}
+                />
+                <FieldError id="admin-profile-country-error" message={errors.country} />
+              </div>
+            </div>
+            <div className="flex gap-2 pt-2">
+              <Button onClick={save} disabled={saveMut.isPending}>
+                {saveMut.isPending ? "Saving…" : "Save Changes"}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setAttempted(false);
+                  load();
+                }}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="flex flex-col gap-3 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between xl:flex-col xl:items-stretch">
+          <div>
+            <h3 className="font-display font-semibold">Password</h3>
+            <p className="text-sm text-muted-foreground">
+              Update your password regularly for security.
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => setPwdOpen(true)}>
+            <KeyRound className="mr-2 h-4 w-4" /> Change Password
+          </Button>
+        </Card>
+      </div>
 
       <Dialog open={pwdOpen} onOpenChange={setPwdOpen}>
         <DialogContent>

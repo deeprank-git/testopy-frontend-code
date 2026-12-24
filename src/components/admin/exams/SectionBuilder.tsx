@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sectionTotals, type SectionDraft } from "@/lib/admin/exam-rules";
 
-const GRID = "grid grid-cols-[minmax(0,1fr)_64px_64px_64px_36px] gap-2";
+const COLUMNS = "sm:grid-cols-[minmax(0,1fr)_64px_64px_64px_36px]";
+// Phones: the name takes its own row, with the labelled numbers below it.
+const ROW = `grid grid-cols-[repeat(3,minmax(0,1fr))_36px] items-end gap-2 max-sm:rounded-xl max-sm:border max-sm:border-border max-sm:p-3 ${COLUMNS}`;
 
 /**
  * Editable list of test sections. `lockedIds` are sections that already have
@@ -27,7 +29,9 @@ export function SectionBuilder({
   return (
     <div className="space-y-2">
       {value.length > 0 && (
-        <div className={`${GRID} px-1 text-xs font-medium text-muted-foreground`}>
+        <div
+          className={`hidden gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid ${COLUMNS}`}
+        >
           <span>Section</span>
           <span>Qs</span>
           <span>Marks</span>
@@ -38,37 +42,47 @@ export function SectionBuilder({
       {value.map((s, i) => {
         const locked = !!s._id && lockedIds.includes(s._id);
         return (
-          <div key={s._id ?? `new-${i}`} className={GRID}>
+          <div key={s._id ?? `new-${i}`} className={ROW}>
             <Input
               aria-label={`Section ${i + 1} name`}
               value={s.name}
               onChange={(e) => update(i, { name: e.target.value })}
               placeholder="e.g. Reasoning"
+              className="max-sm:col-span-full"
             />
-            <Input
-              aria-label={`Section ${i + 1} questions`}
-              type="number"
-              min={1}
-              value={numberValue(s.no_of_questions)}
-              onChange={(e) => update(i, { no_of_questions: e.target.valueAsNumber })}
-              className="px-2"
-            />
-            <Input
-              aria-label={`Section ${i + 1} marks`}
-              type="number"
-              min={1}
-              value={numberValue(s.no_of_marks)}
-              onChange={(e) => update(i, { no_of_marks: e.target.valueAsNumber })}
-              className="px-2"
-            />
-            <Input
-              aria-label={`Section ${i + 1} minutes`}
-              type="number"
-              min={1}
-              value={numberValue(s.duration)}
-              onChange={(e) => update(i, { duration: e.target.valueAsNumber })}
-              className="px-2"
-            />
+            <div className="min-w-0">
+              <span className="mb-1 block text-xs text-muted-foreground sm:hidden">Questions</span>
+              <Input
+                aria-label={`Section ${i + 1} questions`}
+                type="number"
+                min={1}
+                value={numberValue(s.no_of_questions)}
+                onChange={(e) => update(i, { no_of_questions: e.target.valueAsNumber })}
+                className="px-2"
+              />
+            </div>
+            <div className="min-w-0">
+              <span className="mb-1 block text-xs text-muted-foreground sm:hidden">Marks</span>
+              <Input
+                aria-label={`Section ${i + 1} marks`}
+                type="number"
+                min={1}
+                value={numberValue(s.no_of_marks)}
+                onChange={(e) => update(i, { no_of_marks: e.target.valueAsNumber })}
+                className="px-2"
+              />
+            </div>
+            <div className="min-w-0">
+              <span className="mb-1 block text-xs text-muted-foreground sm:hidden">Minutes</span>
+              <Input
+                aria-label={`Section ${i + 1} minutes`}
+                type="number"
+                min={1}
+                value={numberValue(s.duration)}
+                onChange={(e) => update(i, { duration: e.target.valueAsNumber })}
+                className="px-2"
+              />
+            </div>
             <Button
               type="button"
               variant="ghost"

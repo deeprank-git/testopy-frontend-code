@@ -235,7 +235,7 @@ function PagesPage() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Title</TableHead>
+            <TableHead className="min-w-[200px]">Title</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Updated By</TableHead>
             <TableHead className="text-right">Actions</TableHead>

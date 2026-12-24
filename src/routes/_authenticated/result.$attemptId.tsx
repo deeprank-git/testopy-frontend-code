@@ -184,7 +184,7 @@ function ResultPage() {
         {/* Score hero — every value comes from the attempt result / leaderboard */}
         <section className="surface-ink relative overflow-hidden rounded-[28px] p-6 md:p-8">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid opacity-[0.06] invert mask-fade-radial" />
-          <div className="relative grid gap-8 lg:grid-cols-[auto_1fr_auto] lg:items-center">
+          <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center">
             <ScoreRing percent={Number(result.percentage ?? 0)} score={score} total={totalMarks} />
 
             <div className="min-w-0">
@@ -234,7 +234,7 @@ function ResultPage() {
           {sectionRanges.length === 0 ? (
             <p className="py-6 text-center text-xs text-muted-foreground">This test has no sections configured.</p>
           ) : (
-            <div className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
               {sectionRanges.map((r) => {
                 const slice = breakdown.slice(r.start, r.end + 1);
                 const correct = slice.filter((q) => q.attempted && q.isCorrect).length;
@@ -262,7 +262,7 @@ function ResultPage() {
         </Card>
 
         {/* Question review */}
-        <div className="grid lg:grid-cols-[1fr_280px] gap-4 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-4 items-start">
           <Card className="rounded-3xl p-5 md:p-6">
             <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as any); }}>
               <TabsList className="bg-transparent p-0 h-auto flex flex-wrap gap-1 justify-start border-b border-border w-full rounded-none mb-4">
@@ -290,7 +290,7 @@ function ResultPage() {
                     <Flag className="h-3.5 w-3.5" /> Report Question
                   </button>
                 </div>
-                <p className="text-[15px] leading-7 mb-5">{current.questionText}</p>
+                <p className="text-[15px] leading-7 mb-5 wrap-anywhere">{current.questionText}</p>
                 <div className="space-y-2 mb-5">
                   {(current.options as any[]).map((o, oi) => {
                     const isCorrect = oi === current.correctAnswer;
@@ -299,7 +299,7 @@ function ResultPage() {
                       <div
                         key={oi}
                         className={cn(
-                          "rounded-lg border px-4 py-2.5 text-sm",
+                          "rounded-lg border px-4 py-2.5 text-sm wrap-anywhere",
                           isCorrect ? "border-success bg-success/5" : isYour ? "border-destructive bg-destructive/5" : "border-border",
                         )}
                       >
@@ -311,7 +311,7 @@ function ResultPage() {
                   })}
                 </div>
                 {current.explanation && (
-                  <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">
+                  <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground wrap-anywhere">
                     <div className="font-semibold text-foreground mb-1 flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" /> Explanation</div>
                     {current.explanation}
                   </div>
@@ -371,7 +371,7 @@ function ResultPage() {
             <DialogDescription>What's wrong with this question? (e.g. wrong answer, typo, unclear wording)</DialogDescription>
           </DialogHeader>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Describe the issue…" rows={4} />
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setReportingId(null)}>Cancel</Button>
             <Button onClick={() => reportMut.mutate()} disabled={reportMut.isPending || !reason.trim()}>
               {reportMut.isPending ? "Submitting…" : "Submit Report"}
@@ -401,7 +401,8 @@ function ScoreRing({ percent, score, total }: { percent: number; score: number; 
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <div className="font-display text-4xl font-extrabold text-white tabular-nums">
+          {/* A decimal score ("56.25") needs the smaller size to stay inside the ring */}
+          <div className={cn("font-display font-extrabold text-white tabular-nums", Number.isInteger(p) ? "text-4xl" : "text-3xl")}>
             {p}
             <span className="text-xl text-white/50">%</span>
           </div>
