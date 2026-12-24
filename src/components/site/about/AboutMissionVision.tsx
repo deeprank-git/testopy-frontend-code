@@ -18,7 +18,7 @@ export function AboutMissionVisionView({
 }) {
   return (
     <section aria-label="Mission and vision" className={cn(CONTAINER, "pb-20 lg:pb-28")}>
-      <div className="grid gap-5 md:grid-cols-2 lg:gap-6">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
         <Reveal className="h-full">
           <article className="flex h-full flex-col rounded-[22px] border border-border bg-card p-8 shadow-card lg:p-10">
             <p className={EYEBROW}>{c.missionTitle}</p>

@@ -139,7 +139,7 @@ function PdfsPage() {
             aria-hidden
             className="absolute -bottom-24 right-40 h-64 w-64 rounded-full bg-brand-violet/10 blur-3xl"
           />
-          <div className="relative grid items-end gap-8 lg:grid-cols-[1.2fr_1fr]">
+          <div className="relative grid grid-cols-1 items-end gap-8 lg:grid-cols-[1.2fr_1fr]">
             <StudyMaterialHeading content={copy} />
             <div className="flex flex-col gap-2.5">
               <div className="relative">
@@ -256,7 +256,7 @@ function PdfsPage() {
             )}
 
             {isLoading ? (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <Card key={i} className="overflow-hidden p-0">
                     <Skeleton className="aspect-[16/10] w-full rounded-none" />
@@ -287,7 +287,7 @@ function PdfsPage() {
               />
             ) : (
               <>
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {items.map((pdf) => (
                     <StudyMaterialCard key={pdf._id} pdf={pdf} />
                   ))}

@@ -27,7 +27,7 @@ export function AboutFeaturesView({
           {c.heading}
         </h2>
       </Reveal>
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+      <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {c.items.map((r, i) => {
           const Icon = FEATURE_ICONS[r.slot];
           return (

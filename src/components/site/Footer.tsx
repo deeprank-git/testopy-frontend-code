@@ -95,7 +95,7 @@ export function FooterView({ content: c }: { content: FooterContent }) {
     <footer className="relative mt-24 overflow-hidden border-t border-border bg-card">
       <div className="pointer-events-none absolute inset-0 bg-dots opacity-40 mask-fade-b" />
       <div className="relative container mx-auto px-4 pb-8 pt-16 lg:px-6">
-        <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="max-w-sm">
             <Logo size="h-10" boxClassName="justify-start" />
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{c.blurb}</p>

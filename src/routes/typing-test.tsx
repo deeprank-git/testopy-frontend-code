@@ -124,7 +124,7 @@ function TypingListPage() {
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-grid opacity-[0.07] invert mask-fade-radial"
           />
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
+          <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
             <div>
               <TypingHeading content={copy} />
               <div className="relative mt-7 max-w-md">

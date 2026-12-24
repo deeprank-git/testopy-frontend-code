@@ -149,7 +149,7 @@ function DashboardTyping() {
           </div>
 
           {/* Personal bests (narrow) and all attempts (wide) side by side; stacked on small screens. */}
-          <div className="grid items-stretch gap-5 lg:grid-cols-5">
+          <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-5">
             <Card className="flex flex-col overflow-hidden p-0 lg:col-span-2">
               <PanelHeader
                 icon={Trophy}
