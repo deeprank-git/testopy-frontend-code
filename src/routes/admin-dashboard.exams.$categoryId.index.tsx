@@ -26,6 +26,7 @@ import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { PublishBadge, StatusBadge } from "@/components/admin/StatusBadge";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { PermanentDeleteDialog } from "@/components/admin/PermanentDeleteDialog";
 import { CategoryDialog } from "@/components/admin/exams/CategoryDialog";
 import { SeriesDrawer, type Series } from "@/components/admin/exams/SeriesDrawer";
 import { seriesLogo } from "@/lib/series-logo";
@@ -78,6 +79,7 @@ function CategoryPage() {
   const [categoryDialog, setCategoryDialog] = useState(false);
   const [drawer, setDrawer] = useState<{ open: boolean; series?: Series }>({ open: false });
   const [archiveTarget, setArchiveTarget] = useState<Series | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Series | null>(null);
 
   const counts = useMemo(
     () => ({
@@ -274,6 +276,11 @@ function CategoryPage() {
                                 onSelect: () => setArchiveTarget(s),
                                 destructive: true,
                               },
+                              {
+                                label: "Delete",
+                                onSelect: () => setDeleteTarget(s),
+                                destructive: true,
+                              },
                             ]
                           : [
                               {
@@ -281,6 +288,11 @@ function CategoryPage() {
                                 onSelect: () => setDrawer({ open: true, series: s }),
                               },
                               { label: "Restore", onSelect: () => restore.mutate(s._id) },
+                              {
+                                label: "Delete",
+                                onSelect: () => setDeleteTarget(s),
+                                destructive: true,
+                              },
                             ]
                       }
                     />
@@ -324,6 +336,13 @@ function CategoryPage() {
         description={`Archive "${archiveTarget?.name ?? ""}"? It will be unpublished and hidden from students. You can restore it from the Archived filter.`}
         isPending={archive.isPending}
         onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <PermanentDeleteDialog
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        what="Series"
+        description={`Permanently delete "${deleteTarget?.name ?? ""}" with all its tests, questions and exam-date alerts, including archived ones? This can't be undone. If students have attempted any of its tests, nothing is deleted.`}
+        remove={testSeriesService.permanentDeleteTestSeries}
       />
     </>
   );

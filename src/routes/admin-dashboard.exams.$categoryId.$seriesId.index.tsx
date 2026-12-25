@@ -40,6 +40,7 @@ import { PublishBadge, StatusBadge } from "@/components/admin/StatusBadge";
 import { LoadingRows } from "@/components/admin/LoadingRows";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { PermanentDeleteDialog } from "@/components/admin/PermanentDeleteDialog";
 import { SeriesDrawer, type Series } from "@/components/admin/exams/SeriesDrawer";
 import { TestDrawer } from "@/components/admin/exams/TestDrawer";
 import type { AdminTest } from "@/components/admin/exams/types";
@@ -101,6 +102,7 @@ function SeriesPage() {
   const [seriesDrawer, setSeriesDrawer] = useState(false);
   const [testDrawer, setTestDrawer] = useState<{ open: boolean; testId?: string }>({ open: false });
   const [archiveTarget, setArchiveTarget] = useState<AdminTest | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminTest | null>(null);
 
   const counts = useMemo(
     () => ({
@@ -413,6 +415,12 @@ function SeriesPage() {
                                   Restore
                                 </DropdownMenuItem>
                               )}
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onSelect={() => setDeleteTarget(t)}
+                              >
+                                Delete
+                              </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>
@@ -457,6 +465,13 @@ function SeriesPage() {
         description={`Archive "${archiveTarget?.title ?? ""}"? It will be unpublished and hidden from students. Past attempts are kept. You can restore it from the Archived filter.`}
         isPending={archive.isPending}
         onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <PermanentDeleteDialog
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        what="Test"
+        description={`Permanently delete "${deleteTarget?.title ?? ""}" and all its questions? This can't be undone. If students have attempted it, nothing is deleted.`}
+        remove={testService.permanentDeleteTest}
       />
     </>
   );

@@ -87,6 +87,12 @@ export async function restoreTestSeries(id: string) {
   return res.data;
 }
 
+/** Really deletes it and everything inside; 409 if students have attempted any of it. */
+export async function permanentDeleteTestSeries(id: string) {
+  const res = await axiosClient.delete(`/admin/test-series/${id}/permanent`);
+  return res.data;
+}
+
 export async function deleteTestSeries(id: string) {
   const res = await axiosClient.delete(`/admin/test-series/${id}`);
   return res.data;

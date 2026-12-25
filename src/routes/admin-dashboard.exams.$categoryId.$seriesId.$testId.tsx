@@ -47,6 +47,7 @@ import { PublishBadge, StatusBadge, type Tone } from "@/components/admin/StatusB
 import { LoadingRows } from "@/components/admin/LoadingRows";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { PermanentDeleteDialog } from "@/components/admin/PermanentDeleteDialog";
 import { TestDrawer } from "@/components/admin/exams/TestDrawer";
 import { QuestionDrawer, type QuestionDrawerMode } from "@/components/admin/exams/QuestionDrawer";
 import { BulkUploadDialog } from "@/components/admin/exams/BulkUploadDialog";
@@ -128,6 +129,7 @@ function TestPage() {
     mode: { kind: "create", section: "" },
   });
   const [archiveTarget, setArchiveTarget] = useState<AdminQuestion | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminQuestion | null>(null);
 
   // Default to the first section once the test has loaded.
   useEffect(() => {
@@ -455,6 +457,12 @@ function TestPage() {
                                 Restore
                               </DropdownMenuItem>
                             )}
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onSelect={() => setDeleteTarget(q)}
+                            >
+                              Delete
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -503,6 +511,13 @@ function TestPage() {
         description="Archive this question? It will be removed from the test for students (past attempts are kept). You can restore it from the Archived filter."
         isPending={archive.isPending}
         onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <PermanentDeleteDialog
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        what="Question"
+        description={`Permanently delete this question? This can't be undone. If students have attempted this test, nothing is deleted.`}
+        remove={questionService.permanentDeleteQuestion}
       />
     </>
   );

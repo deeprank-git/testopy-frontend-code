@@ -55,6 +55,12 @@ export async function restoreCategory(id: string) {
   return res.data;
 }
 
+/** Really deletes it and everything inside; 409 if students have attempted any of it. */
+export async function permanentDeleteCategory(id: string) {
+  const res = await axiosClient.delete(`/admin/categories/${id}/permanent`);
+  return res.data;
+}
+
 export async function deleteCategory(id: string) {
   const res = await axiosClient.delete(`/admin/categories/${id}`);
   return res.data;

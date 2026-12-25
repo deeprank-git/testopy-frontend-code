@@ -53,6 +53,12 @@ export async function restoreQuestion(id: string) {
   return res.data;
 }
 
+/** Really deletes it and everything inside; 409 if students have attempted any of it. */
+export async function permanentDeleteQuestion(id: string) {
+  const res = await axiosClient.delete(`/admin/questions/${id}/permanent`);
+  return res.data;
+}
+
 export async function deleteQuestion(id: string) {
   const res = await axiosClient.delete(`/admin/questions/${id}`);
   return res.data;

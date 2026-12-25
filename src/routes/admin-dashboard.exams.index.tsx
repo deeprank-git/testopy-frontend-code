@@ -17,6 +17,7 @@ import { SearchInput } from "@/components/admin/DataCard";
 import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { PermanentDeleteDialog } from "@/components/admin/PermanentDeleteDialog";
 import { CategoryDialog } from "@/components/admin/exams/CategoryDialog";
 
 export const Route = createFileRoute("/admin-dashboard/exams/")({ component: ExamsIndex });
@@ -47,6 +48,7 @@ function ExamsIndex() {
   const [search, setSearch] = useState("");
   const [dialog, setDialog] = useState<{ open: boolean; category?: Category }>({ open: false });
   const [archiveTarget, setArchiveTarget] = useState<Category | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
 
   const counts = {
     active: all.filter((c) => c.isActive).length,
@@ -163,6 +165,7 @@ function ExamsIndex() {
                             destructive: true,
                           }
                         : { label: "Restore", onSelect: () => restore.mutate(c._id) },
+                      { label: "Delete", onSelect: () => setDeleteTarget(c), destructive: true },
                     ]}
                   />
                 )}
@@ -195,6 +198,13 @@ function ExamsIndex() {
         itemLabel={`"${archiveTarget?.name ?? ""}"`}
         isPending={archive.isPending}
         onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <PermanentDeleteDialog
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        what="Category"
+        description={`Permanently delete "${deleteTarget?.name ?? ""}" with all its test series, tests and questions, including archived ones? This can't be undone. If students have attempted any of its tests, nothing is deleted.`}
+        remove={categoryService.permanentDeleteCategory}
       />
     </>
   );
