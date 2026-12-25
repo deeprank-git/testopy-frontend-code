@@ -646,8 +646,14 @@ Any subset of the create fields (same `tags`/`isPublished`/`currentAffairsImage`
 **Success — 200**: `{ "success": true, "message": "Article updated", "data": { ...article... } }`
 **Errors**: 404 `{ "success": false, "message": "Article not found" }` (also returned if a new `currentAffairsImage` was sent for an article that turns out not to exist)
 
-### DELETE `/api/admin/current-affairs/:id` (soft delete)
-**Success — 200**: `{ "success": true, "message": "Article deleted (soft)" }` (no `data`)
+### DELETE `/api/admin/current-affairs/:id` (archive)
+Hides and unpublishes the article. `PATCH { "isActive": true }` restores it as a draft; admins list archived articles with `GET /api/current-affairs?isActive=false`.
+**Success — 200**: `{ "success": true, "message": "Article archived" }` (no `data`)
+**Errors**: 404 `{ "success": false, "message": "Article not found" }`
+
+### DELETE `/api/admin/current-affairs/:id/permanent`
+Really deletes the article and its uploaded image.
+**Success — 200**: `{ "success": true, "message": "Article permanently deleted" }`
 **Errors**: 404 `{ "success": false, "message": "Article not found" }`
 
 ### Current Affairs data ingestion (scrapers) — not part of this HTTP API

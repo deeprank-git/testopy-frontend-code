@@ -7,6 +7,8 @@ export async function getCurrentAffairs(params?: {
   q?: string;
   limit?: number;
   isPublished?: boolean;
+  /** Admin only: false lists archived articles, true the rest. */
+  isActive?: boolean;
   fields?: "summary";
   /** Paged results (admin list): the response adds total, page and pages. */
   page?: number;
@@ -92,7 +94,19 @@ export async function updateCurrentAffair(id: string, data: CurrentAffairInput) 
   return res.data;
 }
 
-export async function deleteCurrentAffair(id: string) {
+/** Hides the article from students; restoreCurrentAffair brings it back. */
+export async function archiveCurrentAffair(id: string) {
   const res = await axiosClient.delete(`/admin/current-affairs/${id}`);
+  return res.data;
+}
+
+export async function restoreCurrentAffair(id: string) {
+  const res = await axiosClient.patch(`/admin/current-affairs/${id}`, { isActive: true });
+  return res.data;
+}
+
+/** Really deletes it (archiveCurrentAffair only hides it). */
+export async function permanentDeleteCurrentAffair(id: string) {
+  const res = await axiosClient.delete(`/admin/current-affairs/${id}/permanent`);
   return res.data;
 }

@@ -32,6 +32,7 @@ export function PermanentDeleteDialog({
       // Counts and lists at every level of the Exams pages can change.
       qc.invalidateQueries({ queryKey: ["admin"] });
       qc.invalidateQueries({ queryKey: ["exam-alerts"] });
+      qc.invalidateQueries({ queryKey: ["ad-current-affairs"] });
       onClose();
     },
   });
