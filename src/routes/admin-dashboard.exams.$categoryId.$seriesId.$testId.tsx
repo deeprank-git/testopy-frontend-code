@@ -1,7 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Check, ListChecks, MoreHorizontal, Pencil, Plus, Upload } from "lucide-react";
+import {
+  Check,
+  ListChecks,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Upload,
+  Image as ImageIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -409,7 +417,15 @@ function TestPage() {
                         {(q.order ?? 0) + 1}
                       </TableCell>
                       <TableCell>
-                        <p className="line-clamp-2 max-w-2xl">{q.questionText}</p>
+                        <p className="line-clamp-2 max-w-2xl">
+                          {q.image && (
+                            <ImageIcon
+                              className="mr-1.5 inline size-4 text-muted-foreground"
+                              aria-label="Has an image"
+                            />
+                          )}
+                          {q.questionText}
+                        </p>
                       </TableCell>
                       {showSectionColumn && (
                         <TableCell className="whitespace-nowrap text-muted-foreground">

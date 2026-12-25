@@ -71,6 +71,18 @@ export const UPLOAD_SPECS = {
       "Optional: without one, a tile with the test's language is shown.",
     ],
   },
+  questionImage: {
+    title: "Question image",
+    shape: "Any. Landscape or square reads best on phones.",
+    size: "800–1200 px wide",
+    format: "PNG for diagrams, tables and text; JPG or WebP for photos",
+    fileSize: "Under 200 KB is ideal (20 MB max)",
+    tips: [
+      "Shown whole (never cropped) under the question text. Students can tap it to enlarge.",
+      "Use it for figures, graphs, tables or passages. Question text is still required.",
+      "Crop empty space around the figure, and don't mark the answer on it.",
+    ],
+  },
   siteLogo: {
     title: "Site logo",
     shape: "Horizontal, about 3:1 to 4:1 (the built-in logo is 926 × 279 px)",

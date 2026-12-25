@@ -23,6 +23,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { QuestionImage } from "@/components/site/QuestionImage";
+import { resolveMediaUrl } from "@/services/mediaService";
 import { toast } from "sonner";
 import { seriesLogoUrl } from "@/lib/series-logo";
 
@@ -35,6 +37,7 @@ const OPTION_LETTERS = ["A", "B", "C", "D", "E"];
 type Question = {
   _id: string;
   questionText: string;
+  image?: string;
   options: { text: string }[];
   marks: number;
   negativeMarks: number;
@@ -581,7 +584,10 @@ function TestEngine() {
               <span className="rounded-full bg-brand-violet/10 px-2 py-0.5 text-[11px] font-semibold text-brand-violet">Marked for review</span>
             )}
           </div>
-          <p className="text-[17px] leading-8 mb-7 text-foreground wrap-anywhere">{question.questionText}</p>
+          <p className={cn("text-[17px] leading-8 text-foreground wrap-anywhere", question.image ? "mb-4" : "mb-7")}>{question.questionText}</p>
+          {question.image && (
+            <QuestionImage key={question._id} src={resolveMediaUrl(question.image)} className="mb-7" />
+          )}
           <RadioGroup value={selected !== null ? String(selected) : ""} onValueChange={(v) => choose(Number(v))} className="space-y-2.5">
             {question.options.map((o, i) => {
               const checked = selected === i;

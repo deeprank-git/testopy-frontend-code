@@ -16,6 +16,9 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, FormDrawer } from "@/components/admin/FormDrawer";
+import { ImageField } from "@/components/admin/ImageField";
+import { QuestionImage } from "@/components/site/QuestionImage";
+import { UploadInfo } from "@/components/site/UploadInfo";
 import {
   OPTION_LETTERS,
   emptyQuestionForm,
@@ -26,6 +29,7 @@ import {
 } from "@/lib/admin/exam-rules";
 import { apiError } from "@/lib/admin/ui-helpers";
 import { cn } from "@/lib/utils";
+import { resolveMediaUrl } from "@/services/mediaService";
 import * as questionService from "@/services/questionService";
 import type { AdminQuestion, TestSection } from "./types";
 
@@ -77,6 +81,15 @@ export function QuestionDrawer({
 
   const [form, setForm] = useState<QuestionForm>(initialForm);
   const [initial, setInitial] = useState<QuestionForm>(initialForm);
+  // The image saved on the question being edited or duplicated.
+  const [savedImage, setSavedImage] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
+  const resetImage = (saved = "") => {
+    setSavedImage(saved);
+    setImageFile(null);
+    setRemoveImage(false);
+  };
   const [errors, setErrors] = useState<ReturnType<typeof validateQuestionForm>>({});
   const [preview, setPreview] = useState(false);
   const [addedCount, setAddedCount] = useState(0);
@@ -86,13 +99,14 @@ export function QuestionDrawer({
     const f = initialForm();
     setForm(f);
     setInitial(f);
+    resetImage((mode.kind === "edit" ? mode.question : mode.copyFrom)?.image);
     setErrors({});
     setPreview(false);
     setAddedCount(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mode]);
 
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+  const dirty = JSON.stringify(form) !== JSON.stringify(initial) || !!imageFile || removeImage;
   const set = <K extends keyof QuestionForm>(key: K, value: QuestionForm[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
@@ -112,8 +126,11 @@ export function QuestionDrawer({
         marks: Number(form.marks),
       };
       return mode.kind === "edit"
-        ? questionService.updateQuestion(mode.question._id, payload)
-        : questionService.createQuestion(payload);
+        ? questionService.updateQuestion(mode.question._id, payload, { imageFile, removeImage })
+        : questionService.createQuestion(payload, {
+            imageFile,
+            copyImageFrom: savedImage && !removeImage ? mode.copyFrom?._id : undefined,
+          });
     },
     onSuccess: (_d, next) => {
       qc.invalidateQueries({ queryKey: ["admin", "questions", { testId }] });
@@ -124,6 +141,7 @@ export function QuestionDrawer({
         const blank = blankFor(form.section);
         setForm(blank);
         setInitial(blank);
+        resetImage();
         setErrors({});
         setPreview(false);
         setAddedCount((n) => n + 1);
@@ -272,7 +290,7 @@ export function QuestionDrawer({
       )}
 
       {preview ? (
-        <QuestionPreview form={form} />
+        <QuestionPreview form={form} image={imageFile ?? (removeImage ? "" : savedImage)} />
       ) : (
         <>
           <div className="space-y-2">
@@ -287,6 +305,26 @@ export function QuestionDrawer({
               autoFocus
             />
             <FieldError>{errors.questionText}</FieldError>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-1">
+              <Label>
+                Image <span className="font-normal text-muted-foreground">(optional)</span>
+              </Label>
+              <UploadInfo spec="questionImage" />
+            </div>
+            <ImageField
+              currentUrl={savedImage || undefined}
+              file={imageFile}
+              onFileChange={(f) => {
+                setImageFile(f);
+                if (f) setRemoveImage(false);
+              }}
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              removed={removeImage}
+              onRemovedChange={setRemoveImage}
+            />
           </div>
 
           <div className="space-y-2">
@@ -392,12 +430,21 @@ export function QuestionDrawer({
 }
 
 /** Student-style rendering of the question being edited. */
-function QuestionPreview({ form }: { form: QuestionForm }) {
+function QuestionPreview({ form, image }: { form: QuestionForm; image: File | string }) {
+  const [fileUrl, setFileUrl] = useState("");
+  useEffect(() => {
+    if (typeof image === "string") return setFileUrl("");
+    const url = URL.createObjectURL(image);
+    setFileUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
+  const src = typeof image === "string" ? image && resolveMediaUrl(image) : fileUrl;
   return (
     <div className="space-y-4 rounded-xl border border-border bg-muted/30 p-5">
       <p className="whitespace-pre-wrap text-base font-medium">
         {form.questionText || <span className="text-muted-foreground">No question text yet</span>}
       </p>
+      <QuestionImage src={src} />
       <div className="space-y-2">
         {form.options.map((opt, i) => {
           const correct = form.correctAnswer === i;

@@ -12,8 +12,39 @@ export async function getQuestionsAdmin(testId?: string) {
   return res.data;
 }
 
-export async function createQuestion(data: Record<string, unknown>) {
-  const res = await axiosClient.post("/admin/questions", data);
+export type QuestionImageInput = {
+  /** New image to upload. */
+  imageFile?: File | null;
+  /** Edit only: clears the saved image (ignored with imageFile). */
+  removeImage?: boolean;
+  /** Create only: id of a question whose image is copied (ignored with imageFile). */
+  copyImageFrom?: string;
+};
+
+// JSON as usual; multipart only when there is a file to send.
+function questionBody(data: Record<string, unknown>, image: QuestionImageInput) {
+  const { imageFile, removeImage, copyImageFrom } = image;
+  if (!imageFile) {
+    return {
+      ...data,
+      ...(removeImage ? { removeImage } : {}),
+      ...(copyImageFrom ? { copyImageFrom } : {}),
+    };
+  }
+  const fd = new FormData();
+  for (const [key, value] of Object.entries(data)) {
+    if (value === undefined || value === null) continue;
+    fd.append(key, typeof value === "object" ? JSON.stringify(value) : String(value));
+  }
+  fd.append("questionImage", imageFile);
+  return fd;
+}
+
+export async function createQuestion(
+  data: Record<string, unknown>,
+  image: QuestionImageInput = {},
+) {
+  const res = await axiosClient.post("/admin/questions", questionBody(data, image));
   return res.data;
 }
 
@@ -43,8 +74,12 @@ export async function getBulkTemplateCsv() {
   return res.data as Blob;
 }
 
-export async function updateQuestion(id: string, data: Record<string, unknown>) {
-  const res = await axiosClient.patch(`/admin/questions/${id}`, data);
+export async function updateQuestion(
+  id: string,
+  data: Record<string, unknown>,
+  image: QuestionImageInput = {},
+) {
+  const res = await axiosClient.patch(`/admin/questions/${id}`, questionBody(data, image));
   return res.data;
 }
 

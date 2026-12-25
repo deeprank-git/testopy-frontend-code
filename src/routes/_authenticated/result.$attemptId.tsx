@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { QuestionImage } from "@/components/site/QuestionImage";
+import { resolveMediaUrl } from "@/services/mediaService";
 import { toast } from "sonner";
 import * as testAttemptService from "@/services/testAttemptService";
 import * as testService from "@/services/testService";
@@ -291,6 +293,13 @@ function ResultPage() {
                   </button>
                 </div>
                 <p className="text-[15px] leading-7 mb-5 wrap-anywhere">{current.questionText}</p>
+                {current.image && (
+                  <QuestionImage
+                    key={current.questionId}
+                    src={resolveMediaUrl(current.image)}
+                    className="mb-5"
+                  />
+                )}
                 <div className="space-y-2 mb-5">
                   {(current.options as any[]).map((o, oi) => {
                     const isCorrect = oi === current.correctAnswer;
