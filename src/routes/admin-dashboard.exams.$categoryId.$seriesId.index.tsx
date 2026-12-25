@@ -32,6 +32,7 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { ExamLogo } from "@/components/brand/ExamLogo";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { DataCard, SearchInput } from "@/components/admin/DataCard";
+import { SortableArea, SortableRow, useReorder } from "@/components/admin/sortable";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { NotFoundState } from "@/components/admin/NotFoundState";
@@ -115,7 +116,17 @@ function SeriesPage() {
     inView as unknown as Record<string, unknown>[],
     ["title"],
   );
-  const rows = paginated as unknown as AdminTest[];
+  // Drag-to-reorder only makes sense on the full, unfiltered list, so that view
+  // isn't paged: a test can be dragged to any position.
+  const canReorder = view === "all" && !search.trim();
+  const rows = canReorder ? inView : (paginated as unknown as AdminTest[]);
+  const rowIds = rows.map((t) => t._id);
+  const onDragEnd = useReorder({
+    queryKey: ["admin", "tests", { seriesId }],
+    items: allTests,
+    visibleIds: rowIds,
+    save: testService.reorderTests,
+  });
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["admin", "tests", { seriesId }] });
@@ -262,7 +273,7 @@ function SeriesPage() {
           </>
         }
         footer={
-          totalPages > 1 ? (
+          !canReorder && totalPages > 1 ? (
             <AdminPager page={page} totalPages={totalPages} onPageChange={setPage} />
           ) : undefined
         }
@@ -291,116 +302,137 @@ function SeriesPage() {
             )}
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="min-w-[220px]">Test</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead className="text-right">Sections</TableHead>
-                <TableHead className="min-w-[150px]">Questions</TableHead>
-                <TableHead className="text-right">Duration</TableHead>
-                <TableHead className="text-right">Attempts</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="w-10">
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {testsQuery.isLoading ? (
-                <LoadingRows colSpan={8} />
-              ) : (
-                rows.map((t) => {
-                  const planned = plannedQuestions(t);
-                  const filled = t.totalQuestions ?? 0;
-                  const active = t.isActive !== false;
-                  return (
-                    <TableRow key={t._id} className="cursor-pointer" onClick={() => openTest(t)}>
-                      <TableCell className="font-medium">{t.title}</TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {t.paperType === "previous_year"
-                          ? `PYQ${t.examDate ? ` · ${formatMonthYear(t.examDate)}` : ""}`
-                          : "Mock"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {t.sections?.length ?? 0}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <span className="w-14 text-sm tabular-nums">
-                            {filled}/{planned}
-                          </span>
-                          <Progress
-                            value={planned ? Math.min(100, (filled / planned) * 100) : 0}
-                            className="h-1.5 w-20"
-                          />
-                        </div>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
-                        {t.duration ?? 0} min
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {(t.attemptsCount ?? 0).toLocaleString()}
-                      </TableCell>
-                      <TableCell>
-                        <PublishBadge isActive={active} isPublished={t.isPublished} />
-                      </TableCell>
-                      <TableCell onClick={(e) => e.stopPropagation()}>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Actions for ${t.title}`}
-                            >
-                              <MoreHorizontal className="size-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => openTest(t)}>
-                              Manage questions
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => setTestDrawer({ open: true, testId: t._id })}
-                            >
-                              Edit details
-                            </DropdownMenuItem>
-                            {active && (
-                              <DropdownMenuItem
-                                disabled={!t.isPublished && !isComplete(t)}
-                                onSelect={() => toggleTestPublish.mutate(t)}
+          <SortableArea ids={rowIds} layout="rows" onDragEnd={onDragEnd}>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {canReorder && (
+                    <TableHead className="w-10">
+                      <span className="sr-only">Reorder</span>
+                    </TableHead>
+                  )}
+                  <TableHead className="min-w-[220px]">Test</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead className="text-right">Sections</TableHead>
+                  <TableHead className="min-w-[150px]">Questions</TableHead>
+                  <TableHead className="text-right">Duration</TableHead>
+                  <TableHead className="text-right">Attempts</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="w-10">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {testsQuery.isLoading ? (
+                  <LoadingRows colSpan={canReorder ? 9 : 8} />
+                ) : (
+                  rows.map((t) => {
+                    const planned = plannedQuestions(t);
+                    const filled = t.totalQuestions ?? 0;
+                    const active = t.isActive !== false;
+                    return (
+                      <SortableRow
+                        key={t._id}
+                        id={t._id}
+                        title={t.title}
+                        enabled={canReorder}
+                        onClick={() => openTest(t)}
+                      >
+                        <TableCell className="font-medium">{t.title}</TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">
+                          {t.paperType === "previous_year"
+                            ? `PYQ${t.examDate ? ` · ${formatMonthYear(t.examDate)}` : ""}`
+                            : "Mock"}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {t.sections?.length ?? 0}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span className="w-14 text-sm tabular-nums">
+                              {filled}/{planned}
+                            </span>
+                            <Progress
+                              value={planned ? Math.min(100, (filled / planned) * 100) : 0}
+                              className="h-1.5 w-20"
+                            />
+                          </div>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-right tabular-nums">
+                          {t.duration ?? 0} min
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {(t.attemptsCount ?? 0).toLocaleString()}
+                        </TableCell>
+                        <TableCell>
+                          <PublishBadge isActive={active} isPublished={t.isPublished} />
+                        </TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Actions for ${t.title}`}
                               >
-                                {t.isPublished
-                                  ? "Unpublish"
-                                  : isComplete(t)
-                                    ? "Publish"
-                                    : "Publish (incomplete)"}
+                                <MoreHorizontal className="size-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onSelect={() => openTest(t)}>
+                                Manage questions
                               </DropdownMenuItem>
-                            )}
-                            <DropdownMenuSeparator />
-                            {active ? (
                               <DropdownMenuItem
-                                className="text-destructive focus:text-destructive"
-                                onSelect={() => setArchiveTarget(t)}
+                                onSelect={() => setTestDrawer({ open: true, testId: t._id })}
                               >
-                                Archive
+                                Edit details
                               </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem onSelect={() => restore.mutate(t._id)}>
-                                Restore
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
+                              {active && (
+                                <DropdownMenuItem
+                                  disabled={!t.isPublished && !isComplete(t)}
+                                  onSelect={() => toggleTestPublish.mutate(t)}
+                                >
+                                  {t.isPublished
+                                    ? "Unpublish"
+                                    : isComplete(t)
+                                      ? "Publish"
+                                      : "Publish (incomplete)"}
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuSeparator />
+                              {active ? (
+                                <DropdownMenuItem
+                                  className="text-destructive focus:text-destructive"
+                                  onSelect={() => setArchiveTarget(t)}
+                                >
+                                  Archive
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem onSelect={() => restore.mutate(t._id)}>
+                                  Restore
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </SortableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </SortableArea>
         )}
       </DataCard>
+
+      {view === "all" && counts.all > 1 && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          {canReorder
+            ? "Drag the handle on a row to change the order students see."
+            : "Clear the search to reorder tests."}
+        </p>
+      )}
 
       {series && (
         <SeriesDrawer

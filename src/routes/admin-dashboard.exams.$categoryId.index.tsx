@@ -19,6 +19,7 @@ import {
   NewEntityCard,
   PopularChip,
 } from "@/components/admin/EntityCard";
+import { SortableArea, SortableCard, useReorder } from "@/components/admin/sortable";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { SearchInput } from "@/components/admin/DataCard";
 import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
@@ -97,6 +98,16 @@ function CategoryPage() {
       .filter((s) => matchesView(s, view))
       .filter((s) => s.name.toLowerCase().includes(q));
   }, [allSeries, view, search]);
+
+  // Drag-to-reorder only makes sense on the full, unfiltered list.
+  const canReorder = view === "all" && !search.trim();
+  const visibleIds = visible.map((s) => s._id);
+  const onDragEnd = useReorder({
+    queryKey: ["admin", "series", { categoryId }],
+    items: allSeries,
+    visibleIds,
+    save: testSeriesService.reorderTestSeries,
+  });
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["admin", "series", { categoryId }] });
@@ -223,53 +234,73 @@ function CategoryPage() {
           />
         )
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((s) => {
-            const active = s.isActive !== false;
-            return (
-              <EntityCard
-                key={s._id}
-                href={`/admin-dashboard/exams/${categoryId}/${s._id}`}
-                title={s.name}
-                media={<ExamLogo name={s.name} image={seriesLogo(s)} className="h-14 w-14" />}
-                muted={!active}
-                subtitle={`${s.totalTests ?? 0} tests`}
-                badges={
-                  <>
-                    <PublishBadge isActive={active} isPublished={s.isPublished} />
-                    {s.isPopular && <PopularChip />}
-                  </>
-                }
-                actions={
-                  active
-                    ? [
-                        { label: "Edit", onSelect: () => setDrawer({ open: true, series: s }) },
-                        {
-                          label: s.isPublished ? "Unpublish" : "Publish",
-                          onSelect: () => togglePublish.mutate(s),
-                        },
-                        {
-                          label: s.isPopular ? "Remove from popular" : "Mark as popular",
-                          onSelect: () => togglePopular.mutate(s),
-                        },
-                        {
-                          label: "Archive",
-                          onSelect: () => setArchiveTarget(s),
-                          destructive: true,
-                        },
-                      ]
-                    : [
-                        { label: "Edit", onSelect: () => setDrawer({ open: true, series: s }) },
-                        { label: "Restore", onSelect: () => restore.mutate(s._id) },
-                      ]
-                }
-              />
-            );
-          })}
-          {view === "all" && !search && (
-            <NewEntityCard label="New test series" onClick={openCreate} />
-          )}
-        </div>
+        <SortableArea ids={visibleIds} onDragEnd={onDragEnd}>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((s) => {
+              const active = s.isActive !== false;
+              return (
+                <SortableCard key={s._id} id={s._id} title={s.name} enabled={canReorder}>
+                  {(dragHandle) => (
+                    <EntityCard
+                      dragHandle={dragHandle}
+                      href={`/admin-dashboard/exams/${categoryId}/${s._id}`}
+                      title={s.name}
+                      media={<ExamLogo name={s.name} image={seriesLogo(s)} className="h-14 w-14" />}
+                      muted={!active}
+                      subtitle={`${s.totalTests ?? 0} tests`}
+                      badges={
+                        <>
+                          <PublishBadge isActive={active} isPublished={s.isPublished} />
+                          {s.isPopular && <PopularChip />}
+                        </>
+                      }
+                      actions={
+                        active
+                          ? [
+                              {
+                                label: "Edit",
+                                onSelect: () => setDrawer({ open: true, series: s }),
+                              },
+                              {
+                                label: s.isPublished ? "Unpublish" : "Publish",
+                                onSelect: () => togglePublish.mutate(s),
+                              },
+                              {
+                                label: s.isPopular ? "Remove from popular" : "Mark as popular",
+                                onSelect: () => togglePopular.mutate(s),
+                              },
+                              {
+                                label: "Archive",
+                                onSelect: () => setArchiveTarget(s),
+                                destructive: true,
+                              },
+                            ]
+                          : [
+                              {
+                                label: "Edit",
+                                onSelect: () => setDrawer({ open: true, series: s }),
+                              },
+                              { label: "Restore", onSelect: () => restore.mutate(s._id) },
+                            ]
+                      }
+                    />
+                  )}
+                </SortableCard>
+              );
+            })}
+            {view === "all" && !search && (
+              <NewEntityCard label="New test series" onClick={openCreate} />
+            )}
+          </div>
+        </SortableArea>
+      )}
+
+      {view === "all" && counts.all > 1 && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          {canReorder
+            ? "Drag the handle on a card to change the order students see. Popular exams and exams with more tests can still be listed first."
+            : "Clear the search to reorder test series."}
+        </p>
       )}
 
       {category && (

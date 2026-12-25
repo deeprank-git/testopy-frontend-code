@@ -76,6 +76,12 @@ export async function updateTestSeries(
   return res.data;
 }
 
+/** Admin-only: persist display sequence — `ids` in the order they should appear. */
+export async function reorderTestSeries(ids: string[]) {
+  const res = await axiosClient.patch("/admin/test-series/reorder", { ids });
+  return res.data;
+}
+
 export async function restoreTestSeries(id: string) {
   const res = await axiosClient.patch(`/admin/test-series/${id}`, { isActive: true });
   return res.data;

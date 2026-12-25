@@ -25,6 +25,12 @@ export async function updateTest(id: string, data: Record<string, unknown>) {
   return res.data;
 }
 
+/** Admin-only: persist display sequence — `ids` in the order they should appear. */
+export async function reorderTests(ids: string[]) {
+  const res = await axiosClient.patch("/admin/tests/reorder", { ids });
+  return res.data;
+}
+
 export async function restoreTest(id: string) {
   const res = await axiosClient.patch(`/admin/tests/${id}`, { isActive: true });
   return res.data;
