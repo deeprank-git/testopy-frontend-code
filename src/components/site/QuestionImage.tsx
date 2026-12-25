@@ -4,18 +4,26 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { cn } from "@/lib/utils";
 
 /**
- * The optional picture of a question, shown whole; clicking it opens a larger
+ * The optional picture of a question (or its explanation), shown whole; clicking it opens a larger
  * view. Pass a `key` per question where one place shows several in turn, so
  * the previous picture never stays up while the next one loads.
  */
-export function QuestionImage({ src, className }: { src?: string; className?: string }) {
+export function QuestionImage({
+  src,
+  of = "question",
+  className,
+}: {
+  src?: string;
+  of?: "question" | "explanation";
+  className?: string;
+}) {
   // The address that failed, so a new `src` gets its own try.
   const [failed, setFailed] = useState<string | null>(null);
   if (!src) return null;
   if (failed === src) {
     return (
       <LoadError
-        what="This question's image"
+        what={`This ${of}'s image`}
         onRetry={() => setFailed(null)}
         className={className}
       />
@@ -26,7 +34,7 @@ export function QuestionImage({ src, className }: { src?: string; className?: st
       <DialogTrigger asChild>
         <button
           type="button"
-          aria-label="Enlarge the question image"
+          aria-label={`Enlarge the ${of} image`}
           className={cn(
             "block w-fit max-w-full cursor-zoom-in rounded-lg border border-border bg-white p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             className,
@@ -34,13 +42,13 @@ export function QuestionImage({ src, className }: { src?: string; className?: st
         >
           <img
             src={src}
-            alt="Figure for this question"
+            alt={`Figure for this ${of}`}
             className="max-h-80 max-w-full object-contain"
             onError={() => setFailed(src)}
           />
         </button>
       </DialogTrigger>
-      <LargeView src={src} title="Question image" />
+      <LargeView src={src} title={of === "question" ? "Question image" : "Explanation image"} />
     </Dialog>
   );
 }

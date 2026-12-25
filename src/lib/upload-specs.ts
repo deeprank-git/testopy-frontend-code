@@ -95,6 +95,17 @@ export const UPLOAD_SPECS = {
       "Don't include the letter A–E in the picture; it's shown beside it.",
     ],
   },
+  explanationImage: {
+    title: "Explanation image",
+    shape: "Any. Landscape or square reads best on phones.",
+    size: "800–1200 px wide",
+    format: "PNG for diagrams and worked steps; JPG or WebP for photos",
+    fileSize: "Under 200 KB is ideal (20 MB max)",
+    tips: [
+      "Shown whole (never cropped) with the explanation, only after the student submits.",
+      "Works with or without explanation text.",
+    ],
+  },
   siteLogo: {
     title: "Site logo",
     shape: "Horizontal, about 3:1 to 4:1 (the built-in logo is 926 × 279 px)",

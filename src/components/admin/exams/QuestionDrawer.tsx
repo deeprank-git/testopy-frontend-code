@@ -90,12 +90,19 @@ export function QuestionDrawer({
   const [savedImage, setSavedImage] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [removeImage, setRemoveImage] = useState(false);
+  // The same three for the explanation's image.
+  const [savedExplanationImage, setSavedExplanationImage] = useState("");
+  const [explanationFile, setExplanationFile] = useState<File | null>(null);
+  const [removeExplanationImage, setRemoveExplanationImage] = useState(false);
   const [optionImages, setOptionImages] = useState(NO_OPTION_IMAGES);
   const [initialOptionImages, setInitialOptionImages] = useState(NO_OPTION_IMAGES);
   const resetImages = (q?: AdminQuestion) => {
     setSavedImage(q?.image ?? "");
     setImageFile(null);
     setRemoveImage(false);
+    setSavedExplanationImage(q?.explanationImage ?? "");
+    setExplanationFile(null);
+    setRemoveExplanationImage(false);
     const saved = NO_OPTION_IMAGES.map((none, i) => q?.options[i]?.image ?? none);
     setOptionImages(saved);
     setInitialOptionImages(saved);
@@ -122,6 +129,8 @@ export function QuestionDrawer({
     JSON.stringify(form) !== JSON.stringify(initial) ||
     !!imageFile ||
     removeImage ||
+    !!explanationFile ||
+    removeExplanationImage ||
     optionImages.some((image, i) => image !== initialOptionImages[i]);
   const set = <K extends keyof QuestionForm>(key: K, value: QuestionForm[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -152,11 +161,16 @@ export function QuestionDrawer({
         ? questionService.updateQuestion(mode.question._id, payload, {
             imageFile,
             removeImage,
+            explanationFile,
+            removeExplanationImage,
             optionFiles,
           })
         : questionService.createQuestion(payload, {
             imageFile,
             copyImageFrom: savedImage && !removeImage ? mode.copyFrom?._id : undefined,
+            explanationFile,
+            copyExplanationImageFrom:
+              savedExplanationImage && !removeExplanationImage ? mode.copyFrom?._id : undefined,
             optionFiles,
             copyOptionImagesFrom: payload.options.some((o) => o.image)
               ? mode.copyFrom?._id
@@ -330,6 +344,9 @@ export function QuestionDrawer({
           form={form}
           image={imageFile ?? (removeImage ? "" : savedImage)}
           optionImages={optionImages}
+          explanationImage={
+            explanationFile ?? (removeExplanationImage ? "" : savedExplanationImage)
+          }
         />
       ) : (
         <>
@@ -463,6 +480,24 @@ export function QuestionDrawer({
               rows={3}
               placeholder="Shown to students after they submit"
             />
+            <div className="flex items-center gap-1 pt-1">
+              <Label>
+                Explanation image{" "}
+                <span className="font-normal text-muted-foreground">(optional)</span>
+              </Label>
+              <UploadInfo spec="explanationImage" />
+            </div>
+            <ImageField
+              currentUrl={savedExplanationImage || undefined}
+              file={explanationFile}
+              onFileChange={(f) => {
+                setExplanationFile(f);
+                if (f) setRemoveExplanationImage(false);
+              }}
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              removed={removeExplanationImage}
+              onRemovedChange={setRemoveExplanationImage}
+            />
           </div>
 
           <div className="space-y-2">
@@ -489,12 +524,15 @@ function QuestionPreview({
   form,
   image,
   optionImages,
+  explanationImage,
 }: {
   form: QuestionForm;
   image: File | string;
   optionImages: OptionImages;
+  explanationImage: File | string;
 }) {
   const src = useImageSrc(image);
+  const explanationSrc = useImageSrc(explanationImage);
   return (
     <div className="space-y-4 rounded-xl border border-border bg-muted/30 p-5">
       <p className="whitespace-pre-wrap text-base font-medium">
@@ -528,10 +566,11 @@ function QuestionPreview({
           );
         })}
       </div>
-      {form.explanation.trim() && (
+      {(form.explanation.trim() || explanationImage) && (
         <div className="rounded-lg bg-muted p-3 text-sm">
           <p className="mb-1 font-medium">Explanation</p>
           <p className="whitespace-pre-wrap text-muted-foreground">{form.explanation}</p>
+          <QuestionImage of="explanation" src={explanationSrc} className="mt-2" />
         </div>
       )}
       <p className="text-xs text-muted-foreground">Marks: {form.marks}</p>

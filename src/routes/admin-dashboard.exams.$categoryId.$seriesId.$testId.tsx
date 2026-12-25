@@ -439,7 +439,7 @@ function TestPage() {
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{q.marks ?? 1}</TableCell>
                       <TableCell className="text-center">
-                        {q.explanation?.trim() ? (
+                        {q.explanation?.trim() || q.explanationImage ? (
                           <Check
                             className="mx-auto size-4 text-emerald-600"
                             aria-label="Has explanation"

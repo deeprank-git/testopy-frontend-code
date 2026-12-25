@@ -28,6 +28,7 @@ export type AdminQuestion = {
   options: { _id?: string; text: string; image?: string }[];
   correctAnswer: number;
   explanation?: string;
+  explanationImage?: string;
   test: string;
   section: string;
   marks?: number;

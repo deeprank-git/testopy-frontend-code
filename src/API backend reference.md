@@ -82,6 +82,7 @@ Not directly consumed by the frontend, but useful when something behaves unexpec
 | `categoryImage` | `POST/PATCH /admin/categories` | disk → `/uploads/category_image/<file>` | same as above | 20 MB |
 | `currentAffairsImage` | `POST/PATCH /admin/current-affairs` | disk → `/uploads/current_affairs_image/<file>` | same as above | 20 MB |
 | `questionImage` | `POST/PATCH /admin/questions` | disk → `/uploads/question_images/<file>` | JPG, PNG, WebP or GIF | 20 MB |
+| `explanationImage` | `POST/PATCH /admin/questions` | disk → `/uploads/question_images/<file>` | JPG, PNG, WebP or GIF | 20 MB |
 | `optionImage0`…`optionImage4` | `POST/PATCH /admin/questions` | disk → `/uploads/question_images/<file>` | JPG, PNG, WebP or GIF | 20 MB |
 | `profilePicture` | `PUT /users/me` | disk → `/uploads/<file>` (flat, no subfolder) | same as above | 20 MB |
 | `file` | `POST /admin/media/upload` | disk → `/uploads/<file>` (flat, no subfolder) | same as above | 20 MB |
@@ -405,6 +406,8 @@ Every question belongs to a **specific section** within its Test (`Test.sections
 **Optional image** (create and `PATCH`): send the request as `multipart/form-data` with a `questionImage` file; `options` is then a JSON-stringified array. The stored path comes back as `image` (`""` when there is none) and can't be set directly. On `PATCH`, `removeImage: true` clears it. On create, `copyImageFrom: <questionId>` copies another question's image. `image` is also returned with the question during an attempt and in each result `breakdown` entry.
 
 **Option images**: send `optionImage0`…`optionImage4` files (by option index) along with `options`. Each option comes back as `{ text, image }` and needs text, an image, or both. When sending `options` on `PATCH`, include an option's current `image` path to keep it; leaving it out removes it. Paths that aren't the question's own are ignored. On create, `copyOptionImagesFrom: <questionId>` copies the option images whose paths are in `options`.
+
+**Explanation image**: an `explanationImage` file, `removeExplanationImage: true` on `PATCH` and `copyExplanationImageFrom: <questionId>` on create work like the question image. Students only get `explanationImage` in the result `breakdown`, never during an attempt.
 
 ### GET `/api/admin/questions?test=<TestId>&section=<SectionId>` (both filters optional — omit `test` for all questions across all tests)
 **Success — 200** (note: plain `res.json`, still HTTP 200): `{ "success": true, "count": N, "data": [{ ...full question incl. correctAnswer/explanation/section... }] }`

@@ -327,10 +327,18 @@ function ResultPage() {
                     );
                   })}
                 </div>
-                {current.explanation && (
+                {(current.explanation || current.explanationImage) && (
                   <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground wrap-anywhere">
                     <div className="font-semibold text-foreground mb-1 flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" /> Explanation</div>
                     {current.explanation}
+                    {current.explanationImage && (
+                      <QuestionImage
+                        key={current.questionId}
+                        of="explanation"
+                        src={resolveMediaUrl(current.explanationImage)}
+                        className="mt-3"
+                      />
+                    )}
                   </div>
                 )}
                 <div className="flex items-center justify-between mt-5 flex-wrap gap-3">
