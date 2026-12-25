@@ -102,15 +102,19 @@ export const emptyQuestionForm = (section: string, marks: number): QuestionForm 
 
 export const OPTION_LETTERS = ["A", "B", "C", "D", "E"] as const;
 
-export function validateQuestionForm(f: QuestionForm): Partial<Record<keyof QuestionForm, string>> {
+/** `optionHasImage[i]`: option i has an image, so it may have no text. */
+export function validateQuestionForm(
+  f: QuestionForm,
+  optionHasImage: boolean[] = [],
+): Partial<Record<keyof QuestionForm, string>> {
   const errors: Partial<Record<keyof QuestionForm, string>> = {};
   if (!f.section) errors.section = "Pick a section";
   if (!f.questionText.trim()) errors.questionText = "Question text is required";
   if (f.options.length !== 4 && f.options.length !== 5) {
     errors.options = "Use 4 or 5 options";
   } else {
-    const blank = f.options.findIndex((o) => !o.trim());
-    if (blank !== -1) errors.options = `Option ${OPTION_LETTERS[blank]} is empty`;
+    const blank = f.options.findIndex((o, i) => !o.trim() && !optionHasImage[i]);
+    if (blank !== -1) errors.options = `Option ${OPTION_LETTERS[blank]} needs text or an image`;
   }
   if (
     !Number.isInteger(f.correctAnswer) ||

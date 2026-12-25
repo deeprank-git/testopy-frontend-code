@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { QuestionImage } from "@/components/site/QuestionImage";
+import { OptionImage, QuestionImage } from "@/components/site/QuestionImage";
 import { resolveMediaUrl } from "@/services/mediaService";
 import { toast } from "sonner";
 import * as testAttemptService from "@/services/testAttemptService";
@@ -315,6 +315,14 @@ function ResultPage() {
                         <span className="font-semibold mr-2">{OPTION_LETTERS[oi]}.</span>{o.text}
                         {isCorrect && <span className="ml-2 text-xs text-success-foreground font-medium">✓ Correct Answer</span>}
                         {isYour && !isCorrect && <span className="ml-2 text-xs text-destructive font-medium">✗ Your Answer</span>}
+                        {o.image && (
+                          <OptionImage
+                            key={current.questionId}
+                            src={resolveMediaUrl(o.image)}
+                            letter={OPTION_LETTERS[oi]}
+                            className="mt-2"
+                          />
+                        )}
                       </div>
                     );
                   })}

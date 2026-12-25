@@ -109,8 +109,15 @@ describe("validateQuestionForm", () => {
     expect(errors).toEqual({
       section: "Pick a section",
       questionText: "Question text is required",
-      options: "Option B is empty",
+      options: "Option B needs text or an image",
     });
+  });
+  it("accepts an option with only an image", () => {
+    const form = { ...valid, options: ["a", "", "c", ""] };
+    expect(validateQuestionForm(form, [false, true, false, true])).toEqual({});
+    expect(validateQuestionForm(form, [false, true]).options).toBe(
+      "Option D needs text or an image",
+    );
   });
   it("requires 4 or 5 options and a correct answer within range", () => {
     expect(validateQuestionForm({ ...valid, options: ["a", "b", "c"] }).options).toBe(

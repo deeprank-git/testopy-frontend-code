@@ -25,7 +25,7 @@ export type AdminQuestion = {
   questionText: string;
   /** Stored path of the optional picture; "" or missing when there is none. */
   image?: string;
-  options: { _id?: string; text: string }[];
+  options: { _id?: string; text: string; image?: string }[];
   correctAnswer: number;
   explanation?: string;
   test: string;

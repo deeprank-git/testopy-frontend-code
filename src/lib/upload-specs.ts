@@ -83,6 +83,18 @@ export const UPLOAD_SPECS = {
       "Crop empty space around the figure, and don't mark the answer on it.",
     ],
   },
+  optionImage: {
+    title: "Option image",
+    shape: "Any. Give all options of a question the same shape.",
+    size: "300–600 px wide",
+    format: "PNG for diagrams and symbols; JPG or WebP for photos",
+    fileSize: "Under 100 KB is ideal (20 MB max)",
+    tips: [
+      "An option can have text, an image, or both.",
+      "Shown whole (never cropped), smaller than the question image. Students can enlarge it.",
+      "Don't include the letter A–E in the picture; it's shown beside it.",
+    ],
+  },
   siteLogo: {
     title: "Site logo",
     shape: "Horizontal, about 3:1 to 4:1 (the built-in logo is 926 × 279 px)",

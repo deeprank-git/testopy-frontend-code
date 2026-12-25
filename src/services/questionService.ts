@@ -19,24 +19,27 @@ export type QuestionImageInput = {
   removeImage?: boolean;
   /** Create only: id of a question whose image is copied (ignored with imageFile). */
   copyImageFrom?: string;
+  /**
+   * New option images by option index. Saved ones are kept by sending their
+   * path as `image` on the option.
+   */
+  optionFiles?: (File | null)[];
+  /** Create only: id of the question whose option images are copied. */
+  copyOptionImagesFrom?: string;
 };
 
 // JSON as usual; multipart only when there is a file to send.
 function questionBody(data: Record<string, unknown>, image: QuestionImageInput) {
-  const { imageFile, removeImage, copyImageFrom } = image;
-  if (!imageFile) {
-    return {
-      ...data,
-      ...(removeImage ? { removeImage } : {}),
-      ...(copyImageFrom ? { copyImageFrom } : {}),
-    };
-  }
+  const { imageFile, optionFiles = [], ...flags } = image;
+  const fields = { ...data, ...flags };
+  if (!imageFile && !optionFiles.some(Boolean)) return fields;
   const fd = new FormData();
-  for (const [key, value] of Object.entries(data)) {
+  for (const [key, value] of Object.entries(fields)) {
     if (value === undefined || value === null) continue;
     fd.append(key, typeof value === "object" ? JSON.stringify(value) : String(value));
   }
-  fd.append("questionImage", imageFile);
+  if (imageFile) fd.append("questionImage", imageFile);
+  optionFiles.forEach((file, i) => file && fd.append(`optionImage${i}`, file));
   return fd;
 }
 

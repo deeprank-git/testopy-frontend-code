@@ -23,7 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { QuestionImage } from "@/components/site/QuestionImage";
+import { OptionImage, QuestionImage } from "@/components/site/QuestionImage";
 import { resolveMediaUrl } from "@/services/mediaService";
 import { toast } from "sonner";
 import { seriesLogoUrl } from "@/lib/series-logo";
@@ -38,7 +38,7 @@ type Question = {
   _id: string;
   questionText: string;
   image?: string;
-  options: { text: string }[];
+  options: { text: string; image?: string }[];
   marks: number;
   negativeMarks: number;
 };
@@ -609,7 +609,17 @@ function TestEngine() {
                   >
                     {OPTION_LETTERS[i]}
                   </span>
-                  <span className="min-w-0 wrap-anywhere">{o.text}</span>
+                  <span className="min-w-0 flex-1 wrap-anywhere">
+                    {o.text}
+                    {o.image && (
+                      <OptionImage
+                        key={question._id}
+                        src={resolveMediaUrl(o.image)}
+                        letter={OPTION_LETTERS[i]}
+                        className={o.text ? "mt-2" : undefined}
+                      />
+                    )}
+                  </span>
                 </Label>
               );
             })}

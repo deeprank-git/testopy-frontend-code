@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, FormDrawer } from "@/components/admin/FormDrawer";
 import { ImageField } from "@/components/admin/ImageField";
-import { QuestionImage } from "@/components/site/QuestionImage";
+import { OptionImage, QuestionImage } from "@/components/site/QuestionImage";
 import { UploadInfo } from "@/components/site/UploadInfo";
 import {
   OPTION_LETTERS,
@@ -29,8 +29,9 @@ import {
 } from "@/lib/admin/exam-rules";
 import { apiError } from "@/lib/admin/ui-helpers";
 import { cn } from "@/lib/utils";
-import { resolveMediaUrl } from "@/services/mediaService";
 import * as questionService from "@/services/questionService";
+import { useImageSrc } from "@/hooks/use-image-src";
+import { OptionImageButton, OptionImageThumb } from "./OptionImageField";
 import type { AdminQuestion, TestSection } from "./types";
 
 export type QuestionDrawerMode =
@@ -45,6 +46,10 @@ const fromQuestion = (q: AdminQuestion, section = q.section): QuestionForm => ({
   explanation: q.explanation ?? "",
   marks: q.marks ?? 1,
 });
+
+/** Each option's image: a newly picked file, or the saved path ("" = none). */
+type OptionImages = (File | string)[];
+const NO_OPTION_IMAGES: OptionImages = ["", "", "", "", ""];
 
 export function QuestionDrawer({
   open,
@@ -85,11 +90,18 @@ export function QuestionDrawer({
   const [savedImage, setSavedImage] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [removeImage, setRemoveImage] = useState(false);
-  const resetImage = (saved = "") => {
-    setSavedImage(saved);
+  const [optionImages, setOptionImages] = useState(NO_OPTION_IMAGES);
+  const [initialOptionImages, setInitialOptionImages] = useState(NO_OPTION_IMAGES);
+  const resetImages = (q?: AdminQuestion) => {
+    setSavedImage(q?.image ?? "");
     setImageFile(null);
     setRemoveImage(false);
+    const saved = NO_OPTION_IMAGES.map((none, i) => q?.options[i]?.image ?? none);
+    setOptionImages(saved);
+    setInitialOptionImages(saved);
   };
+  const setOptionImage = (i: number, image: File | string) =>
+    setOptionImages((list) => list.map((x, j) => (j === i ? image : x)));
   const [errors, setErrors] = useState<ReturnType<typeof validateQuestionForm>>({});
   const [preview, setPreview] = useState(false);
   const [addedCount, setAddedCount] = useState(0);
@@ -99,14 +111,18 @@ export function QuestionDrawer({
     const f = initialForm();
     setForm(f);
     setInitial(f);
-    resetImage((mode.kind === "edit" ? mode.question : mode.copyFrom)?.image);
+    resetImages(mode.kind === "edit" ? mode.question : mode.copyFrom);
     setErrors({});
     setPreview(false);
     setAddedCount(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mode]);
 
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial) || !!imageFile || removeImage;
+  const dirty =
+    JSON.stringify(form) !== JSON.stringify(initial) ||
+    !!imageFile ||
+    removeImage ||
+    optionImages.some((image, i) => image !== initialOptionImages[i]);
   const set = <K extends keyof QuestionForm>(key: K, value: QuestionForm[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
@@ -120,16 +136,31 @@ export function QuestionDrawer({
         test: testId,
         section: form.section,
         questionText: form.questionText.trim(),
-        options: form.options.map((text) => ({ text: text.trim() })),
+        options: form.options.map((text, i) => {
+          const image = optionImages[i];
+          return { text: text.trim(), ...(typeof image === "string" && image ? { image } : {}) };
+        }),
         correctAnswer: form.correctAnswer,
         explanation: form.explanation.trim(),
         marks: Number(form.marks),
       };
+      const optionFiles = form.options.map((_, i) => {
+        const image = optionImages[i];
+        return typeof image === "string" ? null : image;
+      });
       return mode.kind === "edit"
-        ? questionService.updateQuestion(mode.question._id, payload, { imageFile, removeImage })
+        ? questionService.updateQuestion(mode.question._id, payload, {
+            imageFile,
+            removeImage,
+            optionFiles,
+          })
         : questionService.createQuestion(payload, {
             imageFile,
             copyImageFrom: savedImage && !removeImage ? mode.copyFrom?._id : undefined,
+            optionFiles,
+            copyOptionImagesFrom: payload.options.some((o) => o.image)
+              ? mode.copyFrom?._id
+              : undefined,
           });
     },
     onSuccess: (_d, next) => {
@@ -141,7 +172,7 @@ export function QuestionDrawer({
         const blank = blankFor(form.section);
         setForm(blank);
         setInitial(blank);
-        resetImage();
+        resetImages();
         setErrors({});
         setPreview(false);
         setAddedCount((n) => n + 1);
@@ -155,7 +186,10 @@ export function QuestionDrawer({
   });
 
   const submit = (next: boolean) => {
-    const errs = validateQuestionForm(form);
+    const errs = validateQuestionForm(
+      form,
+      optionImages.map((image) => !!image),
+    );
     setErrors(errs);
     if (Object.keys(errs).length === 0) save.mutate(next);
   };
@@ -182,12 +216,14 @@ export function QuestionDrawer({
       "options",
       form.options.map((o, j) => (j === i ? text : o)),
     );
-  const removeOptionE = () =>
+  const removeOptionE = () => {
+    setOptionImage(4, "");
     setForm((f) => ({
       ...f,
       options: f.options.slice(0, 4),
       correctAnswer: f.correctAnswer === 4 ? 0 : f.correctAnswer,
     }));
+  };
 
   const sectionName = sectionById.get(form.section)?.name ?? "";
 
@@ -290,7 +326,11 @@ export function QuestionDrawer({
       )}
 
       {preview ? (
-        <QuestionPreview form={form} image={imageFile ?? (removeImage ? "" : savedImage)} />
+        <QuestionPreview
+          form={form}
+          image={imageFile ?? (removeImage ? "" : savedImage)}
+          optionImages={optionImages}
+        />
       ) : (
         <>
           <div className="space-y-2">
@@ -329,7 +369,10 @@ export function QuestionDrawer({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Options</Label>
+              <div className="flex items-center gap-1">
+                <Label>Options</Label>
+                <UploadInfo spec="optionImage" />
+              </div>
               <span className="text-xs text-muted-foreground">Select the correct answer</span>
             </div>
             <RadioGroup
@@ -361,11 +404,23 @@ export function QuestionDrawer({
                     >
                       {OPTION_LETTERS[i]}
                     </Label>
-                    <Input
-                      aria-label={`Option ${OPTION_LETTERS[i]}`}
-                      value={opt}
-                      onChange={(e) => setOption(i, e.target.value)}
-                      className="flex-1"
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <Input
+                        aria-label={`Option ${OPTION_LETTERS[i]}`}
+                        value={opt}
+                        onChange={(e) => setOption(i, e.target.value)}
+                        placeholder={optionImages[i] ? "Text (optional with an image)" : undefined}
+                      />
+                      <OptionImageThumb
+                        image={optionImages[i]}
+                        letter={OPTION_LETTERS[i]}
+                        onRemove={() => setOptionImage(i, "")}
+                      />
+                    </div>
+                    <OptionImageButton
+                      hasImage={!!optionImages[i]}
+                      letter={OPTION_LETTERS[i]}
+                      onPick={(file) => setOptionImage(i, file)}
                     />
                     {i === 4 ? (
                       <Button
@@ -430,15 +485,16 @@ export function QuestionDrawer({
 }
 
 /** Student-style rendering of the question being edited. */
-function QuestionPreview({ form, image }: { form: QuestionForm; image: File | string }) {
-  const [fileUrl, setFileUrl] = useState("");
-  useEffect(() => {
-    if (typeof image === "string") return setFileUrl("");
-    const url = URL.createObjectURL(image);
-    setFileUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [image]);
-  const src = typeof image === "string" ? image && resolveMediaUrl(image) : fileUrl;
+function QuestionPreview({
+  form,
+  image,
+  optionImages,
+}: {
+  form: QuestionForm;
+  image: File | string;
+  optionImages: OptionImages;
+}) {
+  const src = useImageSrc(image);
   return (
     <div className="space-y-4 rounded-xl border border-border bg-muted/30 p-5">
       <p className="whitespace-pre-wrap text-base font-medium">
@@ -464,7 +520,10 @@ function QuestionPreview({ form, image }: { form: QuestionForm; image: File | st
               >
                 {OPTION_LETTERS[i]}
               </span>
-              <span className="text-sm">{opt || "-"}</span>
+              <div className="min-w-0 space-y-2 text-sm">
+                {(opt || !optionImages[i]) && <span>{opt || "-"}</span>}
+                <PreviewOptionImage image={optionImages[i]} letter={OPTION_LETTERS[i]} />
+              </div>
             </div>
           );
         })}
@@ -478,4 +537,8 @@ function QuestionPreview({ form, image }: { form: QuestionForm; image: File | st
       <p className="text-xs text-muted-foreground">Marks: {form.marks}</p>
     </div>
   );
+}
+
+function PreviewOptionImage({ image, letter }: { image: File | string; letter: string }) {
+  return <OptionImage src={useImageSrc(image)} letter={letter} />;
 }
