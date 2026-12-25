@@ -3,10 +3,17 @@ import { DataCard } from "@/components/admin/DataCard";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { useBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
-import { ExternalLink, FileText, Pencil, Star, Trash2, Upload } from "lucide-react";
+import { FileText, MoreHorizontal, Star, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,6 +37,7 @@ import { FormDrawer } from "@/components/admin/FormDrawer";
 import { ImageField } from "@/components/admin/ImageField";
 import { LoadingRows } from "@/components/admin/LoadingRows";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { StatusBadge } from "@/components/admin/StatusBadge";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { StudyMaterialThumbnail } from "@/components/site/study-material/StudyMaterialThumbnail";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -118,16 +126,21 @@ function AdminPdfsPage() {
     q: q || undefined,
     category: category === ALL ? undefined : category,
     language: language === ALL ? undefined : language,
-    status: status === ALL ? undefined : (status as "published" | "draft"),
+    status: status === ALL ? undefined : (status as "published" | "draft" | "archived"),
     page,
     limit: PAGE_SIZE,
   };
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isPlaceholderData } = useQuery({
     queryKey: ["ad-pdfs", params],
     queryFn: () => studyMaterialService.adminListPdfs(params),
     placeholderData: keepPreviousData,
   });
   const items = data?.data ?? [];
+  const totalPages = data?.pages ?? 1;
+  // Archiving the last item on the last page leaves us past the end: step back.
+  useEffect(() => {
+    if (data && !isPlaceholderData && page > totalPages) setPage(totalPages);
+  }, [data, isPlaceholderData, page, totalPages]);
 
   const { data: catRes } = useQuery({
     queryKey: ["ad-categories"],
@@ -164,6 +177,7 @@ function AdminPdfsPage() {
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [archiveTarget, setArchiveTarget] = useState<PdfItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PdfItem | null>(null);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
@@ -246,10 +260,28 @@ function AdminPdfsPage() {
     onError: (err) => toast.error(errorMessage(err, "Could not update study material")),
   });
 
+  const archive = useMutation({
+    mutationFn: (id: string) => studyMaterialService.archivePdf(id),
+    onSuccess: () => {
+      toast.success("Study material archived");
+      invalidate();
+      setArchiveTarget(null);
+    },
+    onError: (err) => toast.error(errorMessage(err, "Could not archive study material")),
+  });
+  const restore = useMutation({
+    mutationFn: (id: string) => studyMaterialService.restorePdf(id),
+    onSuccess: () => {
+      toast.success("Study material restored - it stays a draft until you publish it");
+      invalidate();
+    },
+    onError: (err) => toast.error(errorMessage(err, "Could not restore study material")),
+  });
+
   const deleteMut = useMutation({
     mutationFn: (id: string) => studyMaterialService.deletePdf(id),
     onSuccess: () => {
-      toast.success("Study material deleted");
+      toast.success("Study material permanently deleted");
       invalidate();
       setDeleteTarget(null);
     },
@@ -312,6 +344,7 @@ function AdminPdfsPage() {
             <SelectItem value={ALL}>All statuses</SelectItem>
             <SelectItem value="published">Published</SelectItem>
             <SelectItem value="draft">Draft</SelectItem>
+            <SelectItem value="archived">Archived</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -328,7 +361,9 @@ function AdminPdfsPage() {
               <TableHead>Published</TableHead>
               <TableHead>Featured</TableHead>
               <TableHead className="text-right">Views / Downloads</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="w-10">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -337,12 +372,16 @@ function AdminPdfsPage() {
             ) : items.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
-                  No study material yet. Click “Upload Study Material” to add one.
+                  {status === "archived"
+                    ? "No archived study material."
+                    : q || category !== ALL || language !== ALL || status !== ALL
+                      ? "No study material matches these filters."
+                      : "No study material yet. Click “Upload Study Material” to add one."}
                 </TableCell>
               </TableRow>
             ) : (
               items.map((p) => (
-                <TableRow key={p._id}>
+                <TableRow key={p._id} className={cn(p.isArchived && "opacity-60")}>
                   <TableCell>
                     <StudyMaterialThumbnail
                       thumbnail={p.thumbnail}
@@ -366,11 +405,17 @@ function AdminPdfsPage() {
                   <TableCell className="text-sm">{languageLabel(p.language)}</TableCell>
                   <TableCell className="text-sm">{contentTypeLabel(p.contentType)}</TableCell>
                   <TableCell>
-                    <Switch
-                      checked={p.isActive !== false}
-                      onCheckedChange={(v) => toggleMut.mutate({ id: p._id, patch: { isActive: v } })}
-                      aria-label="Published"
-                    />
+                    {p.isArchived ? (
+                      <StatusBadge tone="neutral">Archived</StatusBadge>
+                    ) : (
+                      <Switch
+                        checked={p.isActive !== false}
+                        onCheckedChange={(v) =>
+                          toggleMut.mutate({ id: p._id, patch: { isActive: v } })
+                        }
+                        aria-label="Published"
+                      />
+                    )}
                   </TableCell>
                   <TableCell>
                     <Button
@@ -393,42 +438,47 @@ function AdminPdfsPage() {
                   <TableCell className="text-right text-sm tabular-nums">
                     {formatCount(p.views)} / {formatCount(p.downloads)}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-1">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8"
-                        asChild
-                        aria-label="Open public page"
-                      >
-                        <a
-                          href={`/study-material/${encodeURIComponent(p.slug)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label={`Actions for ${p.title}`}>
+                          <MoreHorizontal className="size-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => openEdit(p)}>Edit</DropdownMenuItem>
+                        {p.isActive !== false && (
+                          <DropdownMenuItem asChild>
+                            <a
+                              href={`/study-material/${encodeURIComponent(p.slug)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Open public page
+                            </a>
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
+                        {p.isArchived ? (
+                          <DropdownMenuItem onSelect={() => restore.mutate(p._id)}>
+                            Restore
+                          </DropdownMenuItem>
+                        ) : (
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onSelect={() => setArchiveTarget(p)}
+                          >
+                            Archive
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onSelect={() => setDeleteTarget(p)}
                         >
-                          <ExternalLink className="h-4 w-4" />
-                        </a>
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8"
-                        onClick={() => openEdit(p)}
-                        aria-label="Edit"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8 text-destructive"
-                        onClick={() => setDeleteTarget(p)}
-                        aria-label="Delete"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))
@@ -436,7 +486,7 @@ function AdminPdfsPage() {
           </TableBody>
         </Table>
       </DataCard>
-      <AdminPager page={page} totalPages={data?.pages ?? 1} onPageChange={setPage} />
+      <AdminPager page={page} totalPages={totalPages} onPageChange={setPage} />
 
       <FormDrawer
         open={open}
@@ -640,7 +690,12 @@ function AdminPdfsPage() {
 
         <div className="flex flex-wrap gap-6">
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} /> Published
+            <Switch
+              checked={form.isActive}
+              disabled={editing?.isArchived}
+              onCheckedChange={(v) => set("isActive", v)}
+            />{" "}
+            Published{editing?.isArchived && " (restore it first)"}
           </label>
           <label className="flex items-center gap-2 text-sm">
             <Switch checked={form.isFeatured} onCheckedChange={(v) => set("isFeatured", v)} />{" "}
@@ -650,12 +705,20 @@ function AdminPdfsPage() {
       </FormDrawer>
 
       <ConfirmDeleteDialog
+        mode="archive"
+        open={!!archiveTarget}
+        onOpenChange={(o) => !o && setArchiveTarget(null)}
+        itemLabel={`"${archiveTarget?.title ?? ""}"`}
+        isPending={archive.isPending}
+        onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <ConfirmDeleteDialog
+        confirmLabel="Delete permanently"
         open={!!deleteTarget}
         onOpenChange={(o) => !o && setDeleteTarget(null)}
         onConfirm={() => deleteTarget && deleteMut.mutate(deleteTarget._id)}
         isPending={deleteMut.isPending}
-        itemLabel={deleteTarget?.title}
-        description="The PDF file and its thumbnail will be deleted permanently."
+        description={`Permanently delete "${deleteTarget?.title ?? ""}", its PDF file and its thumbnail? This can't be undone.`}
       />
     </div>
   );

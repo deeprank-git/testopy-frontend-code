@@ -57,6 +57,7 @@ export type PdfItem = {
   tags?: string[];
   isFeatured?: boolean;
   isActive?: boolean;
+  isArchived?: boolean;
   views?: number;
   downloads?: number;
   createdAt: string;
