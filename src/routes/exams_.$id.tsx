@@ -500,6 +500,7 @@ type ExamTest = {
   totalMarks?: number;
   duration?: number;
   attemptsCount?: number;
+  order?: number;
 };
 
 
@@ -522,8 +523,11 @@ function TestGroups({
 }) {
   const [pending, setPending] = useState<string | null>(null);
   const groups = new Map<string, ExamTest[]>();
-  const sorted = [...tests].sort((a, b) =>
-    (a.title ?? "").localeCompare(b.title ?? "", "en", { numeric: true }),
+  // The order set by admins; tests never reordered share one value and sort by title.
+  const sorted = [...tests].sort(
+    (a, b) =>
+      (a.order ?? 0) - (b.order ?? 0) ||
+      (a.title ?? "").localeCompare(b.title ?? "", "en", { numeric: true }),
   );
   for (const t of sorted) {
     const stage = testStage(t.title) ?? "";

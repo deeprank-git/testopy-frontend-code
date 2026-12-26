@@ -1,6 +1,8 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { QuestionImage } from "@/components/site/QuestionImage";
+import { resolveMediaUrl } from "@/services/mediaService";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -32,7 +34,7 @@ type Report = {
   adminNote?: string;
   createdAt: string;
   user?: { name?: string; email?: string };
-  question?: { questionText?: string };
+  question?: { questionText?: string; image?: string };
   test?: { title?: string };
 };
 
@@ -198,6 +200,9 @@ function ReportsPage() {
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">Question</Label>
               <p className="rounded-xl bg-muted/50 p-3">{reviewing.question?.questionText ?? "-"}</p>
+              {reviewing.question?.image && (
+                <QuestionImage src={resolveMediaUrl(reviewing.question.image)} className="mt-2" />
+              )}
             </div>
             {reviewing.test?.title && (
               <div className="space-y-1">

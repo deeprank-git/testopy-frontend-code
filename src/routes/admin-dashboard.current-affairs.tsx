@@ -1,9 +1,16 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Newspaper, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MoreHorizontal, Newspaper, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,8 +24,9 @@ import { FormDrawer } from "@/components/admin/FormDrawer";
 import { ImageField } from "@/components/admin/ImageField";
 import { LoadingRows, TableMessageRow } from "@/components/admin/LoadingRows";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { PermanentDeleteDialog } from "@/components/admin/PermanentDeleteDialog";
 import { AdminPager } from "@/components/admin/AdminPager";
-import { StatusBadge } from "@/components/admin/StatusBadge";
+import { PublishBadge } from "@/components/admin/StatusBadge";
 import { ArticleImage } from "@/components/site/ArticleImage";
 import { resolveCurrentAffairsImageUrl } from "@/services/mediaService";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -45,7 +53,7 @@ type Article = {
   views?: number;
 };
 type ArticlesRes = { data?: Article[]; total?: number; pages?: number };
-type StatusFilter = "all" | "published" | "draft";
+type StatusFilter = "all" | "published" | "draft" | "archived";
 
 const PAGE_SIZE = 20;
 
@@ -87,7 +95,10 @@ function CurrentAffairsPage() {
       currentAffairsService.getCurrentAffairs({
         page,
         limit: PAGE_SIZE,
-        ...(statusFilter !== "all" ? { isPublished: statusFilter === "published" } : {}),
+        isActive: statusFilter !== "archived",
+        ...(statusFilter === "published" || statusFilter === "draft"
+          ? { isPublished: statusFilter === "published" }
+          : {}),
         ...(search ? { q: search } : {}),
       }) as Promise<ArticlesRes>,
     placeholderData: keepPreviousData,
@@ -95,13 +106,18 @@ function CurrentAffairsPage() {
   const items = listQuery.data?.data ?? [];
   const total = listQuery.data?.total ?? 0;
   const totalPages = listQuery.data?.pages ?? 1;
+  // Archiving the last article on the last page leaves us past the end: step back.
+  useEffect(() => {
+    if (!listQuery.isPlaceholderData && page > totalPages) setPage(totalPages);
+  }, [listQuery.isPlaceholderData, page, totalPages]);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<Article | null>(null);
   const [form, setForm] = useState<Form>(emptyForm);
   const [initial, setInitial] = useState<Form>(emptyForm);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<Article | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Article | null>(null);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial) || !!imageFile;
 
   const openCreate = () => {
@@ -149,14 +165,22 @@ function CurrentAffairsPage() {
     onError: (err) => toast.error(apiError(err, "Could not save article")),
   });
 
-  const deleteMut = useMutation({
-    mutationFn: (id: string) => currentAffairsService.deleteCurrentAffair(id),
+  const archive = useMutation({
+    mutationFn: (id: string) => currentAffairsService.archiveCurrentAffair(id),
     onSuccess: () => {
-      toast.success("Article deleted");
+      toast.success("Article archived");
       invalidate();
-      setDeleteTarget(null);
+      setArchiveTarget(null);
     },
-    onError: (err) => toast.error(apiError(err, "Could not delete article")),
+    onError: (err) => toast.error(apiError(err, "Could not archive article")),
+  });
+  const restore = useMutation({
+    mutationFn: (id: string) => currentAffairsService.restoreCurrentAffair(id),
+    onSuccess: () => {
+      toast.success("Article restored - it stays a draft until you publish it");
+      invalidate();
+    },
+    onError: (err) => toast.error(apiError(err, "Could not restore article")),
   });
 
   const canSave = !saveMut.isPending && !!form.title.trim() && !!form.content.trim();
@@ -187,6 +211,7 @@ function CurrentAffairsPage() {
                 { value: "all", label: "All" },
                 { value: "published", label: "Published" },
                 { value: "draft", label: "Drafts" },
+                { value: "archived", label: "Archived" },
               ]}
             />
             <SearchInput
@@ -214,7 +239,9 @@ function CurrentAffairsPage() {
               <TableHead>Date</TableHead>
               <TableHead>Views</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="w-10">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -222,9 +249,9 @@ function CurrentAffairsPage() {
             {!listQuery.isLoading &&
               !listQuery.isError &&
               items.map((c) => {
-                const deleted = c.isActive === false;
+                const active = c.isActive !== false;
                 return (
-                  <TableRow key={c._id} className={cn(deleted && "opacity-60")}>
+                  <TableRow key={c._id} className={cn(!active && "opacity-60")}>
                     <TableCell className="max-w-[420px]">
                       <div className="flex items-center gap-3">
                         {c.image ? (
@@ -252,26 +279,38 @@ function CurrentAffairsPage() {
                     </TableCell>
                     <TableCell className="tabular-nums">{(c.views ?? 0).toLocaleString()}</TableCell>
                     <TableCell>
-                      {deleted ? (
-                        <StatusBadge tone="neutral">Deleted</StatusBadge>
-                      ) : c.isPublished ? (
-                        <StatusBadge tone="success">Published</StatusBadge>
-                      ) : (
-                        <StatusBadge tone="warning">Draft</StatusBadge>
-                      )}
+                      <PublishBadge isActive={active} isPublished={c.isPublished} />
                     </TableCell>
-                    <TableCell className="space-x-2 whitespace-nowrap text-right">
-                      <Button size="sm" variant="outline" onClick={() => openEdit(c)} disabled={deleted}>
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setDeleteTarget(c._id)}
-                        disabled={deleted || deleteMut.isPending}
-                      >
-                        Delete
-                      </Button>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" aria-label={`Actions for ${c.title}`}>
+                            <MoreHorizontal className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onSelect={() => openEdit(c)}>Edit</DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          {active ? (
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onSelect={() => setArchiveTarget(c)}
+                            >
+                              Archive
+                            </DropdownMenuItem>
+                          ) : (
+                            <DropdownMenuItem onSelect={() => restore.mutate(c._id)}>
+                              Restore
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onSelect={() => setDeleteTarget(c)}
+                          >
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 );
@@ -371,11 +410,19 @@ function CurrentAffairsPage() {
       </FormDrawer>
 
       <ConfirmDeleteDialog
-        open={!!deleteTarget}
-        onOpenChange={(o) => !o && setDeleteTarget(null)}
-        onConfirm={() => deleteTarget && deleteMut.mutate(deleteTarget)}
-        isPending={deleteMut.isPending}
-        itemLabel="this article"
+        mode="archive"
+        open={!!archiveTarget}
+        onOpenChange={(o) => !o && setArchiveTarget(null)}
+        itemLabel={`"${archiveTarget?.title ?? ""}"`}
+        isPending={archive.isPending}
+        onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <PermanentDeleteDialog
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        what="Article"
+        description={`Permanently delete "${deleteTarget?.title ?? ""}"? This can't be undone.`}
+        remove={currentAffairsService.permanentDeleteCurrentAffair}
       />
     </div>
   );

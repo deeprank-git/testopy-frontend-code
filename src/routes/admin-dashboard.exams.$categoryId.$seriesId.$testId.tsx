@@ -1,7 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Check, ListChecks, MoreHorizontal, Pencil, Plus, Upload } from "lucide-react";
+import {
+  Check,
+  ListChecks,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Upload,
+  Image as ImageIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +55,7 @@ import { PublishBadge, StatusBadge, type Tone } from "@/components/admin/StatusB
 import { LoadingRows } from "@/components/admin/LoadingRows";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { PermanentDeleteDialog } from "@/components/admin/PermanentDeleteDialog";
 import { TestDrawer } from "@/components/admin/exams/TestDrawer";
 import { QuestionDrawer, type QuestionDrawerMode } from "@/components/admin/exams/QuestionDrawer";
 import { BulkUploadDialog } from "@/components/admin/exams/BulkUploadDialog";
@@ -128,6 +137,7 @@ function TestPage() {
     mode: { kind: "create", section: "" },
   });
   const [archiveTarget, setArchiveTarget] = useState<AdminQuestion | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminQuestion | null>(null);
 
   // Default to the first section once the test has loaded.
   useEffect(() => {
@@ -407,7 +417,15 @@ function TestPage() {
                         {(q.order ?? 0) + 1}
                       </TableCell>
                       <TableCell>
-                        <p className="line-clamp-2 max-w-2xl">{q.questionText}</p>
+                        <p className="line-clamp-2 max-w-2xl">
+                          {q.image && (
+                            <ImageIcon
+                              className="mr-1.5 inline size-4 text-muted-foreground"
+                              aria-label="Has an image"
+                            />
+                          )}
+                          {q.questionText}
+                        </p>
                       </TableCell>
                       {showSectionColumn && (
                         <TableCell className="whitespace-nowrap text-muted-foreground">
@@ -421,7 +439,7 @@ function TestPage() {
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{q.marks ?? 1}</TableCell>
                       <TableCell className="text-center">
-                        {q.explanation?.trim() ? (
+                        {q.explanation?.trim() || q.explanationImage ? (
                           <Check
                             className="mx-auto size-4 text-emerald-600"
                             aria-label="Has explanation"
@@ -455,6 +473,12 @@ function TestPage() {
                                 Restore
                               </DropdownMenuItem>
                             )}
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onSelect={() => setDeleteTarget(q)}
+                            >
+                              Delete
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -503,6 +527,13 @@ function TestPage() {
         description="Archive this question? It will be removed from the test for students (past attempts are kept). You can restore it from the Archived filter."
         isPending={archive.isPending}
         onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <PermanentDeleteDialog
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        what="Question"
+        description={`Permanently delete this question? This can't be undone. If students have attempted this test, nothing is deleted.`}
+        remove={questionService.permanentDeleteQuestion}
       />
     </>
   );

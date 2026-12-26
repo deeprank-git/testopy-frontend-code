@@ -43,6 +43,7 @@ export type PdfAdminInput = {
   tags?: string[];
   isFeatured?: boolean;
   isActive?: boolean;
+  isArchived?: boolean;
   pdfFile?: File;
   pdfThumbnail?: File;
 };
@@ -66,7 +67,8 @@ export type AdminPdfListParams = {
   q?: string;
   category?: string;
   language?: string;
-  status?: "published" | "draft";
+  /** Archived items are only listed with "archived". */
+  status?: "published" | "draft" | "archived";
   page?: number;
   limit?: number;
 };
@@ -91,6 +93,13 @@ export async function updatePdf(id: string, data: PdfAdminInput) {
   return res.data;
 }
 
+/** Hides it from students; restorePdf brings it back. */
+export const archivePdf = (id: string) => updatePdf(id, { isArchived: true });
+
+/** Comes back as a draft. */
+export const restorePdf = (id: string) => updatePdf(id, { isArchived: false });
+
+/** Permanently deletes it, with its files. */
 export async function deletePdf(id: string) {
   const res = await axiosClient.delete(`/admin/pdfs/${id}`);
   return res.data;

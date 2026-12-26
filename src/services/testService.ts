@@ -25,8 +25,20 @@ export async function updateTest(id: string, data: Record<string, unknown>) {
   return res.data;
 }
 
+/** Admin-only: persist display sequence — `ids` in the order they should appear. */
+export async function reorderTests(ids: string[]) {
+  const res = await axiosClient.patch("/admin/tests/reorder", { ids });
+  return res.data;
+}
+
 export async function restoreTest(id: string) {
   const res = await axiosClient.patch(`/admin/tests/${id}`, { isActive: true });
+  return res.data;
+}
+
+/** Really deletes it and everything inside; 409 if students have attempted any of it. */
+export async function permanentDeleteTest(id: string) {
+  const res = await axiosClient.delete(`/admin/tests/${id}/permanent`);
   return res.data;
 }
 

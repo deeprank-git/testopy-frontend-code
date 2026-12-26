@@ -62,13 +62,48 @@ export const UPLOAD_SPECS = {
   },
   typingThumbnail: {
     title: "Typing test thumbnail",
-    shape: "Landscape, 2:1",
-    size: "1200 × 600 px (at least 600 × 300 px)",
+    shape: "Landscape, 16:9",
+    size: "1280 × 720 px (at least 640 × 360 px)",
     format: "JPG, PNG or WebP",
     fileSize: "Under 200 KB is ideal (20 MB max)",
     tips: [
-      "Cropped: wide on phones, nearly square on desktop. Keep the subject in the middle square.",
+      "Shown in full on the typing test list. Smaller cards elsewhere crop it, so keep the subject in the centre.",
       "Optional: without one, a tile with the test's language is shown.",
+    ],
+  },
+  questionImage: {
+    title: "Question image",
+    shape: "Any. Landscape or square reads best on phones.",
+    size: "800–1200 px wide",
+    format: "PNG for diagrams, tables and text; JPG or WebP for photos",
+    fileSize: "Under 200 KB is ideal (20 MB max)",
+    tips: [
+      "Shown whole (never cropped) under the question text. Students can tap it to enlarge.",
+      "Use it for figures, graphs, tables or passages. Question text is still required.",
+      "Crop empty space around the figure, and don't mark the answer on it.",
+    ],
+  },
+  optionImage: {
+    title: "Option image",
+    shape: "Any. Give all options of a question the same shape.",
+    size: "300–600 px wide",
+    format: "PNG for diagrams and symbols; JPG or WebP for photos",
+    fileSize: "Under 100 KB is ideal (20 MB max)",
+    tips: [
+      "An option can have text, an image, or both.",
+      "Shown whole (never cropped), smaller than the question image. Students can enlarge it.",
+      "Don't include the letter A–E in the picture; it's shown beside it.",
+    ],
+  },
+  explanationImage: {
+    title: "Explanation image",
+    shape: "Any. Landscape or square reads best on phones.",
+    size: "800–1200 px wide",
+    format: "PNG for diagrams and worked steps; JPG or WebP for photos",
+    fileSize: "Under 200 KB is ideal (20 MB max)",
+    tips: [
+      "Shown whole (never cropped) with the explanation, only after the student submits.",
+      "Works with or without explanation text.",
     ],
   },
   siteLogo: {

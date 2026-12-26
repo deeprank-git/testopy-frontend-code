@@ -19,12 +19,14 @@ import {
   NewEntityCard,
   PopularChip,
 } from "@/components/admin/EntityCard";
+import { SortableArea, SortableCard, useReorder } from "@/components/admin/sortable";
 import { FilterChips } from "@/components/admin/FilterChips";
 import { SearchInput } from "@/components/admin/DataCard";
 import { EmptyState, ErrorState } from "@/components/admin/EmptyState";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { PublishBadge, StatusBadge } from "@/components/admin/StatusBadge";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { PermanentDeleteDialog } from "@/components/admin/PermanentDeleteDialog";
 import { CategoryDialog } from "@/components/admin/exams/CategoryDialog";
 import { SeriesDrawer, type Series } from "@/components/admin/exams/SeriesDrawer";
 import { seriesLogo } from "@/lib/series-logo";
@@ -77,6 +79,7 @@ function CategoryPage() {
   const [categoryDialog, setCategoryDialog] = useState(false);
   const [drawer, setDrawer] = useState<{ open: boolean; series?: Series }>({ open: false });
   const [archiveTarget, setArchiveTarget] = useState<Series | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Series | null>(null);
 
   const counts = useMemo(
     () => ({
@@ -97,6 +100,16 @@ function CategoryPage() {
       .filter((s) => matchesView(s, view))
       .filter((s) => s.name.toLowerCase().includes(q));
   }, [allSeries, view, search]);
+
+  // Drag-to-reorder only makes sense on the full, unfiltered list.
+  const canReorder = view === "all" && !search.trim();
+  const visibleIds = visible.map((s) => s._id);
+  const onDragEnd = useReorder({
+    queryKey: ["admin", "series", { categoryId }],
+    items: allSeries,
+    visibleIds,
+    save: testSeriesService.reorderTestSeries,
+  });
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["admin", "series", { categoryId }] });
@@ -223,53 +236,83 @@ function CategoryPage() {
           />
         )
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((s) => {
-            const active = s.isActive !== false;
-            return (
-              <EntityCard
-                key={s._id}
-                href={`/admin-dashboard/exams/${categoryId}/${s._id}`}
-                title={s.name}
-                media={<ExamLogo name={s.name} image={seriesLogo(s)} className="h-14 w-14" />}
-                muted={!active}
-                subtitle={`${s.totalTests ?? 0} tests`}
-                badges={
-                  <>
-                    <PublishBadge isActive={active} isPublished={s.isPublished} />
-                    {s.isPopular && <PopularChip />}
-                  </>
-                }
-                actions={
-                  active
-                    ? [
-                        { label: "Edit", onSelect: () => setDrawer({ open: true, series: s }) },
-                        {
-                          label: s.isPublished ? "Unpublish" : "Publish",
-                          onSelect: () => togglePublish.mutate(s),
-                        },
-                        {
-                          label: s.isPopular ? "Remove from popular" : "Mark as popular",
-                          onSelect: () => togglePopular.mutate(s),
-                        },
-                        {
-                          label: "Archive",
-                          onSelect: () => setArchiveTarget(s),
-                          destructive: true,
-                        },
-                      ]
-                    : [
-                        { label: "Edit", onSelect: () => setDrawer({ open: true, series: s }) },
-                        { label: "Restore", onSelect: () => restore.mutate(s._id) },
-                      ]
-                }
-              />
-            );
-          })}
-          {view === "all" && !search && (
-            <NewEntityCard label="New test series" onClick={openCreate} />
-          )}
-        </div>
+        <SortableArea ids={visibleIds} onDragEnd={onDragEnd}>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((s) => {
+              const active = s.isActive !== false;
+              return (
+                <SortableCard key={s._id} id={s._id} title={s.name} enabled={canReorder}>
+                  {(dragHandle) => (
+                    <EntityCard
+                      dragHandle={dragHandle}
+                      href={`/admin-dashboard/exams/${categoryId}/${s._id}`}
+                      title={s.name}
+                      media={<ExamLogo name={s.name} image={seriesLogo(s)} className="h-14 w-14" />}
+                      muted={!active}
+                      subtitle={`${s.totalTests ?? 0} tests`}
+                      badges={
+                        <>
+                          <PublishBadge isActive={active} isPublished={s.isPublished} />
+                          {s.isPopular && <PopularChip />}
+                        </>
+                      }
+                      actions={
+                        active
+                          ? [
+                              {
+                                label: "Edit",
+                                onSelect: () => setDrawer({ open: true, series: s }),
+                              },
+                              {
+                                label: s.isPublished ? "Unpublish" : "Publish",
+                                onSelect: () => togglePublish.mutate(s),
+                              },
+                              {
+                                label: s.isPopular ? "Remove from popular" : "Mark as popular",
+                                onSelect: () => togglePopular.mutate(s),
+                              },
+                              {
+                                label: "Archive",
+                                onSelect: () => setArchiveTarget(s),
+                                destructive: true,
+                              },
+                              {
+                                label: "Delete",
+                                onSelect: () => setDeleteTarget(s),
+                                destructive: true,
+                              },
+                            ]
+                          : [
+                              {
+                                label: "Edit",
+                                onSelect: () => setDrawer({ open: true, series: s }),
+                              },
+                              { label: "Restore", onSelect: () => restore.mutate(s._id) },
+                              {
+                                label: "Delete",
+                                onSelect: () => setDeleteTarget(s),
+                                destructive: true,
+                              },
+                            ]
+                      }
+                    />
+                  )}
+                </SortableCard>
+              );
+            })}
+            {view === "all" && !search && (
+              <NewEntityCard label="New test series" onClick={openCreate} />
+            )}
+          </div>
+        </SortableArea>
+      )}
+
+      {view === "all" && counts.all > 1 && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          {canReorder
+            ? "Drag the handle on a card to change the order students see. Popular exams and exams with more tests can still be listed first."
+            : "Clear the search to reorder test series."}
+        </p>
       )}
 
       {category && (
@@ -293,6 +336,13 @@ function CategoryPage() {
         description={`Archive "${archiveTarget?.name ?? ""}"? It will be unpublished and hidden from students. You can restore it from the Archived filter.`}
         isPending={archive.isPending}
         onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <PermanentDeleteDialog
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        what="Series"
+        description={`Permanently delete "${deleteTarget?.name ?? ""}" with all its tests, questions and exam-date alerts, including archived ones? This can't be undone. If students have attempted any of its tests, nothing is deleted.`}
+        remove={testSeriesService.permanentDeleteTestSeries}
       />
     </>
   );

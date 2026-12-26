@@ -42,6 +42,7 @@ import { StatusBadge } from "@/components/admin/StatusBadge";
 import { LoadingRows } from "@/components/admin/LoadingRows";
 import { AdminPager } from "@/components/admin/AdminPager";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { PermanentDeleteDialog } from "@/components/admin/PermanentDeleteDialog";
 import { ExamAlertDrawer } from "@/components/admin/ExamAlertDrawer";
 import { AppLink } from "@/components/site/AppLink";
 import { isExternalLink } from "@/lib/notifications";
@@ -76,6 +77,7 @@ function ExamAlertsAdminPage() {
     alert: null,
   });
   const [archiveTarget, setArchiveTarget] = useState<ExamAlert | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ExamAlert | null>(null);
 
   const active = useMemo(() => all.filter((a) => a.isActive !== false), [all]);
   const archivedCount = all.length - active.length;
@@ -294,6 +296,12 @@ function ExamAlertsAdminPage() {
                                 Restore
                               </DropdownMenuItem>
                             )}
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onSelect={() => setDeleteTarget(a)}
+                            >
+                              Delete
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -319,6 +327,13 @@ function ExamAlertsAdminPage() {
         itemLabel={`"${archiveTarget?.title ?? ""}"`}
         isPending={archive.isPending}
         onConfirm={() => archiveTarget && archive.mutate(archiveTarget._id)}
+      />
+      <PermanentDeleteDialog
+        target={deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        what="Alert"
+        description={`Permanently delete "${deleteTarget?.title ?? ""}"? This can't be undone.`}
+        remove={examAlertService.adminPermanentDeleteExamAlert}
       />
     </>
   );

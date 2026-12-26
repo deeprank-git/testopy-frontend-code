@@ -81,6 +81,9 @@ Not directly consumed by the frontend, but useful when something behaves unexpec
 | `image`, `notificationPdf` | `POST/PATCH /admin/test-series` | disk → `/uploads/testseries_image/<file>` and `/uploads/notificationPDF/<file>` respectively (two independent fields, both optional) | `image/*`, `video/*`, `application/pdf` | 20 MB each |
 | `categoryImage` | `POST/PATCH /admin/categories` | disk → `/uploads/category_image/<file>` | same as above | 20 MB |
 | `currentAffairsImage` | `POST/PATCH /admin/current-affairs` | disk → `/uploads/current_affairs_image/<file>` | same as above | 20 MB |
+| `questionImage` | `POST/PATCH /admin/questions` | disk → `/uploads/question_images/<file>` | JPG, PNG, WebP or GIF | 20 MB |
+| `explanationImage` | `POST/PATCH /admin/questions` | disk → `/uploads/question_images/<file>` | JPG, PNG, WebP or GIF | 20 MB |
+| `optionImage0`…`optionImage4` | `POST/PATCH /admin/questions` | disk → `/uploads/question_images/<file>` | JPG, PNG, WebP or GIF | 20 MB |
 | `profilePicture` | `PUT /users/me` | disk → `/uploads/<file>` (flat, no subfolder) | same as above | 20 MB |
 | `file` | `POST /admin/media/upload` | disk → `/uploads/<file>` (flat, no subfolder) | same as above | 20 MB |
 | `file` | `POST /admin/questions/bulk` | memory (CSV parsed, not persisted) | `.csv` / `text/csv` / `application/vnd.ms-excel` | 5 MB |
@@ -400,6 +403,12 @@ Every question belongs to a **specific section** within its Test (`Test.sections
 - 400 `{ "success": false, "message": "Section \"<name>\" already has its <no_of_questions> questions" }` (active questions in the section already reach its configured `no_of_questions`)
 - 500 for schema violations (e.g. not 4 or 5 options)
 
+**Optional image** (create and `PATCH`): send the request as `multipart/form-data` with a `questionImage` file; `options` is then a JSON-stringified array. The stored path comes back as `image` (`""` when there is none) and can't be set directly. On `PATCH`, `removeImage: true` clears it. On create, `copyImageFrom: <questionId>` copies another question's image. `image` is also returned with the question during an attempt and in each result `breakdown` entry.
+
+**Option images**: send `optionImage0`…`optionImage4` files (by option index) along with `options`. Each option comes back as `{ text, image }` and needs text, an image, or both. When sending `options` on `PATCH`, include an option's current `image` path to keep it; leaving it out removes it. Paths that aren't the question's own are ignored. On create, `copyOptionImagesFrom: <questionId>` copies the option images whose paths are in `options`.
+
+**Explanation image**: an `explanationImage` file, `removeExplanationImage: true` on `PATCH` and `copyExplanationImageFrom: <questionId>` on create work like the question image. Students only get `explanationImage` in the result `breakdown`, never during an attempt.
+
 ### GET `/api/admin/questions?test=<TestId>&section=<SectionId>` (both filters optional — omit `test` for all questions across all tests)
 **Success — 200** (note: plain `res.json`, still HTTP 200): `{ "success": true, "count": N, "data": [{ ...full question incl. correctAnswer/explanation/section... }] }`
 
@@ -646,8 +655,14 @@ Any subset of the create fields (same `tags`/`isPublished`/`currentAffairsImage`
 **Success — 200**: `{ "success": true, "message": "Article updated", "data": { ...article... } }`
 **Errors**: 404 `{ "success": false, "message": "Article not found" }` (also returned if a new `currentAffairsImage` was sent for an article that turns out not to exist)
 
-### DELETE `/api/admin/current-affairs/:id` (soft delete)
-**Success — 200**: `{ "success": true, "message": "Article deleted (soft)" }` (no `data`)
+### DELETE `/api/admin/current-affairs/:id` (archive)
+Hides and unpublishes the article. `PATCH { "isActive": true }` restores it as a draft; admins list archived articles with `GET /api/current-affairs?isActive=false`.
+**Success — 200**: `{ "success": true, "message": "Article archived" }` (no `data`)
+**Errors**: 404 `{ "success": false, "message": "Article not found" }`
+
+### DELETE `/api/admin/current-affairs/:id/permanent`
+Really deletes the article and its uploaded image.
+**Success — 200**: `{ "success": true, "message": "Article permanently deleted" }`
 **Errors**: 404 `{ "success": false, "message": "Article not found" }`
 
 ### Current Affairs data ingestion (scrapers) — not part of this HTTP API

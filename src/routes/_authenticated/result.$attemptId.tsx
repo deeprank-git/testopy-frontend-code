@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { OptionImage, QuestionImage } from "@/components/site/QuestionImage";
+import { resolveMediaUrl } from "@/services/mediaService";
 import { toast } from "sonner";
 import * as testAttemptService from "@/services/testAttemptService";
 import * as testService from "@/services/testService";
@@ -291,6 +293,13 @@ function ResultPage() {
                   </button>
                 </div>
                 <p className="text-[15px] leading-7 mb-5 wrap-anywhere">{current.questionText}</p>
+                {current.image && (
+                  <QuestionImage
+                    key={current.questionId}
+                    src={resolveMediaUrl(current.image)}
+                    className="mb-5"
+                  />
+                )}
                 <div className="space-y-2 mb-5">
                   {(current.options as any[]).map((o, oi) => {
                     const isCorrect = oi === current.correctAnswer;
@@ -306,14 +315,30 @@ function ResultPage() {
                         <span className="font-semibold mr-2">{OPTION_LETTERS[oi]}.</span>{o.text}
                         {isCorrect && <span className="ml-2 text-xs text-success-foreground font-medium">✓ Correct Answer</span>}
                         {isYour && !isCorrect && <span className="ml-2 text-xs text-destructive font-medium">✗ Your Answer</span>}
+                        {o.image && (
+                          <OptionImage
+                            key={current.questionId}
+                            src={resolveMediaUrl(o.image)}
+                            letter={OPTION_LETTERS[oi]}
+                            className="mt-2"
+                          />
+                        )}
                       </div>
                     );
                   })}
                 </div>
-                {current.explanation && (
+                {(current.explanation || current.explanationImage) && (
                   <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground wrap-anywhere">
                     <div className="font-semibold text-foreground mb-1 flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" /> Explanation</div>
                     {current.explanation}
+                    {current.explanationImage && (
+                      <QuestionImage
+                        key={current.questionId}
+                        of="explanation"
+                        src={resolveMediaUrl(current.explanationImage)}
+                        className="mt-3"
+                      />
+                    )}
                   </div>
                 )}
                 <div className="flex items-center justify-between mt-5 flex-wrap gap-3">

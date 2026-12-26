@@ -76,6 +76,12 @@ export async function adminArchiveExamAlert(id: string) {
   return res.data;
 }
 
+/** Really deletes it (adminArchiveExamAlert only hides it). */
+export async function adminPermanentDeleteExamAlert(id: string) {
+  const res = await axiosClient.delete(`/admin/exam-alerts/${id}/permanent`);
+  return res.data;
+}
+
 export async function adminRestoreExamAlert(id: string) {
   const res = await axiosClient.patch(`/admin/exam-alerts/${id}`, { isActive: true });
   return res.data;
