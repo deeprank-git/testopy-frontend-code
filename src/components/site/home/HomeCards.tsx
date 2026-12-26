@@ -26,12 +26,7 @@ import { CARD_IMAGE_SIZES, type CardImage } from "@/lib/card-images";
 import { resolveMediaUrl } from "@/services/mediaService";
 import { formatCount } from "@/lib/study-material";
 import { testStage, testCountParts, type ExamTestSummary } from "@/lib/exam-tests";
-import {
-  LANGUAGE_GLYPHS as GLYPH,
-  LANGUAGE_LABELS,
-  formatDuration,
-  type TypingTest,
-} from "@/lib/typing/types";
+import { formatDuration, type TypingTest } from "@/lib/typing/types";
 import { cn } from "@/lib/utils";
 import { CategoryGlyph } from "@/components/brand/category-visuals";
 import { seriesLogo } from "@/lib/series-logo";
@@ -533,7 +528,7 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
           }
           fallback={fallback}
         >
-          {/* The language, tinted in its colour, with its script's first letter. */}
+          {/* Tinted in the language's colour; the badges below name the language. */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 opacity-55 mix-blend-multiply"
@@ -541,20 +536,6 @@ export function TypingHomeCard({ test, banner }: { test: TypingTest; banner?: Ca
               background: `linear-gradient(115deg, ${theme.accent} 0%, transparent 62%)`,
             }}
           />
-          <span
-            aria-hidden
-            lang={test.language}
-            className="absolute bottom-3 left-3 grid h-14 w-14 place-items-center rounded-2xl border border-white/35 bg-white/15 font-display text-3xl font-bold text-white shadow-[0_8px_24px_-8px_rgb(0_0_0/0.5)] backdrop-blur-md"
-          >
-            {GLYPH[test.language] ?? "A"}
-          </span>
-          <span
-            aria-hidden
-            className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur"
-            style={{ color: theme.accent }}
-          >
-            {LANGUAGE_LABELS[test.language] ?? test.language}
-          </span>
         </CardBannerImage>
       </Link>
 

@@ -7,7 +7,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { StudyMaterialThumbnail } from "@/components/site/study-material/StudyMaterialThumbnail";
 import { StudyMaterialCard } from "@/components/site/study-material/StudyMaterialCard";
 import { NotFoundState } from "@/components/admin/NotFoundState";
@@ -88,15 +87,6 @@ function PdfDetailPage() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
-        <Breadcrumbs
-          items={[
-            { label: "Home", to: "/" },
-            { label: "Study Material", to: "/study-material" },
-            ...(pdf?.category?.name ? [{ label: pdf.category.name }] : []),
-            { label: pdf?.title ?? "Study Material" },
-          ]}
-        />
-
         {notFound ? (
           <div className="mt-8">
             <NotFoundState
@@ -113,7 +103,7 @@ function PdfDetailPage() {
             </Button>
           </Card>
         ) : isLoading || !pdf ? (
-          <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
             <Card className="space-y-4 p-6">
               <Skeleton className="h-5 w-40 rounded-full" />
               <Skeleton className="h-8 w-3/4" />
@@ -129,7 +119,7 @@ function PdfDetailPage() {
           </div>
         ) : (
           <>
-            <Button variant="ghost" size="sm" asChild className="-ml-2 mt-3">
+            <Button variant="ghost" size="sm" asChild className="-ml-2">
               <Link to="/study-material">
                 <ArrowLeft className="mr-1 h-4 w-4" />
                 All Study Material

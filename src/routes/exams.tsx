@@ -14,7 +14,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ExamsEmpty, ExamsHeading } from "@/components/site/listings/ListingCopy";
 import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
 import { listingsExams } from "@/lib/cms/sections/listings";
@@ -260,8 +259,7 @@ function ExamsPage() {
           className="pointer-events-none absolute inset-0 bg-grid opacity-50 mask-fade-radial"
         />
         <div className="relative container mx-auto px-4 pb-10 pt-6 lg:px-6 lg:pb-14">
-          <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Exams" }]} />
-          <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
+          <div className="mt-4 grid grid-cols-1 items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
             <ExamsHeading content={copy} />
             <dl className="grid grid-cols-3 gap-3">
               {STATS.map((s) => (

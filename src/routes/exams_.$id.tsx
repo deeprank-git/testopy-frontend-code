@@ -18,7 +18,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ExamIcon } from "@/components/site/ExamIcon";
 import * as categoryService from "@/services/categoryService";
 import * as mediaService from "@/services/mediaService";
@@ -246,7 +245,6 @@ function TestSeriesDetailPage() {
     return (
       <SiteShell>
         <div className="container mx-auto px-4 lg:px-6 pt-6 pb-16">
-          <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Exams", to: "/exams" }]} />
           <Card className="p-10 text-center mt-6">
             <h1 className="text-xl font-display font-bold mb-2">Test Series Not Available</h1>
             <p className="text-sm text-muted-foreground mb-4">
@@ -262,8 +260,6 @@ function TestSeriesDetailPage() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 lg:px-6 pt-6 pb-16 space-y-4">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Exams", to: "/exams" }, { label: displayName }]} />
-
         <Button
           variant="ghost"
           size="sm"

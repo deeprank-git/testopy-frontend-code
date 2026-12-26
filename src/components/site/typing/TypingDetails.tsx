@@ -19,7 +19,6 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { TypingBadges } from "@/components/site/typing/TypingBadges";
 import { KeyboardChart } from "@/components/site/typing/KeyboardChart";
@@ -79,18 +78,6 @@ export function TypingDetails({
 
   return (
     <>
-      <Breadcrumbs
-        items={
-          inDashboard
-            ? [{ label: "Typing Tests", to: listTo }, { label: test?.title ?? "Test" }]
-            : [
-                { label: "Home", to: "/" },
-                { label: "Typing Test", to: listTo },
-                { label: test?.title ?? "Test" },
-              ]
-        }
-      />
-
       {notFound ? (
         <div className="mt-8">
           <NotFoundState what="Typing test" backHref={listTo} backLabel="Back to typing tests" />
@@ -103,7 +90,7 @@ export function TypingDetails({
           </Button>
         </Card>
       ) : isLoading || !test ? (
-        <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
           <Card className="space-y-4 p-6">
             <Skeleton className="h-5 w-48 rounded-full" />
             <Skeleton className="h-8 w-3/4" />
@@ -117,7 +104,7 @@ export function TypingDetails({
         </div>
       ) : (
         <>
-          <Button variant="ghost" size="sm" asChild className="-ml-2 mt-3">
+          <Button variant="ghost" size="sm" asChild className="-ml-2">
             <Link to={listTo}>
               <ArrowLeft className="mr-1 h-4 w-4" /> All typing tests
             </Link>

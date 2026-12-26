@@ -188,7 +188,7 @@ export function TypingTestCard({ test }: { test: TypingTest }) {
       </div>
 
       <div className="col-span-2 flex items-center gap-2 sm:mt-auto sm:pt-1">
-        <Button className="flex-1 rounded-full px-6" asChild>
+        <Button size="sm" className="rounded-full px-4" asChild>
           <Link
             to="/dashboard/typing-test/$slug/test"
             params={{ slug: test.slug }}
@@ -197,7 +197,7 @@ export function TypingTestCard({ test }: { test: TypingTest }) {
             <Play className="mr-1 h-4 w-4" /> Start test
           </Link>
         </Button>
-        <Button variant="ghost" className="rounded-full" asChild>
+        <Button variant="ghost" size="sm" className="rounded-full" asChild>
           <Link
             to="/typing-test/$slug"
             params={{ slug: test.slug }}
@@ -224,7 +224,7 @@ export function TypingTestCardSkeleton() {
         <Skeleton className="h-4 w-48 max-w-full" />
         <Skeleton className="h-4 w-64 max-w-full" />
       </div>
-      <Skeleton className="col-span-2 h-9 rounded-full" />
+      <Skeleton className="col-span-2 h-8 w-28 rounded-full" />
     </div>
   );
 }

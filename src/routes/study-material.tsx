@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { StudyMaterialEmpty, StudyMaterialHeading } from "@/components/site/listings/ListingCopy";
 import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
 import { listingsStudyMaterial } from "@/lib/cms/sections/listings";
@@ -123,10 +122,8 @@ function PdfsPage() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Study Material" }]} />
-
         {/* Library header */}
-        <section className="relative mt-6 overflow-hidden rounded-[32px] border border-border bg-card px-6 py-10 md:px-10 md:py-12">
+        <section className="relative overflow-hidden rounded-[32px] border border-border bg-card px-6 py-10 md:px-10 md:py-12">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-dots opacity-50 mask-fade-radial"

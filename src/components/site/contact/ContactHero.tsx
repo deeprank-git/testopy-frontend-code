@@ -1,4 +1,3 @@
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { Reveal } from "@/components/brand/motion";
 import { useSiteContent } from "@/lib/cms/query";
 import { contactHero } from "@/lib/cms/sections/contact";
@@ -14,8 +13,7 @@ export function ContactHeroView({ content: c }: { content: SectionContent<typeof
   return (
     <section className="relative overflow-hidden bg-hero-radial">
       <div className="container mx-auto px-4 pt-6 pb-12 lg:px-6 lg:pb-16">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Contact Us" }]} />
-        <Reveal className="mx-auto mt-10 max-w-2xl text-center lg:mt-12">
+        <Reveal className="mx-auto mt-4 max-w-2xl text-center lg:mt-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
             {c.eyebrow}
           </p>

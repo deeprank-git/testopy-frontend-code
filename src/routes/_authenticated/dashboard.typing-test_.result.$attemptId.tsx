@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { ResultView } from "@/components/site/typing/ResultView";
 import { testOf } from "@/lib/typing/types";
@@ -35,12 +34,6 @@ function DashboardTypingResultPage() {
 
   return (
     <div className="mx-auto max-w-5xl pb-16">
-      <Breadcrumbs
-        items={[
-          { label: "Typing Tests", to: "/dashboard/typing-test" },
-          { label: test?.title ?? "Result" },
-        ]}
-      />
       {status === 404 || status === 403 || (attempt && attempt.status !== "submitted") ? (
         <div className="mt-8">
           <NotFoundState
@@ -57,12 +50,12 @@ function DashboardTypingResultPage() {
           </Button>
         </Card>
       ) : isLoading || !attempt || !test ? (
-        <div className="mt-5 space-y-4">
+        <div className="space-y-4">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-40 w-full" />
         </div>
       ) : (
-        <div className="mt-5">
+        <div>
           <ResultView attempt={attempt} test={test} allTestsTo="/dashboard/typing-test" />
         </div>
       )}

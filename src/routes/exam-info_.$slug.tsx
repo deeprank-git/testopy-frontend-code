@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { AppLink } from "@/components/site/AppLink";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
@@ -99,14 +98,7 @@ function ExamAlertPage() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 lg:px-6 py-10 max-w-3xl">
-        <Breadcrumbs
-          items={[
-            { label: "Home", to: "/" },
-            { label: "Exam Alerts", to: "/exam-info" },
-            { label: alert?.title ?? "Alert" },
-          ]}
-        />
-        <Button variant="ghost" size="sm" asChild className="mt-4 -ml-2">
+        <Button variant="ghost" size="sm" asChild className="-ml-2">
           <Link to="/exam-info">
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back to Exam Alerts

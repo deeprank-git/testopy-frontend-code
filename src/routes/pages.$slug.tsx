@@ -4,7 +4,6 @@ import { ArrowLeft } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import * as pageService from "@/services/pageService";
 import { unwrapItem } from "@/lib/api-unwrap";
 import { DETAIL_STALE_MS, loadHeadData, pageHead, pageSeo } from "@/lib/page-meta";
@@ -77,8 +76,7 @@ function StaticPage() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 lg:px-6 py-10 max-w-3xl">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: title }]} />
-        <Button variant="ghost" size="sm" asChild className="mt-4 -ml-2">
+        <Button variant="ghost" size="sm" asChild className="-ml-2">
           <Link to="/">
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back to Home

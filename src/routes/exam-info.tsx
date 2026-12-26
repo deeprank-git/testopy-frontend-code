@@ -14,7 +14,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ExamInfoHeading } from "@/components/site/listings/ListingCopy";
 import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
 import { listingsExamInfo } from "@/lib/cms/sections/listings";
@@ -118,7 +117,6 @@ function ExamInfoPage() {
     <SiteShell>
       <section className="bg-hero-radial">
         <div className="container mx-auto px-4 lg:px-6 pt-6 pb-12">
-          <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Exam Alerts" }]} />
           <ExamInfoHeading content={copy} />
         </div>
       </section>

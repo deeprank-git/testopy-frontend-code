@@ -5,7 +5,6 @@ import { Search } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { TypingEmpty, TypingHeading } from "@/components/site/listings/ListingCopy";
 import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
 import { listingsTypingTest } from "@/lib/cms/sections/listings";
@@ -115,9 +114,7 @@ function TypingListPage() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Typing Test" }]} />
-
-        <section className="surface-ink relative mt-6 overflow-hidden rounded-[32px] px-6 py-7 md:px-10 md:py-8">
+        <section className="surface-ink relative overflow-hidden rounded-[32px] px-6 py-7 md:px-10 md:py-8">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-grid opacity-[0.07] invert mask-fade-radial"
