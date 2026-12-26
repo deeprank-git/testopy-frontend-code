@@ -24,7 +24,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { TypingBadges } from "@/components/site/typing/TypingBadges";
 import { PassageView } from "@/components/site/typing/PassageView";
@@ -75,16 +74,16 @@ function TypingTestPage() {
 
   return (
     <div className="mx-auto max-w-5xl pb-16">
-      <Breadcrumbs
-        items={[
-          { label: "Typing Tests", to: "/dashboard/typing-test" },
-          {
-            label: test?.title ?? "Test",
-            to: test ? `/dashboard/typing-test/${encodeURIComponent(test.slug)}` : undefined,
-          },
-          { label: "Test" },
-        ]}
-      />
+      {test && (
+        <Button variant="ghost" size="sm" asChild className="-ml-2 max-w-full">
+          <Link to="/dashboard/typing-test/$slug" params={{ slug: test.slug }}>
+            <ArrowLeft className="mr-1 h-4 w-4 shrink-0" />
+            <span className="truncate" lang={LANGUAGE_TAGS[test.language]}>
+              {test.title}
+            </span>
+          </Link>
+        </Button>
+      )}
       {notFound ? (
         <div className="mt-8">
           <NotFoundState
@@ -249,7 +248,7 @@ function TypingRunner({ test, onRetry }: { test: TypingTest; onRetry: () => void
 
   return (
     <div className="mt-4 space-y-4">
-      {/* Phones: one slim row (the name is in the breadcrumb), leaving room for the keyboard. */}
+      {/* Phones: one slim row (the name is in the link above), leaving room for the keyboard. */}
       <Card className="sticky top-16 z-20 flex flex-wrap items-center gap-x-2 gap-y-2 p-3 sm:gap-x-5 md:p-4">
         <div className="min-w-0 flex-1 max-sm:hidden">
           <p className="truncate font-semibold" lang={lang}>

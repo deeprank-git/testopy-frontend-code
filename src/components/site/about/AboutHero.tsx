@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Clock3, Keyboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { EASE } from "@/components/brand/motion";
 import { useSiteStats } from "@/hooks/use-site-stats";
 import { useSiteContent } from "@/lib/cms/query";
@@ -34,8 +33,7 @@ export function AboutHeroView({ content: c }: { content: SectionContent<typeof a
   return (
     <section className="relative overflow-hidden bg-hero-radial">
       <div className={cn(CONTAINER, "pt-6 pb-16 lg:pb-24")}>
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "About Us" }]} />
-        <div className="mt-10 grid grid-cols-1 items-center gap-14 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
+        <div className="mt-4 grid grid-cols-1 items-center gap-14 lg:mt-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
           <div className="max-w-2xl">
             <motion.p {...enter(0)} className={EYEBROW}>
               {c.eyebrow}

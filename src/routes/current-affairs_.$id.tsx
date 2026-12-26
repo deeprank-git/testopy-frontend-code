@@ -5,7 +5,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ArticleDetail } from "@/components/site/ArticleDetail";
 import * as currentAffairsService from "@/services/currentAffairsService";
 import { unwrapItem, unwrapList } from "@/lib/api-unwrap";
@@ -67,8 +66,7 @@ function CurrentAffairDetailPage() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 lg:px-6 py-10">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Current Affairs", to: "/current-affairs" }, { label: "Article" }]} />
-        <Button variant="ghost" size="sm" asChild className="mt-4 -ml-2">
+        <Button variant="ghost" size="sm" asChild className="-ml-2">
           <Link to="/current-affairs"><ArrowLeft className="h-4 w-4 mr-1" />Back to Current Affairs</Link>
         </Button>
 

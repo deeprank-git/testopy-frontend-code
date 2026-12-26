@@ -4,7 +4,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { NotFoundState } from "@/components/admin/NotFoundState";
 import { ResultView } from "@/components/site/typing/ResultView";
 import { useAuth } from "@/hooks/use-auth";
@@ -38,9 +37,6 @@ function TypingResultPage() {
   return (
     <SiteShell>
       <div className="container mx-auto max-w-5xl px-4 pb-16 pt-6 lg:px-6">
-        <Breadcrumbs
-          items={[{ label: "Typing Test", to: "/typing-test" }, { label: test?.title ?? "Result" }]}
-        />
         {status === 404 || status === 403 || (attempt && attempt.status !== "submitted") ? (
           <div className="mt-8">
             <NotFoundState what="Result" backHref="/typing-test" backLabel="Back to typing tests" />
@@ -53,12 +49,12 @@ function TypingResultPage() {
             </Button>
           </Card>
         ) : isLoading || !attempt || !test ? (
-          <div className="mt-5 space-y-4">
+          <div className="space-y-4">
             <Skeleton className="h-24 w-full" />
             <Skeleton className="h-40 w-full" />
           </div>
         ) : (
-          <div className="mt-5">
+          <div>
             <ResultView attempt={attempt} test={test} isGuest={!user && !attempt.user} />
           </div>
         )}

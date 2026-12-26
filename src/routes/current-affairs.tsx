@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
-import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { CurrentAffairsEmpty, CurrentAffairsHeading } from "@/components/site/listings/ListingCopy";
 import { prefetchSiteContent, useSiteContent } from "@/lib/cms/query";
 import { listingsCurrentAffairs } from "@/lib/cms/sections/listings";
@@ -198,10 +197,8 @@ function CADashboard() {
   return (
     <SiteShell>
       <div className="container mx-auto px-4 pb-16 pt-6 lg:px-6">
-        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Current Affairs" }]} />
-
         {/* Masthead */}
-        <header className="mt-8 border-b-2 border-foreground pb-6">
+        <header className="mt-2 border-b-2 border-foreground pb-6">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <CurrentAffairsHeading content={copy} date={format(new Date(), "EEEE, d MMMM yyyy")} />
             <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border bg-border text-center">
