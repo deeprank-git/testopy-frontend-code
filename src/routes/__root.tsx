@@ -91,10 +91,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Google tag (Tag Manager container), as issued by Google. Lives in the root
+// shell so every page gets it exactly once.
+const GTM_SRC = "https://www.googletagmanager.com/gtm.js?id=GTM-PLMN9S2H";
+const GTM_INIT = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script async src={GTM_SRC} />
+        <script dangerouslySetInnerHTML={{ __html: GTM_INIT }} />
         <HeadContent />
       </head>
       <body>
