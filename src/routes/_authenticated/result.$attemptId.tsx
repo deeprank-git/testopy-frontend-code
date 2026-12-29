@@ -292,7 +292,7 @@ function ResultPage() {
                     <Flag className="h-3.5 w-3.5" /> Report Question
                   </button>
                 </div>
-                <p className="text-[15px] leading-7 mb-5 wrap-anywhere">{current.questionText}</p>
+                <p className="text-[15px] leading-7 mb-5 whitespace-pre-line wrap-anywhere">{current.questionText}</p>
                 {current.image && (
                   <QuestionImage
                     key={current.questionId}
@@ -330,7 +330,7 @@ function ResultPage() {
                 {(current.explanation || current.explanationImage) && (
                   <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground wrap-anywhere">
                     <div className="font-semibold text-foreground mb-1 flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" /> Explanation</div>
-                    {current.explanation}
+                    <div className="whitespace-pre-line">{current.explanation}</div>
                     {current.explanationImage && (
                       <QuestionImage
                         key={current.questionId}

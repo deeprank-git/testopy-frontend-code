@@ -584,7 +584,7 @@ function TestEngine() {
               <span className="rounded-full bg-brand-violet/10 px-2 py-0.5 text-[11px] font-semibold text-brand-violet">Marked for review</span>
             )}
           </div>
-          <p className={cn("text-[17px] leading-8 text-foreground wrap-anywhere", question.image ? "mb-4" : "mb-7")}>{question.questionText}</p>
+          <p className={cn("text-[17px] leading-8 text-foreground whitespace-pre-line wrap-anywhere", question.image ? "mb-4" : "mb-7")}>{question.questionText}</p>
           {question.image && (
             <QuestionImage key={question._id} src={resolveMediaUrl(question.image)} className="mb-7" />
           )}
