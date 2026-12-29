@@ -470,7 +470,7 @@ function SeriesPage() {
         target={deleteTarget}
         onClose={() => setDeleteTarget(null)}
         what="Test"
-        description={`Permanently delete "${deleteTarget?.title ?? ""}" and all its questions? This can't be undone. If students have attempted it, nothing is deleted.`}
+        description={`Permanently delete "${deleteTarget?.title ?? ""}" and all its questions? This can't be undone. If it has been attempted, you'll be asked again first.`}
         remove={testService.permanentDeleteTest}
       />
     </>
