@@ -34,7 +34,7 @@ import { ArticleImage } from "@/components/site/ArticleImage";
 import { TypingThumb } from "@/components/site/typing/TypingTestCard";
 import * as typingService from "@/services/typingService";
 import { LANGUAGE_LABELS, formatDuration } from "@/lib/typing/types";
-import { isPublishedVisible } from "@/lib/publish";
+import { recommendTests, testSeriesId } from "@/lib/recommended-tests";
 import { seriesLogo } from "@/lib/series-logo";
 import { StudyMaterialThumbnail } from "@/components/site/study-material/StudyMaterialThumbnail";
 import * as studyMaterialService from "@/services/studyMaterialService";
@@ -245,11 +245,11 @@ function Dashboard() {
     queryFn: () => testService.getTests({ paperType: "mock", isPublished: true, isActive: true }),
   });
   const attemptedTestIds = new Set(allAttempts.map((a) => a.test?._id));
-  const recommended = unwrapList<any>(mockRes)
-    .filter(isPublishedVisible)
-    .filter((t) => !attemptedTestIds.has(t._id))
-    .sort((a, b) => (b.attemptsCount ?? 0) - (a.attemptsCount ?? 0))
-    .slice(0, 3);
+  const { recommended, available: availableMocks } = recommendTests(
+    unwrapList<any>(mockRes),
+    seriesById,
+    attemptedTestIds,
+  );
 
   // The API lists featured typing tests first; this row wants the newest.
   const { data: typingRes } = useQuery({
@@ -588,7 +588,7 @@ function Dashboard() {
           <p className="text-xs text-muted-foreground">Popular tests you haven't attempted yet.</p>
           <ul className="mt-3 space-y-2">
             {recommended.map((t) => {
-              const series = seriesById.get(t.testSeries?._id ?? t.testSeries);
+              const series = seriesById.get(testSeriesId(t) ?? "");
               return (
                 <li key={t._id}>
                   <Link
@@ -611,9 +611,11 @@ function Dashboard() {
                 </li>
               );
             })}
-            {recommended.length === 0 && (
+            {mockRes && seriesRes && recommended.length === 0 && (
               <li className="text-sm text-muted-foreground">
-                You've attempted every available mock test. 🎉
+                {availableMocks > 0
+                  ? "You've attempted every available mock test. 🎉"
+                  : "No mock tests available yet."}
               </li>
             )}
           </ul>
