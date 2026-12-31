@@ -22,6 +22,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { CountUp, EASE } from "@/components/brand/motion";
 import { CategoryGlyph } from "@/components/brand/category-visuals";
+import { ExamLogo } from "@/components/brand/ExamLogo";
 import * as testService from "@/services/testService";
 import * as testAttemptService from "@/services/testAttemptService";
 import * as testSeriesService from "@/services/testSeriesService";
@@ -34,6 +35,7 @@ import { TypingThumb } from "@/components/site/typing/TypingTestCard";
 import * as typingService from "@/services/typingService";
 import { LANGUAGE_LABELS, formatDuration } from "@/lib/typing/types";
 import { isPublishedVisible } from "@/lib/publish";
+import { seriesLogo } from "@/lib/series-logo";
 import { StudyMaterialThumbnail } from "@/components/site/study-material/StudyMaterialThumbnail";
 import * as studyMaterialService from "@/services/studyMaterialService";
 import { contentTypeLabel } from "@/lib/study-material";
@@ -97,6 +99,8 @@ function getLastSevenDays(today: Date): Date[] {
   return days;
 }
 
+type SeriesRef = { _id?: string; name?: string; logo?: string; image?: string };
+
 type Attempt = {
   _id: string;
   status: string;
@@ -110,15 +114,27 @@ type Attempt = {
     title?: string;
     totalMarks?: number;
     duration?: number;
-    testSeries?: { _id?: string; name?: string } | string;
+    testSeries?: SeriesRef | string;
   };
 };
 
 const isDone = (a: Attempt) => a.status === "completed" || a.status === "auto-submitted";
 const pctOf = (a: Attempt) =>
   a.test?.totalMarks ? Math.max(0, (Number(a.score) / Number(a.test.totalMarks)) * 100) : 0;
-const seriesName = (a: Attempt) =>
-  typeof a.test?.testSeries === "object" ? a.test.testSeries?.name : undefined;
+const seriesOf = (a: Attempt) =>
+  typeof a.test?.testSeries === "object" ? a.test.testSeries : undefined;
+const seriesName = (a: Attempt) => seriesOf(a)?.name;
+
+/** The test series' uploaded logo (or its category's); an icon when neither has one. */
+function SeriesTile({ series, title }: { series?: SeriesRef | null; title?: string }) {
+  const name = series?.name ?? title ?? "";
+  const image = seriesLogo(series);
+  return image ? (
+    <ExamLogo name={name} image={image} className="h-10 w-10" />
+  ) : (
+    <CategoryGlyph name={name} className="h-10 w-10 rounded-xl" />
+  );
+}
 
 function Kpi({
   icon: Icon,
@@ -513,10 +529,7 @@ function Dashboard() {
                 const v = Math.round(pctOf(a));
                 const row = (
                   <>
-                    <CategoryGlyph
-                      name={seriesName(a) ?? a.test?.title ?? ""}
-                      className="h-10 w-10 rounded-xl"
-                    />
+                    <SeriesTile series={seriesOf(a)} title={a.test?.title} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold">
                         {a.test?.title ?? "Test"}
@@ -583,10 +596,7 @@ function Dashboard() {
                     params={{ testId: t._id }}
                     className="group flex items-center gap-3 rounded-2xl border border-border p-3 transition hover:border-primary/40 hover:shadow-elevate"
                   >
-                    <CategoryGlyph
-                      name={series?.name ?? t.title ?? ""}
-                      className="h-10 w-10 rounded-xl"
-                    />
+                    <SeriesTile series={series} title={t.title} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold group-hover:text-primary">
                         {t.title}
